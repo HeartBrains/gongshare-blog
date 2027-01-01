@@ -10,7 +10,7 @@ interface MangaBubbleProps {
 
 const SPEAKER_CONFIG = {
   ahgong: {
-    name: 'อากงชัย · 70 ปี',
+    name: 'อากงชัย',
     role: 'คุณปู่นักเล่าเรื่อง',
     avatar: '/brand/avatar-ahgong.webp',
     side: 'left' as const,
@@ -19,7 +19,7 @@ const SPEAKER_CONFIG = {
     sfxDefault: '💡 เล่าเห็นภาพ!',
   },
   pheem: {
-    name: 'น้องภีม · 5 ขวบ',
+    name: 'น้องภีม',
     role: 'หลานชายสายลุย!',
     avatar: '/brand/avatar-pheem.webp',
     side: 'right' as const,
@@ -28,7 +28,7 @@ const SPEAKER_CONFIG = {
     sfxDefault: '⚡ เอ๊ะ!? ทำไมล่ะ!',
   },
   munich: {
-    name: 'น้องมิวนิค · 5 ขวบ',
+    name: 'น้องมิวนิค',
     role: 'หลานชายช่างฝัน ✦',
     avatar: '/brand/avatar-munich.webp',
     side: 'right' as const,

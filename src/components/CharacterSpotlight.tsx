@@ -59,7 +59,7 @@ export function CharacterSpotlight({
             <span>CHARACTER KOMA · 3 ตัวละครประจำเล่ม</span>
           </span>
           <h2 id="cast-heading" className="headline-section text-[var(--ink-primary)]">
-            เปิดวงคุยบ้านอากง — เรื่องยากแค่ไหน ก็เล่าให้หลาน 5 ขวบฟังจนร้อง “ว้าว!”
+            เปิดวงคุยบ้านอากง — เรื่องยากแค่ไหน ก็เล่าให้หลานๆ ฟังจนร้อง “ว้าว!”
           </h2>
         </div>
 
@@ -111,7 +111,7 @@ export function CharacterSpotlight({
                     <span
                       className={`inline-block -rotate-1 border-2 px-2 py-0.5 text-[10px] font-black shadow-[2px_2px_0_#15120f] ${style.badge}`}
                     >
-                      {ch.age} · {style.sfx}
+                      {style.sfx}
                     </span>
                     <h3 className="font-display mt-1.5 text-xl leading-tight font-bold text-stone-950">
                       {ch.nameTh}

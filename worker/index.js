@@ -316,7 +316,7 @@ async function handleApiRss(request, env) {
   <channel>
     <title>อากงแชร์ (Gongshare) — คลังเรื่องเล่าโลกและอนาคตไทย</title>
     <link>${escXml(siteUrl)}/</link>
-    <description>อากงเล่าเรื่องโลก วิทยาศาสตร์ และเทคโนโลยีไทย ให้หลานวัย 5 ขวบฟัง — อ่านง่าย อบอุ่น เข้าใจใน 5 นาที</description>
+    <description>อากงเล่าเรื่องโลก วิทยาศาสตร์ และเทคโนโลยีไทย ให้หลานๆ ฟัง — อ่านง่าย อบอุ่น เข้าใจใน 5 นาที</description>
     <language>th-th</language>
     <atom:link href="${escXml(siteUrl)}/api/rss.xml" rel="self" type="application/rss+xml" />
 ${itemsXml}
