@@ -111,7 +111,7 @@ export function Navbar({ sources, totalPublished, totalPodcasts = 0 }: NavbarPro
                 ? 'bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
                 : 'bg-[var(--bg-surface)] text-[var(--ink-primary)]'
             }`}
-            title="ดูฐานข้อมูล Google Sheets และทะเบียนตัวละคร"
+            title="ดูฐานข้อมูล Google Sheets และสถานะระบบ"
           >
             <Database className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Sheets</span>

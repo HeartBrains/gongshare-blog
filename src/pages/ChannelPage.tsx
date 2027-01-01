@@ -24,7 +24,6 @@ export function ChannelPage({ dataset }: ChannelPageProps) {
   const [query, setQuery] = useState('');
 
   const source = dataset.sources.find((s) => s.id === id);
-  const leadChar = dataset.characters.find((c) => c.id === (source?.leadCharacter || 'ahgong'));
 
   const posts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -79,24 +78,6 @@ export function ChannelPage({ dataset }: ChannelPageProps) {
             <p className="mt-3 max-w-2xl text-base leading-[1.82] text-[var(--ink-secondary)]">
               {source.description}
             </p>
-
-            {leadChar && (
-              <div className="manga-panel-sm mt-5 inline-flex items-center gap-3 rounded-xl px-4 py-2.5">
-                <img
-                  src={leadChar.avatar}
-                  alt={leadChar.nameTh}
-                  width={44}
-                  height={44}
-                  className="h-11 w-11 rounded-lg border-2 border-[var(--panel-border)] object-cover"
-                />
-                <div className="text-xs leading-snug">
-                  <p className="font-bold text-[var(--ink-primary)]">
-                    ตัวละครนำหมวดนี้: {leadChar.nameTh} ({leadChar.age})
-                  </p>
-                  <p className="font-medium text-[var(--ink-muted)]">{leadChar.catchphrase}</p>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="lg:col-span-5">
