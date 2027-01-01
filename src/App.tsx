@@ -19,6 +19,7 @@ import { SourcesPage } from './pages/SourcesPage';
 import { PodcastIndexPage } from './pages/PodcastIndexPage';
 import { PodcastDetailPage } from './pages/PodcastDetailPage';
 import { SocialFeedPage } from './pages/SocialFeedPage';
+import { GalleryPage } from './pages/GalleryPage';
 
 function BackToTopButton() {
   const [visible, setVisible] = useState(false);
@@ -114,6 +115,8 @@ export function App() {
     );
   }
 
+  const totalGallery = gallery?.total ?? gallery?.count ?? 0;
+
   return (
     <BrowserRouter>
       <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
@@ -122,6 +125,7 @@ export function App() {
           totalPublished={dataset.totalPublished}
           totalPodcasts={podcasts?.count ?? 0}
           totalFeeds={socialFeed?.count ?? 0}
+          totalGallery={totalGallery}
           onOpenProfile={() => setProfileOpen(true)}
         />
         <div className="flex-1">
@@ -137,6 +141,16 @@ export function App() {
                   onSync={() => loadData(true)}
                   syncing={syncing}
                 />
+              }
+            />
+            <Route
+              path="/gallery"
+              element={
+                gallery ? (
+                  <GalleryPage gallery={gallery} />
+                ) : (
+                  <Navigate to="/" replace />
+                )
               }
             />
             <Route
@@ -202,6 +216,7 @@ export function App() {
           totalPublished={dataset.totalPublished}
           totalPodcasts={podcasts?.count ?? 0}
           totalFeeds={socialFeed?.count ?? 0}
+          totalGallery={totalGallery}
           onOpenProfile={() => setProfileOpen(true)}
         />
         <BackToTopButton />

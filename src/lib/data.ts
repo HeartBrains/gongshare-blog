@@ -63,7 +63,7 @@ export async function fetchPodcastsDataset(force = false): Promise<PodcastsDatas
 export async function fetchGalleryDataset(force = false): Promise<GalleryDataset> {
   if (cachedGallery && !force) return cachedGallery;
 
-  const endpoints = ['/api/gallery?limit=5', '/data/gallery.json'];
+  const endpoints = ['/api/gallery', '/data/gallery.json'];
   for (const endpoint of endpoints) {
     try {
       const res = await fetch(endpoint);

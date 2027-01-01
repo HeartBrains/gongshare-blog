@@ -6,6 +6,7 @@ interface FooterProps {
   totalPublished: number;
   totalPodcasts?: number;
   totalFeeds?: number;
+  totalGallery?: number;
   onOpenProfile?: () => void;
 }
 
@@ -14,6 +15,7 @@ export function Footer({
   totalPublished,
   totalPodcasts = 0,
   totalFeeds = 0,
+  totalGallery = 0,
   onOpenProfile,
 }: FooterProps) {
   return (
@@ -93,6 +95,11 @@ export function Footer({
                 </Link>
               </li>
               <li>
+                <Link to="/gallery" className="font-bold text-[var(--accent-sky-ink)] hover:underline">
+                  แกลเลอรีเหตุการณ์สำคัญ ({totalGallery || 10} ภาพ)
+                </Link>
+              </li>
+              <li>
                 <Link to="/sources" className="hover:text-[var(--accent-amber-ink)]">
                   สถานะ Google Sheets &amp; ระบบซิงก์
                 </Link>
@@ -110,6 +117,11 @@ export function Footer({
               <li>
                 <a href="/api/social-feed" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
                   Social Feed API (/api/social-feed)
+                </a>
+              </li>
+              <li>
+                <a href="/api/gallery" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
+                  Gallery Events API (/api/gallery)
                 </a>
               </li>
               <li>

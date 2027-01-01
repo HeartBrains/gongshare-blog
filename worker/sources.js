@@ -446,17 +446,52 @@ export function parseDriveEmbeddedFolder(html) {
   return entries;
 }
 
-const KNOWN_GALLERY_CAPTIONS = {
-  '01_H_WatArun_Drone_LightShow_2027.jpg': 'โดรนแปรอักษรและแสงสีวัดอรุณ 2027',
-  '02_H_EGAT_FloatingSolar_CleanEnergy_2027.jpg': 'โซลาร์ลอยน้ำ กฟผ. พลังงานสะอาด 2027',
-  '03_H_Thailand_EV_MadeInThailand_2027.jpg': 'รถยนต์ไฟฟ้า Made in Thailand 2027',
-  '04_H_Quadrantids_MeteorShower_2027.jpg': 'ฝนดาวตกควอดแรนติดส์ 2027',
-  '05_H_AI_DataCenter_GreenGrid_2027.jpg': 'AI Data Center & โครงข่ายไฟฟ้าสีเขียว 2027',
+const KNOWN_GALLERY_META = {
+  '01_H_WatArun_Drone_LightShow_2027.jpg': {
+    caption: 'โดรนแปรอักษรและแสงสีวัดอรุณ ต้อนรับปีใหม่ 2027',
+    summary: 'การแสดงโดรนแปรอักษรและแสงสีริมแม่น้ำเจ้าพระยาหน้าวัดอรุณฯ ต้อนรับศักราชใหม่ปี 2027',
+  },
+  '02_H_EGAT_FloatingSolar_CleanEnergy_2027.jpg': {
+    caption: 'โซลาร์ลอยน้ำ กฟผ. พลังงานสะอาดแห่งอนาคต 2027',
+    summary: 'ขยายกำลังผลิตโซลาร์เซลล์ลอยน้ำไฮบริดบนเขื่อน กฟผ. เดินหน้าโครงข่ายไฟฟ้าพลังงานสะอาดของไทย',
+  },
+  '03_H_Thailand_EV_MadeInThailand_2027.jpg': {
+    caption: 'รถยนต์ไฟฟ้า Made in Thailand 2027',
+    summary: 'อุตสาหกรรมยานยนต์ไฟฟ้าและสถานีชาร์จในประเทศไทยเดินเครื่องผลิตในประเทศเต็มรูปแบบรับปี 2027',
+  },
+  '04_H_Quadrantids_MeteorShower_2027.jpg': {
+    caption: 'ปรากฏการณ์ฝนดาวตกควอดแรนติดส์ มกราคม 2027',
+    summary: 'ชวนชมปรากฏการณ์ดาราศาสตร์แรกแห่งปี ฝนดาวตกควอดแรนติดส์ (Quadrantids) บนท้องฟ้ายามค่ำคืนต้นเดือนมกราคม',
+  },
+  '05_H_AI_DataCenter_GreenGrid_2027.jpg': {
+    caption: 'AI Data Center & โครงข่ายไฟฟ้าสีเขียว 2027',
+    summary: 'การลงทุนโครงสร้างพื้นฐาน AI Data Center ควบคู่ระบบพลังงานสีเขียวผลักดันไทยสู่ฮับดิจิทัลอาเซียน',
+  },
+  '06_V_HighwayPolice_TrafficDrone_NewYear2027.jpg': {
+    caption: 'โดรนจราจรตำรวจทางหลวง ดูแลเดินทางปีใหม่ 2027',
+    summary: 'นำเทคโนโลยีโดรนตรวจการณ์ทางอากาศช่วยวิเคราะห์และคลี่คลายการจราจรบนทางหลวงช่วงเทศกาลปีใหม่ 2027',
+  },
+  '07_V_Personal_AI_Agent_2027.jpg': {
+    caption: 'ยุคผู้ช่วยส่วนตัว Personal AI Agent 2027',
+    summary: 'ผู้ช่วย AI อัจฉริยะก้าวสู่ชีวิตประจำวัน ช่วยวางแผนการเรียนรู้ การทำงาน และการดูแลสุขภาพของคนในครอบครัว',
+  },
+  '08_V_Lunar_SpaceRace_Artemis_Lunarlink_2027.jpg': {
+    caption: 'ศึกอวกาศดวงจันทร์ Artemis & Lunarlink 2027',
+    summary: 'ความคืบหน้าโครงการสำรวจดวงจันทร์ยุคใหม่และการวางโครงข่ายสื่อสารอวกาศรับยุคตั้งฐานดวงจันทร์',
+  },
+  '09_V_WasteToEnergy_CircularEconomy_2027.jpg': {
+    caption: 'เปลี่ยนขยะเป็นพลังงานสะอาด & เศรษฐกิจหมุนเวียน 2027',
+    summary: 'นวัตกรรมโรงไฟฟ้าพลังงานจากขยะและแนวคิดเศรษฐกิจหมุนเวียนที่ช่วยลดมลพิษและสร้างพลังงานให้ชุมชน',
+  },
+  '10_V_Thailand_2027_Economy_SME_AI.jpg': {
+    caption: 'เศรษฐกิจไทย 2027 & SME ปรับตัวด้วยพลัง AI',
+    summary: 'ภาพรวมโอกาสใหม่ของธุรกิจ SME ไทยที่นำเครื่องมือ AI และระบบดิจิทัลมายกระดับประสิทธิภาพในปี 2027',
+  },
 };
 
 export function formatGalleryCaption(filename) {
-  if (KNOWN_GALLERY_CAPTIONS[filename]) {
-    return KNOWN_GALLERY_CAPTIONS[filename];
+  if (KNOWN_GALLERY_META[filename]?.caption) {
+    return KNOWN_GALLERY_META[filename].caption;
   }
   return String(filename || '')
     .replace(/\.[a-z0-9]+$/i, '')
@@ -468,10 +503,79 @@ export function formatGalleryCaption(filename) {
     .trim();
 }
 
-export async function loadGalleryDataset(request, env, { limit = 5, bypassCache = false } = {}) {
+export function formatGallerySummary(filename) {
+  return KNOWN_GALLERY_META[filename]?.summary || '';
+}
+
+export function detectGalleryOrientation(filename) {
+  if (/_V_/i.test(String(filename || ''))) return 'portrait';
+  return 'landscape';
+}
+
+export function buildGalleryMonths(items) {
+  const byMonth = new Map();
+  for (const item of items) {
+    const eventDate = item.eventDate || item.dateFolder || '';
+    const monthKey = item.monthKey || eventDate.slice(0, 7) || 'unknown';
+    if (!byMonth.has(monthKey)) {
+      byMonth.set(monthKey, {
+        monthKey,
+        count: 0,
+        latestDate: eventDate,
+        datesSet: new Set(),
+      });
+    }
+    const bucket = byMonth.get(monthKey);
+    bucket.count += 1;
+    if (eventDate) {
+      bucket.datesSet.add(eventDate);
+      if (eventDate > bucket.latestDate) {
+        bucket.latestDate = eventDate;
+      }
+    }
+  }
+  return Array.from(byMonth.values())
+    .sort((a, b) => b.monthKey.localeCompare(a.monthKey))
+    .map(({ monthKey, count, latestDate, datesSet }) => ({
+      monthKey,
+      count,
+      latestDate,
+      dates: Array.from(datesSet).sort((a, b) => b.localeCompare(a)),
+    }));
+}
+
+export async function loadGalleryDataset(
+  request,
+  env,
+  { limit = 0, orientation = 'all', month = '', bypassCache = false } = {}
+) {
   const folderId = env?.GALLERY_FOLDER_ID || DEFAULT_GALLERY_FOLDER_ID;
   const url = new URL(request.url);
-  const maxItems = Math.max(1, Math.min(20, Number(limit) || 5));
+  const maxItems = Number(limit) > 0 ? Math.min(100, Number(limit)) : 0;
+
+  const filterAndFinalize = (allItems, meta) => {
+    const months = buildGalleryMonths(allItems);
+    let filtered = allItems;
+    if (month) {
+      filtered = filtered.filter((it) => (it.monthKey || it.dateFolder?.slice(0, 7)) === month);
+    }
+    if (orientation === 'landscape' || orientation === 'portrait') {
+      const matched = filtered.filter((it) => it.orientation === orientation);
+      if (matched.length > 0) {
+        filtered = matched;
+      }
+    }
+    if (maxItems > 0) {
+      filtered = filtered.slice(0, maxItems);
+    }
+    return {
+      ...meta,
+      count: filtered.length,
+      total: allItems.length,
+      months,
+      data: filtered,
+    };
+  };
 
   try {
     const rootRes = await fetch(
@@ -486,59 +590,53 @@ export async function loadGalleryDataset(request, env, { limit = 5, bypassCache 
       const rootEntries = parseDriveEmbeddedFolder(rootHtml);
       const dateFolders = rootEntries
         .filter((e) => e.isFolder && /^\d{4}-\d{2}-\d{2}$/.test(e.name))
-        .sort((a, b) => b.name.localeCompare(a.name));
+        .sort((a, b) => b.name.localeCompare(a.name))
+        .slice(0, 24);
 
-      let targetEntries = rootEntries;
-      let dateFolder = '';
-      let dateFolderId = folderId;
-
-      if (dateFolders.length > 0) {
-        const newest = dateFolders[0];
-        const subRes = await fetch(
-          `https://drive.google.com/embeddedfolderview?id=${newest.id}`,
-          {
-            cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 300, cacheEverything: true },
+      const folderBatches = await Promise.all(
+        dateFolders.map(async (df) => {
+          try {
+            const subRes = await fetch(
+              `https://drive.google.com/embeddedfolderview?id=${df.id}`,
+              {
+                cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 300, cacheEverything: true },
+              }
+            );
+            if (subRes.status !== 200) return [];
+            const subEntries = parseDriveEmbeddedFolder(await subRes.text());
+            return subEntries
+              .filter((e) => !e.isFolder && /\.(jpg|jpeg|png|webp)$/i.test(e.name))
+              .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+              .map((entry) => ({
+                id: entry.id,
+                name: entry.name,
+                caption: formatGalleryCaption(entry.name),
+                summary: formatGallerySummary(entry.name),
+                dateFolder: df.name,
+                eventDate: df.name,
+                monthKey: df.name.slice(0, 7),
+                orientation: detectGalleryOrientation(entry.name),
+                url: `https://lh3.googleusercontent.com/d/${entry.id}`,
+                driveUrl: `https://drive.google.com/file/d/${entry.id}/view`,
+              }));
+          } catch {
+            return [];
           }
-        );
-        if (subRes.status === 200) {
-          const subHtml = await subRes.text();
-          const subEntries = parseDriveEmbeddedFolder(subHtml);
-          if (subEntries.length > 0) {
-            targetEntries = subEntries;
-            dateFolder = newest.name;
-            dateFolderId = newest.id;
-          }
-        }
-      }
-
-      const imageEntries = targetEntries.filter(
-        (e) => !e.isFolder && /\.(jpg|jpeg|png|webp)$/i.test(e.name)
+        })
       );
-      const horizontal = imageEntries.filter((e) => /_H_/i.test(e.name));
-      const pool = (horizontal.length >= maxItems ? horizontal : imageEntries).slice(0, maxItems);
 
-      if (pool.length > 0) {
-        const items = pool.map((entry) => ({
-          id: entry.id,
-          name: entry.name,
-          caption: formatGalleryCaption(entry.name),
-          dateFolder: dateFolder || new Date().toISOString().slice(0, 10),
-          url: `https://lh3.googleusercontent.com/d/${entry.id}`,
-          driveUrl: `https://drive.google.com/file/d/${entry.id}/view`,
-        }));
-
-        return {
+      const allItems = folderBatches.flat();
+      if (allItems.length > 0) {
+        return filterAndFinalize(allItems, {
           success: true,
-          service: 'Gongshare Gallery Live Feed',
+          service: 'Gongshare Monthly Events Gallery',
           folderId,
           folderUrl: `https://drive.google.com/drive/folders/${folderId}`,
-          dateFolder,
-          dateFolderId,
+          dateFolder: dateFolders[0]?.name || allItems[0].eventDate,
+          dateFolderId: dateFolders[0]?.id || folderId,
           syncMode: 'live-drive-gallery',
           syncedAt: new Date().toISOString(),
-          count: items.length,
-          data: items,
-        };
+        });
       }
     }
   } catch {
@@ -547,13 +645,17 @@ export async function loadGalleryDataset(request, env, { limit = 5, bypassCache 
 
   const snapRes = await env.ASSETS.fetch(new URL('/data/gallery.json', url.origin));
   const snap = await snapRes.json();
-  const items = (snap.data || []).slice(0, maxItems);
-  return {
+  const snapItems = (snap.data || []).map((item) => ({
+    ...item,
+    eventDate: item.eventDate || item.dateFolder || '2027-01-01',
+    monthKey: item.monthKey || (item.eventDate || item.dateFolder || '2027-01-01').slice(0, 7),
+    orientation: item.orientation || detectGalleryOrientation(item.name),
+    summary: item.summary || formatGallerySummary(item.name),
+  }));
+  return filterAndFinalize(snapItems, {
     ...snap,
     syncMode: 'snapshot-fallback',
-    count: items.length,
-    data: items,
-  };
+  });
 }
 
 export function normalizeSocialFeedPost(raw, index = 0) {

@@ -178,7 +178,7 @@ export function HomePage({
       <section className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-13">
           {/* Left Editorial Masthead & Sharp Comic Filter Tabs */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="comic-caption px-3 py-1 font-mono-label text-[11px] uppercase">
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -241,7 +241,7 @@ export function HomePage({
           </div>
 
           {/* Right Live Gallery 5-Image Carousel inside Manga Page Sheet */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
           </div>
         </div>

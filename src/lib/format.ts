@@ -15,6 +15,21 @@ const THAI_MONTHS_SHORT = [
   'ธ.ค.',
 ];
 
+const THAI_MONTHS_FULL = [
+  'มกราคม',
+  'กุมภาพันธ์',
+  'มีนาคม',
+  'เมษายน',
+  'พฤษภาคม',
+  'มิถุนายน',
+  'กรกฎาคม',
+  'สิงหาคม',
+  'กันยายน',
+  'ตุลาคม',
+  'พฤศจิกายน',
+  'ธันวาคม',
+];
+
 export function formatThaiDate(isoDate?: string, shortYear = false): string {
   if (!isoDate) return '';
   const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -25,6 +40,16 @@ export function formatThaiDate(isoDate?: string, shortYear = false): string {
   const month = THAI_MONTHS_SHORT[monthIdx] || m[2];
   const yr = shortYear ? String(yearBE).slice(-2) : String(yearBE);
   return `${day} ${month} ${yr}`;
+}
+
+export function formatThaiMonth(monthKey?: string): string {
+  if (!monthKey) return '';
+  const m = monthKey.match(/^(\d{4})-(\d{2})/);
+  if (!m) return monthKey;
+  const yearBE = parseInt(m[1], 10) + 543;
+  const monthIdx = parseInt(m[2], 10) - 1;
+  const month = THAI_MONTHS_FULL[monthIdx] || m[2];
+  return `${month} ${yearBE}`;
 }
 
 export function getAccentClasses(accent: ChannelAccent) {

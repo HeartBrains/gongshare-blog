@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Database, Headphones, Newspaper, Rss } from 'lucide-react';
+import { Database, Headphones, Images, Newspaper, Rss } from 'lucide-react';
 import type { GongshareSource } from '../types';
 import { getAccentClasses } from '../lib/format';
 import { ThemeToggle } from './ThemeToggle';
@@ -9,6 +9,7 @@ interface NavbarProps {
   totalPublished: number;
   totalPodcasts?: number;
   totalFeeds?: number;
+  totalGallery?: number;
   onOpenProfile?: () => void;
 }
 
@@ -17,12 +18,14 @@ export function Navbar({
   totalPublished,
   totalPodcasts = 0,
   totalFeeds = 0,
+  totalGallery = 0,
   onOpenProfile,
 }: NavbarProps) {
   const location = useLocation();
   const isHome = location.pathname === '/';
   const isPodcast = location.pathname === '/podcast' || location.pathname.startsWith('/podcast/');
   const isFeed = location.pathname === '/feed' || location.pathname.startsWith('/feed/');
+  const isGallery = location.pathname === '/gallery' || location.pathname.startsWith('/gallery/');
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[var(--panel-border)] bg-[var(--bg-header)] backdrop-blur-md">
@@ -66,7 +69,7 @@ export function Navbar({
         {/* Center Channel Navigation Tabs (Manga Magazine Section Tabs) */}
         <nav
           aria-label="หมวดหมู่บทความหลัก"
-          className="no-scrollbar hidden min-w-0 flex-1 items-center justify-start gap-1 overflow-x-auto px-1 lg:flex xl:justify-center"
+          className="no-scrollbar hidden min-w-0 flex-1 items-center justify-center gap-1.5 overflow-x-auto px-1 lg:flex"
         >
           <Link
             to="/"
@@ -110,29 +113,20 @@ export function Navbar({
             )}
           </Link>
 
-          {sources.slice(0, 3).map((src) => {
-            const active =
-              location.pathname === `/channel/${src.id}` ||
-              location.pathname === `/category/${src.id}`;
-            const accent = getAccentClasses(src.accent);
-            return (
-              <Link
-                key={src.id}
-                to={`/channel/${src.id}`}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-2.5 py-1 text-[13px] font-semibold transition-all ${
-                  active
-                    ? 'border-[var(--panel-border)] bg-[var(--accent-amber-soft)] text-[var(--ink-primary)] shadow-[2px_2px_0_var(--ink-shadow-color)]'
-                    : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--panel-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                <span className={`h-2 w-2 rounded-full border border-black/25 ${accent.dot}`} aria-hidden="true" />
-                <span>{src.shortLabel}</span>
-                <span className="font-mono-label text-xs text-[var(--ink-muted)]">
-                  {src.postCount}
-                </span>
-              </Link>
-            );
-          })}
+          <Link
+            to="/gallery"
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-[13px] font-bold transition-all ${
+              isGallery
+                ? 'border-[var(--panel-border)] bg-sky-400 text-stone-950 shadow-[2px_2px_0_var(--ink-shadow-color)]'
+                : 'border-[var(--panel-border)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-ink)] hover:bg-sky-300 hover:text-stone-950'
+            }`}
+          >
+            <Images className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>แกลเลอรี</span>
+            {totalGallery > 0 && (
+              <span className="font-mono-label text-xs opacity-85">({totalGallery})</span>
+            )}
+          </Link>
         </nav>
 
         {/* Right Comic Stamp Utilities */}
@@ -210,6 +204,17 @@ export function Navbar({
         >
           <Newspaper className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Social Feed{totalFeeds > 0 ? ` (${totalFeeds})` : ''}</span>
+        </Link>
+        <Link
+          to="/gallery"
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-xs font-bold ${
+            isGallery
+              ? 'border-[var(--panel-border)] bg-sky-400 text-stone-950'
+              : 'border-[var(--panel-border)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-ink)]'
+          }`}
+        >
+          <Images className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>แกลเลอรี{totalGallery > 0 ? ` (${totalGallery})` : ''}</span>
         </Link>
         {sources.map((src) => {
           const active =
