@@ -1,0 +1,124 @@
+import { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ArrowUp } from 'lucide-react';
+import type { BlogsDataset } from './types';
+import { fetchBlogsDataset } from './lib/data';
+import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
+import { HomePage } from './pages/HomePage';
+import { ChannelPage } from './pages/ChannelPage';
+import { ArticlePage } from './pages/ArticlePage';
+import { TagPage } from './pages/TagPage';
+import { SourcesPage } from './pages/SourcesPage';
+
+function BackToTopButton() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 560);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="กลับขึ้นด้านบน"
+      className="fixed right-5 bottom-5 z-40 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-lg transition-transform hover:-translate-y-0.5 hover:border-amber-500 hover:text-[var(--accent-amber-ink)]"
+    >
+      <ArrowUp className="h-4 w-4" />
+    </button>
+  );
+}
+
+export function App() {
+  const [dataset, setDataset] = useState<BlogsDataset | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadData = useCallback(async (force = false) => {
+    try {
+      if (force) setSyncing(true);
+      else setLoading(true);
+      const data = await fetchBlogsDataset(force);
+      setDataset(data);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการโหลดข้อมูล');
+    } finally {
+      setLoading(false);
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData(false);
+  }, [loadData]);
+
+  if (loading && !dataset) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[var(--bg-canvas)] px-4 text-center">
+        <img
+          src="/brand/avatar-ahgong.webp"
+          alt="อากงชัย"
+          width={72}
+          height={72}
+          className="h-18 w-18 animate-pulse rounded-full border-2 border-amber-500/60 object-cover"
+        />
+        <p className="font-display text-lg font-bold text-[var(--ink-primary)]">
+          อากงกำลังเปิดสมุดเรื่องเล่าให้หลานๆ...
+        </p>
+      </div>
+    );
+  }
+
+  if (error || !dataset) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[var(--bg-canvas)] px-4 text-center">
+        <p className="font-display text-xl font-bold text-[var(--ink-primary)]">
+          {error || 'ไม่พบข้อมูลบทความ'}
+        </p>
+        <button
+          type="button"
+          onClick={() => loadData(true)}
+          className="cursor-pointer rounded-full bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700"
+        >
+          ลองโหลดใหม่อีกครั้ง
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <BrowserRouter>
+      <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+        <Navbar sources={dataset.sources} totalPublished={dataset.totalPublished} />
+        <div className="flex-1">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage dataset={dataset} onSync={() => loadData(true)} syncing={syncing} />
+              }
+            />
+            <Route path="/channel/:sourceId" element={<ChannelPage dataset={dataset} />} />
+            <Route path="/category/:slug" element={<ChannelPage dataset={dataset} />} />
+            <Route path="/blog/:sourceId/:slug" element={<ArticlePage dataset={dataset} />} />
+            <Route path="/blog/:slug" element={<ArticlePage dataset={dataset} />} />
+            <Route path="/tag/:tag" element={<TagPage dataset={dataset} />} />
+            <Route path="/sources" element={<SourcesPage dataset={dataset} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+        <Footer sources={dataset.sources} totalPublished={dataset.totalPublished} />
+        <BackToTopButton />
+      </div>
+    </BrowserRouter>
+  );
+}
+
+export default App;

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/docs/
+
+Sitemap: https://gongshare.asoulo.com/api/rss.xml

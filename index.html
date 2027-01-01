@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("gongshare-color-scheme");
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute("content", saved === "dark" || saved === "light" ? saved : "light dark");
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="icon" type="image/png" href="/brand/gongshare-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+Thai:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>อากงแชร์ (Gongshare) — คลังเรื่องเล่าโลกและอนาคตไทย โดยอากงชัยกับสองหลาน</title>
+    <meta
+      name="description"
+      content="อากงเล่าเรื่องโลก วิทยาศาสตร์ และเทคโนโลยีไทยแห่งอนาคต ให้หลานวัย 5 ขวบน้องภีมกับน้องมิวนิคฟัง — อ่านง่าย อบอุ่น เห็นภาพ และเข้าใจใน 5 นาที"
+    />
+    <link rel="canonical" href="https://gongshare.asoulo.com/" />
+    <link rel="alternate" type="application/rss+xml" title="Gongshare RSS Feed" href="/api/rss.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="อากงแชร์ (Gongshare)" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:url" content="https://gongshare.asoulo.com/" />
+    <meta property="og:title" content="อากงแชร์ (Gongshare) — คลังเรื่องเล่าโลกและอนาคตไทย" />
+    <meta
+      property="og:description"
+      content="อากงชัยเล่าเรื่องโลก วิทยาศาสตร์ และเทคโนโลยีไทยแห่งอนาคต ให้น้องภีมกับน้องมิวนิคฟัง — เข้าใจง่าย อบอุ่น และเห็นอนาคตที่กำลังจะมาถึง"
+    />
+    <meta property="og:image" content="https://gongshare.asoulo.com/brand/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="อากงแชร์ (Gongshare) — คลังเรื่องเล่าโลกและอนาคตไทย" />
+    <meta
+      name="twitter:description"
+      content="อากงชัยเล่าเรื่องโลกและเทคโนโลยีไทย ให้น้องภีมกับน้องมิวนิคฟัง — อ่านง่าย อบอุ่น จบใน 5 นาที"
+    />
+    <meta name="twitter:image" content="https://gongshare.asoulo.com/brand/og-default.jpg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "อากงแชร์ (Gongshare)",
+        "alternateName": "Gongshare by Asoulo",
+        "url": "https://gongshare.asoulo.com/",
+        "inLanguage": "th-TH",
+        "description": "คลังบทความเล่าเรื่องภาษาไทยจากสารคดี YouTube และเทรนด์โลก ถ่ายทอดผ่านบทสนทนาอบอุ่นระหว่างอากงชัยวัย 70 ปี กับหลานชายวัย 5 ขวบ น้องภีม และน้องมิวนิค"
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+# อากงแชร์ (Gongshare) — gongshare.asoulo.com
+
+> อากงเล่าเรื่องโลกและเทคโนโลยีไทย ให้หลานวัย 5 ขวบฟัง — เข้าใจง่าย อบอุ่น และเห็นอนาคตที่กำลังจะมาถึง
+
+Gongshare เป็นแพลตฟอร์มบทความเล่าเรื่องภาษาไทย (Storytelling & Knowledge Hub) ในเครือ Asoulo ที่ย่อยสารคดี YouTube ความรู้วิทยาศาสตร์ สุขภาพ เศรษฐกิจ และเทคโนโลยีอนาคต ผ่านบทสนทนาที่อบอุ่นระหว่าง **อากง (ชัย) วัย 70 ปี** กับหลานชายวัย 5 ขวบ **น้องภีม** และ **น้องมิวนิค**
+
+## Core Endpoints
+- Home Knowledge Hub: https://gongshare.asoulo.com/
+- JSON Feed API: https://gongshare.asoulo.com/api/blogs
+- Health Check API: https://gongshare.asoulo.com/api/health
+- RSS 2.0 Feed: https://gongshare.asoulo.com/api/rss.xml
+- Sources & Character Cast: https://gongshare.asoulo.com/sources
+
+## Content Pillars (Channels)
+- เรื่องเล่าโลกและเมกะเทรนด์: https://gongshare.asoulo.com/channel/world-trends
+- เทคโนโลยีไทยแห่งอนาคต: https://gongshare.asoulo.com/channel/thailand-future
+- วิทยาศาสตร์และสิ่งประดิษฐ์ใกล้ตัว: https://gongshare.asoulo.com/channel/everyday-science
+- ภูมิปัญญาและบทเรียนชีวิตสู่อนาคต: https://gongshare.asoulo.com/channel/wisdom-life
+- พลังงานสะอาดและเมืองอัจฉริยะ: https://gongshare.asoulo.com/channel/clean-energy
+- เรื่องเล่าชวนยิ้มและทั่วไป: https://gongshare.asoulo.com/channel/family-stories

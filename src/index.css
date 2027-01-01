@@ -1,0 +1,369 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Gongshare Visual Design System
+   "Cute 3D Clay-Vinyl Characters x Warm Futuristic Thailand Editorial"
+   Built with Modern Web Guidance: color-scheme + light-dark(), fluid rem/clamp
+   Thai typography, View Transitions, and accessible card semantics.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+  view-transition-name: none;
+
+  /* Surface & Ink tokens via native CSS light-dark() */
+  --bg-canvas: light-dark(#faf7f2, #0f1115);
+  --bg-surface: light-dark(#ffffff, #181b22);
+  --bg-surface-soft: light-dark(#f4efe6, #1f242d);
+  --bg-surface-warm: light-dark(#fdf6e9, #1c1915);
+  --bg-header: light-dark(rgba(250, 247, 242, 0.9), rgba(15, 17, 21, 0.9));
+
+  --ink-primary: light-dark(#1c1917, #f5f3ee);
+  --ink-secondary: light-dark(#44403c, #d6d3cd);
+  --ink-muted: light-dark(#6b645c, #a39d96);
+
+  --border-subtle: light-dark(#e7e0d6, #272b36);
+  --border-strong: light-dark(#d6ccbe, #373d4c);
+
+  /* Brand & Character Accents */
+  --accent-amber: #d97706;
+  --accent-amber-hover: #b45309;
+  --accent-amber-soft: light-dark(#fffbeb, rgba(217, 119, 6, 0.14));
+  --accent-amber-ink: light-dark(#9a4e05, #fbbf24);
+
+  --accent-sky: #0ea5e9;
+  --accent-sky-soft: light-dark(#f0f9ff, rgba(14, 165, 233, 0.14));
+  --accent-sky-ink: light-dark(#0369a1, #38bdf8);
+
+  --accent-coral: #e11d48;
+  --accent-coral-soft: light-dark(#fff1f2, rgba(225, 29, 72, 0.14));
+  --accent-coral-ink: light-dark(#be123c, #fb7185);
+
+  --accent-cobalt: #2563eb;
+  --accent-cobalt-soft: light-dark(#eff6ff, rgba(37, 99, 235, 0.14));
+  --accent-cobalt-ink: light-dark(#1d4ed8, #60a5fa);
+
+  --accent-emerald: #16a34a;
+  --accent-emerald-soft: light-dark(#f0fdf4, rgba(22, 163, 74, 0.14));
+  --accent-emerald-ink: light-dark(#15803d, #4ade80);
+
+  --accent-rose: #db2777;
+  --accent-rose-soft: light-dark(#fdf2f8, rgba(219, 39, 119, 0.14));
+  --accent-rose-ink: light-dark(#be185d, #f472b6);
+
+  --shadow-card: light-dark(
+    0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -12px rgba(28, 25, 23, 0.10),
+    0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.5)
+  );
+  --shadow-card-hover: light-dark(
+    0 4px 12px rgba(28, 25, 23, 0.06), 0 18px 36px -14px rgba(180, 83, 9, 0.18),
+    0 6px 16px rgba(0, 0, 0, 0.45), 0 18px 36px -12px rgba(217, 119, 6, 0.22)
+  );
+
+  /* Typography */
+  --font-display: "Noto Serif Thai", "IBM Plex Sans Thai", Georgia, serif;
+  --font-body: "IBM Plex Sans Thai", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-ui: "Plus Jakarta Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Adjustable reader body font size (respects rem zoom) */
+  --reader-font-size: 1.125rem;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+/* Warm story-lamp paper ambient backdrop */
+.gongshare-hero-backdrop {
+  background:
+    radial-gradient(
+      900px 420px at 14% 0%,
+      light-dark(rgba(245, 158, 11, 0.13), rgba(217, 119, 6, 0.16)),
+      transparent 68%
+    ),
+    radial-gradient(
+      760px 380px at 88% 12%,
+      light-dark(rgba(14, 165, 233, 0.09), rgba(14, 165, 233, 0.12)),
+      transparent 65%
+    );
+}
+
+/* Thai Editorial Typography */
+.font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+}
+
+.headline-hero {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 1.25rem + 2.1vw, 3rem);
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.headline-article {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.55rem);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.headline-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.75rem);
+  line-height: 1.42;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* Accessible Card Pattern (Modern Web Guidance) */
+.story-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+  view-transition-class: story-card;
+}
+
+.story-card:has(a.card-link:hover) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: light-dark(rgba(217, 119, 6, 0.42), rgba(251, 191, 36, 0.4));
+}
+
+.story-card:has(a.card-link:focus-visible) {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 3px;
+}
+
+.story-card a.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.story-card a.card-link:focus-visible {
+  outline: none;
+}
+
+.story-card a:not(.card-link),
+.story-card button {
+  position: relative;
+  z-index: 1;
+}
+
+/* View Transitions for smooth filter grid updates */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.story-card) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Theme toggle icon visibility driven purely by color-scheme + OS preference */
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-sun {
+    display: inline-flex;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-moon {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon {
+  display: none;
+}
+
+/* ==========================================================================
+   Long-Form Thai Article Reader Prose (66ch Measure, Generous Thai Line Rhythm)
+   ========================================================================== */
+.gongshare-prose {
+  font-family: var(--font-body);
+  font-size: var(--reader-font-size);
+  line-height: 1.85;
+  color: var(--ink-primary);
+  max-width: 66ch;
+}
+
+.gongshare-prose p {
+  margin: 0 0 1.35em 0;
+  text-wrap: pretty;
+}
+
+.gongshare-prose h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 1.15rem + 0.65vw, 1.68rem);
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 2.35rem 0 0.95rem 0;
+  scroll-margin-top: 6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gongshare-prose h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 1.02rem + 0.35vw, 1.32rem);
+  line-height: 1.48;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 1.75rem 0 0.7rem 0;
+  scroll-margin-top: 6rem;
+}
+
+.gongshare-prose ul,
+.gongshare-prose ol {
+  margin: 0 0 1.45em 0;
+  padding-left: 1.45rem;
+}
+
+.gongshare-prose ul {
+  list-style-type: disc;
+}
+
+.gongshare-prose ol {
+  list-style-type: decimal;
+}
+
+.gongshare-prose li {
+  margin-bottom: 0.75em;
+  padding-left: 0.25rem;
+  text-wrap: pretty;
+}
+
+.gongshare-prose li::marker {
+  color: var(--accent-amber);
+  font-weight: 600;
+}
+
+.gongshare-prose strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.gongshare-prose a {
+  color: var(--accent-cobalt-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.gongshare-prose a:hover {
+  color: var(--accent-amber-ink);
+}
+
+.gongshare-prose blockquote {
+  margin: 1.6rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--accent-amber);
+  background-color: var(--accent-amber-soft);
+  border-radius: 0 0.85rem 0.85rem 0;
+  color: var(--ink-primary);
+}
+
+/* Character Dialogue Callout Boxes (Ah-Gong / Pheem / Munich) */
+.dialogue-callout {
+  display: flex;
+  gap: 0.95rem;
+  align-items: flex-start;
+  margin: 1.5rem 0;
+  padding: 1.05rem 1.2rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+  box-shadow: 0 2px 10px -6px rgba(28, 25, 23, 0.12);
+}
+
+.dialogue-callout--ahgong {
+  border-left-color: var(--accent-amber);
+  background-color: var(--accent-amber-soft);
+}
+
+.dialogue-callout--pheem {
+  border-left-color: var(--accent-sky);
+  background-color: var(--accent-sky-soft);
+}
+
+.dialogue-callout--munich {
+  border-left-color: var(--accent-coral);
+  background-color: var(--accent-coral-soft);
+}
+
+/* Hide scrollbars cleanly for horizontal strips */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
