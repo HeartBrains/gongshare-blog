@@ -4,6 +4,7 @@ export const DEFAULT_SHEET_ID = '1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk';
 export const DEFAULT_SHEET_NAME = 'Blog_Posts_Master';
 export const DEFAULT_PODCAST_SHEET_ID = '1olcnSS4h_MMGqKj-P_gv2_fED12EkWgfSdXrCDxpNAI';
 export const DEFAULT_PODCAST_SHEET_NAME = 'Podcast_Episodes';
+export const DEFAULT_GALLERY_FOLDER_ID = '1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv';
 export const DEFAULT_SITE_URL = 'https://gongshare.asoulo.com';
 
 export const PODCAST_CATEGORY_ORDER = [
@@ -416,5 +417,141 @@ export async function loadPodcastsDataset(request, env, { bypassCache = false } 
     totalSourcePosts,
     categories: buildPodcastCategories(episodes),
     data: episodes,
+  };
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+export function parseDriveEmbeddedFolder(html) {
+  const entries = [];
+  const regex =
+    /<div class="flip-entry" id="entry-([^"]+)"[^>]*>[\s\S]*?<a href="([^"]+)"[^>]*>[\s\S]*?<div class="flip-entry-title">([^<]+)<\/div>[\s\S]*?<div class="flip-entry-last-modified"><div>([^<]*)<\/div>/g;
+  let m;
+  while ((m = regex.exec(html)) !== null) {
+    entries.push({
+      id: m[1].trim(),
+      href: m[2].trim(),
+      name: decodeHtmlEntities(m[3].trim()),
+      modifiedLabel: decodeHtmlEntities(m[4].trim()),
+      isFolder: m[2].includes('/drive/folders/'),
+    });
+  }
+  return entries;
+}
+
+const KNOWN_GALLERY_CAPTIONS = {
+  '01_H_WatArun_Drone_LightShow_2027.jpg': 'โดรนแปรอักษรและแสงสีวัดอรุณ 2027',
+  '02_H_EGAT_FloatingSolar_CleanEnergy_2027.jpg': 'โซลาร์ลอยน้ำ กฟผ. พลังงานสะอาด 2027',
+  '03_H_Thailand_EV_MadeInThailand_2027.jpg': 'รถยนต์ไฟฟ้า Made in Thailand 2027',
+  '04_H_Quadrantids_MeteorShower_2027.jpg': 'ฝนดาวตกควอดแรนติดส์ 2027',
+  '05_H_AI_DataCenter_GreenGrid_2027.jpg': 'AI Data Center & โครงข่ายไฟฟ้าสีเขียว 2027',
+};
+
+export function formatGalleryCaption(filename) {
+  if (KNOWN_GALLERY_CAPTIONS[filename]) {
+    return KNOWN_GALLERY_CAPTIONS[filename];
+  }
+  return String(filename || '')
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/^\d+_[HV]_/i, '')
+    .replace(/^GNG-\d+_(?:Cover_)?/i, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export async function loadGalleryDataset(request, env, { limit = 5, bypassCache = false } = {}) {
+  const folderId = env?.GALLERY_FOLDER_ID || DEFAULT_GALLERY_FOLDER_ID;
+  const url = new URL(request.url);
+  const maxItems = Math.max(1, Math.min(20, Number(limit) || 5));
+
+  try {
+    const rootRes = await fetch(
+      `https://drive.google.com/embeddedfolderview?id=${folderId}`,
+      {
+        cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 300, cacheEverything: true },
+      }
+    );
+
+    if (rootRes.status === 200) {
+      const rootHtml = await rootRes.text();
+      const rootEntries = parseDriveEmbeddedFolder(rootHtml);
+      const dateFolders = rootEntries
+        .filter((e) => e.isFolder && /^\d{4}-\d{2}-\d{2}$/.test(e.name))
+        .sort((a, b) => b.name.localeCompare(a.name));
+
+      let targetEntries = rootEntries;
+      let dateFolder = '';
+      let dateFolderId = folderId;
+
+      if (dateFolders.length > 0) {
+        const newest = dateFolders[0];
+        const subRes = await fetch(
+          `https://drive.google.com/embeddedfolderview?id=${newest.id}`,
+          {
+            cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 300, cacheEverything: true },
+          }
+        );
+        if (subRes.status === 200) {
+          const subHtml = await subRes.text();
+          const subEntries = parseDriveEmbeddedFolder(subHtml);
+          if (subEntries.length > 0) {
+            targetEntries = subEntries;
+            dateFolder = newest.name;
+            dateFolderId = newest.id;
+          }
+        }
+      }
+
+      const imageEntries = targetEntries.filter(
+        (e) => !e.isFolder && /\.(jpg|jpeg|png|webp)$/i.test(e.name)
+      );
+      const horizontal = imageEntries.filter((e) => /_H_/i.test(e.name));
+      const pool = (horizontal.length >= maxItems ? horizontal : imageEntries).slice(0, maxItems);
+
+      if (pool.length > 0) {
+        const items = pool.map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          caption: formatGalleryCaption(entry.name),
+          dateFolder: dateFolder || new Date().toISOString().slice(0, 10),
+          url: `https://lh3.googleusercontent.com/d/${entry.id}`,
+          driveUrl: `https://drive.google.com/file/d/${entry.id}/view`,
+        }));
+
+        return {
+          success: true,
+          service: 'Gongshare Gallery Live Feed',
+          folderId,
+          folderUrl: `https://drive.google.com/drive/folders/${folderId}`,
+          dateFolder,
+          dateFolderId,
+          syncMode: 'live-drive-gallery',
+          syncedAt: new Date().toISOString(),
+          count: items.length,
+          data: items,
+        };
+      }
+    }
+  } catch {
+    // Fall back cleanly to bundled verified snapshot
+  }
+
+  const snapRes = await env.ASSETS.fetch(new URL('/data/gallery.json', url.origin));
+  const snap = await snapRes.json();
+  const items = (snap.data || []).slice(0, maxItems);
+  return {
+    ...snap,
+    syncMode: 'snapshot-fallback',
+    count: items.length,
+    data: items,
   };
 }

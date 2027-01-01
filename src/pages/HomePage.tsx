@@ -13,15 +13,17 @@ import {
   Clock,
   BookOpen,
 } from 'lucide-react';
-import type { BlogsDataset, GongsharePost, PodcastsDataset } from '../types';
+import type { BlogsDataset, GalleryDataset, GongsharePost, PodcastsDataset } from '../types';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl, runViewTransition } from '../lib/format';
 import { StoryCard } from '../components/StoryCard';
 import { PodcastCarousel } from '../components/PodcastCarousel';
+import { HeroGalleryCarousel } from '../components/HeroGalleryCarousel';
 import { CharacterSpotlight } from '../components/CharacterSpotlight';
 
 interface HomePageProps {
   dataset: BlogsDataset;
   podcasts: PodcastsDataset | null;
+  gallery: GalleryDataset | null;
   onSync: () => Promise<void>;
   syncing: boolean;
 }
@@ -31,7 +33,7 @@ type ArchiveView = 'grid' | 'list';
 
 const INITIAL_ARCHIVE_COUNT = 18;
 
-export function HomePage({ dataset, podcasts, onSync, syncing }: HomePageProps) {
+export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePageProps) {
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -126,6 +128,40 @@ export function HomePage({ dataset, podcasts, onSync, syncing }: HomePageProps) 
   const isFiltering =
     selectedChannel !== 'all' || selectedCharacter !== null || query.trim().length > 0;
 
+  const homePodcastCarousel = useMemo(() => {
+    const all = podcasts?.data || [];
+    if (!all.length || query.trim().length > 0) return null;
+
+    if (selectedChannel !== 'all') {
+      const eps = all.filter((ep) => ep.Source_ID === selectedChannel);
+      if (!eps.length) return null;
+      const src = dataset.sources.find((s) => s.id === selectedChannel);
+      return {
+        episodes: eps,
+        title: src ? `Podcast หมวด ${src.shortLabel}` : 'Blog เสียง Gongshare',
+        viewAllHref: `/podcast?category=${encodeURIComponent(eps[0].Category)}`,
+      };
+    }
+
+    if (selectedCharacter) {
+      const ch = dataset.characters.find((c) => c.id === selectedCharacter);
+      if (!ch) return null;
+      const eps = all.filter((ep) => ch.pillars.includes(ep.Source_ID));
+      if (!eps.length) return null;
+      return {
+        episodes: eps,
+        title: `Podcast แนะนำโดย ${ch.shortName}`,
+        viewAllHref: '/podcast',
+      };
+    }
+
+    return {
+      episodes: all,
+      title: 'Blog เสียง Gongshare',
+      viewAllHref: '/podcast',
+    };
+  }, [podcasts, query, selectedChannel, selectedCharacter, dataset.sources, dataset.characters]);
+
   return (
     <main>
       {/* 1. AUTHENTIC MANGA KOMA-WARI × COMIC HERO SPREAD */}
@@ -136,7 +172,7 @@ export function HomePage({ dataset, podcasts, onSync, syncing }: HomePageProps) 
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="comic-caption px-3 py-1 font-mono-label text-[11px] uppercase">
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>第01巻 · GONGSHARE MANGA STREAM</span>
+                <span>เล่มที่ 01 · เรื่องเล่าอากงแชร์</span>
               </span>
               <span className="manga-slash-badge bg-amber-300 px-2.5 py-0.5 font-mono-label text-[11px] font-black text-stone-950">
                 <span>{dataset.totalPublished} ตอน</span>
@@ -194,174 +230,20 @@ export function HomePage({ dataset, podcasts, onSync, syncing }: HomePageProps) 
             </div>
           </div>
 
-          {/* Right Authentic 3-Koma Manga Manuscript Page with Slanted Gutter & Creative Speech Bubbles! */}
+          {/* Right Live Gallery 5-Image Carousel inside Manga Page Sheet */}
           <div className="lg:col-span-6">
-            <div className="manga-page-sheet p-3 sm:p-4">
-              {/* Manga Manuscript Page Top Margin Header */}
-              <div className="mb-2 flex items-center justify-between border-b-2 border-[var(--panel-border)] pb-1.5 font-mono-label text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
-                <span>頁 01 // อากงแชร์ MANGA EDITION</span>
-                <span className="text-[var(--ink-primary)]">READ LEFT ▸ RIGHT</span>
-              </div>
-
-              {/* KOMA 1: Top Wide Cinema Panel + Creative Overlapping Manga Bubbles */}
-              <div className="relative">
-                <div className="relative overflow-hidden border-[2.5px] border-stone-950 bg-amber-50">
-                  <img
-                    src="/brand/gongshare-hero-bangkok.webp"
-                    alt="อากงชัย น้องภีม และน้องมิวนิค ดูโฮโลแกรมเมืองไทยแห่งอนาคต"
-                    width={1344}
-                    height={756}
-                    className="aspect-[16/9] w-full object-cover"
-                  />
-
-                  {/* Slanted Yellow Comic Narrator Box (top-left corner) */}
-                  <div className="absolute top-2 left-2 border-2 border-stone-950 bg-amber-300 px-2.5 py-0.5 text-[10px] font-black text-stone-950 shadow-[2px_2px_0_#15120f] sm:text-[11px]">
-                    ฉากที่ 01 · บ้านอากงชัย
-                  </div>
-
-                  {/* Ah-Gong Oval Manga Fukidashi (bottom-left with curved SVG tail pointing up to Ah-Gong!) */}
-                  <div className="absolute bottom-2 left-2 max-w-[60%] sm:bottom-2.5 sm:left-3">
-                    <div className="relative rounded-[22px] border-2 border-stone-950 bg-white/96 px-3 py-1.5 text-[11px] leading-snug font-bold text-stone-950 shadow-[2.5px_2.5px_0_#15120f] sm:text-xs">
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 20 14"
-                        className="pointer-events-none absolute -top-[11px] left-6 h-3 w-4 overflow-visible"
-                      >
-                        <path
-                          d="M 3 13 C 5 7, 6 3, 4 0 C 9 4, 12 8, 15 13 Z"
-                          fill="#ffffff"
-                          stroke="#15120f"
-                          strokeWidth="2"
-                        />
-                        <path d="M 4 13 L 14 13" stroke="#ffffff" strokeWidth="3" />
-                      </svg>
-                      “ดูสิหลานเอ๊ย... เมืองไทยอนาคตล้ำแค่ไหน!”
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pheem Spiky Starburst Shout Bubble breaking the panel edge (Wakuyaburi!) */}
-                <div className="pointer-events-none absolute -top-4 -right-2 z-20 sm:-right-3">
-                  <div className="relative flex items-center justify-center px-7 py-4">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 180 86"
-                      preserveAspectRatio="none"
-                      className="absolute inset-0 h-full w-full drop-shadow-[2.5px_3px_0_#15120f]"
-                    >
-                      <polygon
-                        points="90,2 108,13 132,3 136,16 168,11 155,28 177,43 156,54 169,73 137,69 128,83 103,72 86,84 71,71 42,81 47,67 13,70 26,52 3,41 25,28 14,10 46,16 54,3 76,13"
-                        fill="#fde047"
-                        stroke="#15120f"
-                        strokeWidth="3"
-                        strokeLinejoin="miter"
-                      />
-                    </svg>
-                    <span className="relative z-10 rotate-2 whitespace-nowrap text-[11px] leading-none font-black text-stone-950 sm:text-xs">
-                      ว้าว!! ล้ำสุดๆ!
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* KOMA 2 & KOMA 3: Diagonal Slanted Manga Gutter Split! */}
-              <div className="relative mt-2.5 hidden h-42 w-full sm:block">
-                {/* Left Slanted Koma (clip-path diagonal right edge: 55% top -> 45% bottom) */}
-                <div
-                  className="absolute inset-y-0 left-0 w-[56%] bg-stone-950 p-[2.5px]"
-                  style={{ clipPath: 'polygon(0 0, 100% 0, 84% 100%, 0 100%)' }}
-                >
-                  <div
-                    className="relative h-full w-full overflow-hidden bg-stone-200"
-                    style={{ clipPath: 'polygon(0 0, 99.6% 0, 83.7% 100%, 0 100%)' }}
-                  >
-                    <img
-                      src="/brand/gongshare-hero-sofa.webp"
-                      alt="มุมโซฟาเล่าเรื่องบ้านอากง"
-                      width={672}
-                      height={378}
-                      className="h-full w-full object-cover"
-                    />
-                    <span className="absolute top-2 left-2 border-[1.5px] border-stone-950 bg-white/95 px-2 py-0.5 text-[10px] font-black text-stone-950 shadow-[1.5px_1.5px_0_#15120f]">
-                      มุมโซฟา 5 นาที
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right Slanted Koma (complementary diagonal left edge with crisp white gutter between!) */}
-                <div
-                  className="absolute inset-y-0 right-0 w-[51.5%] bg-stone-950 p-[2.5px]"
-                  style={{ clipPath: 'polygon(17.5% 0, 100% 0, 100% 100%, 0 100%)' }}
-                >
-                  <div
-                    className="manga-speedlines relative h-full w-full overflow-hidden bg-amber-100"
-                    style={{ clipPath: 'polygon(17.8% 0, 100% 0, 100% 100%, 0.4% 100%)' }}
-                  >
-                    <img
-                      src="/brand/gongshare-cast-lineup.webp"
-                      alt="3 ตัวละครหลัก อากงชัย น้องภีม น้องมิวนิค"
-                      width={672}
-                      height={378}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                </div>
-
-                {/* Munich Puffy Cloud Wonder Bubble floating at bottom-right across Koma 3 */}
-                <div className="pointer-events-none absolute right-2 bottom-2 z-20">
-                  <div className="relative rounded-full border-2 border-stone-950 bg-rose-50 px-3 py-1 text-[11px] font-extrabold text-stone-950 shadow-[2px_2px_0_#15120f]">
-                    <span className="mr-1 text-rose-600">✦</span>
-                    เล่าอีกครับอากง!
-                  </div>
-                </div>
-              </div>
-
-              {/* Mobile Compact 2-Koma Split (for <640px screens) */}
-              <div className="mt-2.5 grid grid-cols-2 gap-2 sm:hidden">
-                <div className="relative overflow-hidden border-2 border-stone-950 bg-stone-200">
-                  <img
-                    src="/brand/gongshare-hero-sofa.webp"
-                    alt="มุมโซฟาเล่าเรื่อง"
-                    className="aspect-video w-full object-cover"
-                  />
-                  <span className="absolute bottom-1 left-1 border border-stone-950 bg-white/95 px-1.5 py-0.5 text-[9px] font-black text-stone-950">
-                    มุมโซฟา 5 นาที
-                  </span>
-                </div>
-                <div className="manga-speedlines relative overflow-hidden border-2 border-stone-950 bg-amber-100">
-                  <img
-                    src="/brand/gongshare-cast-lineup.webp"
-                    alt="3 ตัวละครหลัก"
-                    className="aspect-video w-full object-cover"
-                  />
-                  <span className="absolute right-1 bottom-1 rounded-full border border-stone-950 bg-rose-50 px-2 py-0.5 text-[9px] font-black text-stone-950">
-                    ✦ เล่าอีกครับ!
-                  </span>
-                </div>
-              </div>
-
-              {/* Manga Page Bottom Colophon Strip */}
-              <div className="mt-2.5 flex items-center justify-between gap-2 border-t-2 border-[var(--panel-border)] pt-2 px-0.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 border border-stone-950 bg-amber-400" />
-                  <span className="h-2.5 w-2.5 border border-stone-950 bg-sky-400" />
-                  <span className="h-2.5 w-2.5 border border-stone-950 bg-rose-500" />
-                  <span className="font-mono-label ml-1 text-[10px] font-bold text-[var(--ink-muted)] uppercase">
-                    70% MANGA × 30% COMIC
-                  </span>
-                </div>
-                <span className="font-mono-label text-xs font-black text-[var(--ink-primary)]">
-                  {dataset.totalPublished} CHAPTERS
-                </span>
-              </div>
-            </div>
+            <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
           </div>
         </div>
       </section>
 
-      {/* 1.5 GONGSHARE PODCAST CAROUSEL (modeled after blog.asoulo.com) */}
-      {!isFiltering && podcasts && podcasts.data.length > 0 && (
-        <PodcastCarousel podcasts={podcasts} />
+      {/* 1.5 GONGSHARE PODCAST CAROUSEL (Overview + per-section filtered carousel) */}
+      {homePodcastCarousel && (
+        <PodcastCarousel
+          episodes={homePodcastCarousel.episodes}
+          title={homePodcastCarousel.title}
+          viewAllHref={homePodcastCarousel.viewAllHref}
+        />
       )}
 
       {/* 2. FEATURED TANKOBON SPOTLIGHT STRIP */}
@@ -705,8 +587,8 @@ function ArchiveRow({ post, index }: { post: GongsharePost; index: number }) {
     >
       {/* Manga Spine Number Box */}
       <div className="hidden w-12 shrink-0 flex-col items-center justify-center border-2 border-[var(--panel-border)] bg-[var(--accent-amber-soft)] py-2 text-center sm:flex">
-        <span className="font-mono-label text-[9px] font-black tracking-wider text-[var(--accent-amber-ink)] uppercase">
-          第話
+        <span className="text-[10px] font-black tracking-wider text-[var(--accent-amber-ink)]">
+          ตอนที่
         </span>
         <span className="font-mono-label text-lg leading-none font-black text-[var(--ink-primary)]">
           {num}

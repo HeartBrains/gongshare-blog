@@ -8,9 +8,15 @@ interface NavbarProps {
   sources: GongshareSource[];
   totalPublished: number;
   totalPodcasts?: number;
+  onOpenProfile?: () => void;
 }
 
-export function Navbar({ sources, totalPublished, totalPodcasts = 0 }: NavbarProps) {
+export function Navbar({
+  sources,
+  totalPublished,
+  totalPodcasts = 0,
+  onOpenProfile,
+}: NavbarProps) {
   const location = useLocation();
   const isHome = location.pathname === '/';
   const isPodcast = location.pathname === '/podcast' || location.pathname.startsWith('/podcast/');
@@ -18,19 +24,28 @@ export function Navbar({ sources, totalPublished, totalPodcasts = 0 }: NavbarPro
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[var(--panel-border)] bg-[var(--bg-header)] backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        {/* Manga Magazine Masthead Brand */}
-        <Link
-          to="/"
-          className="group flex shrink-0 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
-        >
-          <img
-            src="/brand/avatar-ahgong.webp"
-            alt="อากงชัย — Gongshare"
-            width={40}
-            height={40}
-            className="comic-badge-ink h-10 w-10 rounded-xl object-cover transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-          <div className="flex flex-col leading-none">
+        {/* Manga Magazine Masthead Brand + Clickable Profile Picture */}
+        <div className="flex shrink-0 items-center gap-2.5 pr-1">
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            aria-label="ดูข้อมูลอากงชัยและหลานๆ"
+            title="คลิกดูข้อมูลอากงชัย น้องภีม และน้องมิวนิค"
+            className="group relative shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+          >
+            <img
+              src="/brand/avatar-ahgong.webp"
+              alt="อากงชัย — คลิกดูข้อมูลครอบครัวอากงแชร์"
+              width={40}
+              height={40}
+              className="comic-badge-ink h-10 w-10 rounded-xl object-cover transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:ring-2 group-hover:ring-amber-400"
+            />
+          </button>
+
+          <Link
+            to="/"
+            className="flex flex-col leading-none rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+          >
             <div className="flex items-center gap-1.5">
               <span className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)] sm:text-[1.22rem]">
                 อากงแชร์
@@ -42,8 +57,8 @@ export function Navbar({ sources, totalPublished, totalPodcasts = 0 }: NavbarPro
             <span className="font-mono-label mt-1 text-[10px] font-semibold tracking-wider text-[var(--accent-amber-ink)] uppercase">
               gongshare.asoulo.com
             </span>
-          </div>
-        </Link>
+          </Link>
+        </div>
 
         {/* Center Channel Navigation Tabs (Manga Magazine Section Tabs) */}
         <nav

@@ -157,3 +157,25 @@ export interface PodcastsDataset {
   categories: PodcastCategorySummary[];
   data: PodcastEpisode[];
 }
+
+export interface GalleryImage {
+  id: string;
+  name: string;
+  caption: string;
+  dateFolder: string;
+  url: string;
+  driveUrl: string;
+}
+
+export interface GalleryDataset {
+  success: boolean;
+  service: string;
+  folderId: string;
+  folderUrl: string;
+  dateFolder: string;
+  dateFolderId?: string;
+  syncMode?: string;
+  syncedAt: string;
+  count: number;
+  data: GalleryImage[];
+}

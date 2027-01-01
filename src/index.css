@@ -436,3 +436,23 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Native Modal <dialog> — Top-layer scroll containment & backdrop */
+dialog.gongshare-modal:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: min(90dvh, 820px);
+  max-width: min(94vw, 760px);
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+}
+
+dialog.gongshare-modal::backdrop {
+  background-color: rgba(21, 18, 15, 0.62);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

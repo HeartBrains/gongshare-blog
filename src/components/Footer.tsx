@@ -5,9 +5,15 @@ interface FooterProps {
   sources: GongshareSource[];
   totalPublished: number;
   totalPodcasts?: number;
+  onOpenProfile?: () => void;
 }
 
-export function Footer({ sources, totalPublished, totalPodcasts = 0 }: FooterProps) {
+export function Footer({
+  sources,
+  totalPublished,
+  totalPodcasts = 0,
+  onOpenProfile,
+}: FooterProps) {
   return (
     <footer className="manga-screentone mt-16 border-t-2 border-[var(--panel-border)] bg-[var(--bg-surface)]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -15,13 +21,21 @@ export function Footer({ sources, totalPublished, totalPodcasts = 0 }: FooterPro
           {/* Brand Colophon */}
           <div className="md:col-span-5">
             <div className="mb-3 flex items-center gap-3">
-              <img
-                src="/brand/avatar-ahgong.webp"
-                alt="อากงชัย"
-                width={48}
-                height={48}
-                className="comic-badge-ink h-12 w-12 rounded-xl object-cover"
-              />
+              <button
+                type="button"
+                onClick={onOpenProfile}
+                aria-label="ดูข้อมูลอากงชัยและหลานๆ"
+                title="คลิกดูข้อมูลอากงชัย น้องภีม และน้องมิวนิค"
+                className="shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+              >
+                <img
+                  src="/brand/avatar-ahgong.webp"
+                  alt="อากงชัย"
+                  width={48}
+                  height={48}
+                  className="comic-badge-ink h-12 w-12 rounded-xl object-cover transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+                />
+              </button>
               <div>
                 <p className="font-display text-lg font-bold text-[var(--ink-primary)]">
                   อากงแชร์ (Gongshare)

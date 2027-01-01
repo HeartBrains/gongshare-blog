@@ -1,7 +1,7 @@
 // Gongshare Cloudflare Worker (Static Assets + Edge API + HTMLRewriter Dynamic SEO)
 // Exact same architecture as blog.asoulo.com
 
-import { DEFAULT_SITE_URL, loadPodcastsDataset, loadPostsDataset } from './sources.js';
+import { DEFAULT_SITE_URL, loadGalleryDataset, loadPodcastsDataset, loadPostsDataset } from './sources.js';
 
 function escAttr(str) {
   return String(str || '')
@@ -137,6 +137,25 @@ async function handleApiPodcastDetail(slugRaw, request, env) {
     relatedPosts,
     prevEpisode: idx > 0 ? episodes[idx - 1] : null,
     nextEpisode: idx < episodes.length - 1 ? episodes[idx + 1] : null,
+  });
+}
+
+async function handleApiGallery(request, env) {
+  const url = new URL(request.url);
+  const nocacheRequested = url.searchParams.get('nocache') === 'true';
+  if (nocacheRequested && !isNocacheAuthorized(request, env)) {
+    return jsonResponse(
+      { success: false, error: 'Unauthorized cache purge token' },
+      { status: 403, cacheControl: 'no-store' }
+    );
+  }
+  const limit = parseInt(url.searchParams.get('limit') || '5', 10);
+  const dataset = await loadGalleryDataset(request, env, {
+    limit,
+    bypassCache: nocacheRequested,
+  });
+  return jsonResponse(dataset, {
+    cacheControl: 'public, max-age=180, s-maxage=300, stale-while-revalidate=600',
   });
 }
 
@@ -453,6 +472,9 @@ export default {
     const podcastApiMatch = pathname.match(/^\/api\/podcasts\/([^/]+)\/?$/);
     if (podcastApiMatch) {
       return handleApiPodcastDetail(podcastApiMatch[1], request, env);
+    }
+    if (pathname === '/api/gallery') {
+      return handleApiGallery(request, env);
     }
     if (pathname === '/api/health') {
       return handleApiHealth(request, env);

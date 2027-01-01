@@ -1,25 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Headphones, Play } from 'lucide-react';
-import type { PodcastsDataset } from '../types';
+import type { PodcastEpisode } from '../types';
 import { getAccentClasses, getCoverImageUrl } from '../lib/format';
 
 interface PodcastCarouselProps {
-  podcasts: PodcastsDataset;
+  episodes: PodcastEpisode[];
+  title?: string;
+  viewAllHref?: string;
+  viewAllLabel?: string;
+  headingId?: string;
 }
 
-export function PodcastCarousel({ podcasts }: PodcastCarouselProps) {
+export function PodcastCarousel({
+  episodes,
+  title = 'Blog เสียง Gongshare',
+  viewAllHref = '/podcast',
+  viewAllLabel = 'ดูทั้งหมด',
+  headingId = 'podcast-carousel-heading',
+}: PodcastCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const prevBtnRef = useRef<HTMLButtonElement>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
   const userScrolledRef = useRef(false);
 
   const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(podcasts.data.length > 1);
+  const [canNext, setCanNext] = useState(episodes.length > 1);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
-
-  const episodes = podcasts.data;
 
   const syncScrollState = useCallback(
     (announce = false) => {
@@ -59,6 +67,7 @@ export function PodcastCarousel({ podcasts }: PodcastCarouselProps) {
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
+    el.scrollLeft = 0;
 
     let rafId = 0;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -79,12 +88,13 @@ export function PodcastCarousel({ podcasts }: PodcastCarouselProps) {
     };
 
     const onScrollEnd = () => syncScrollState(true);
+    const onResize = () => syncScrollState(false);
 
     el.addEventListener('scroll', onScroll, { passive: true });
     if (supportsScrollEnd) {
       el.addEventListener('scrollend', onScrollEnd, { passive: true });
     }
-    window.addEventListener('resize', () => syncScrollState(false), { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     syncScrollState(false);
 
@@ -93,6 +103,7 @@ export function PodcastCarousel({ podcasts }: PodcastCarouselProps) {
       if (supportsScrollEnd) {
         el.removeEventListener('scrollend', onScrollEnd);
       }
+      window.removeEventListener('resize', onResize);
       if (rafId) cancelAnimationFrame(rafId);
       if (debounceTimer) clearTimeout(debounceTimer);
     };
@@ -113,10 +124,12 @@ export function PodcastCarousel({ podcasts }: PodcastCarouselProps) {
 
   if (!episodes.length) return null;
 
+  const isScrollable = canPrev || canNext;
+
   return (
     <section
       aria-roledescription="carousel"
-      aria-labelledby="podcast-carousel-heading"
+      aria-labelledby={headingId}
       className="mx-auto max-w-7xl px-4 pt-9 sm:px-6"
     >
       {/* Header Row — modeled after blog.asoulo.com Podcast Carousel */}
@@ -127,10 +140,10 @@ export function PodcastCarousel({ podcasts }: PodcastCarouselProps) {
             <span>PODCAST</span>
           </span>
           <h2
-            id="podcast-carousel-heading"
+            id={headingId}
             className="font-display truncate text-lg font-bold tracking-tight text-[var(--ink-primary)] sm:text-xl"
           >
-            Blog เสียง Gongshare
+            {title}
           </h2>
           <span className="font-mono-label shrink-0 text-xs font-bold text-[var(--ink-muted)]">
             ({episodes.length})
@@ -138,36 +151,38 @@ export function PodcastCarousel({ podcasts }: PodcastCarouselProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <div className="hidden items-center gap-1.5 sm:flex">
-            <button
-              ref={prevBtnRef}
-              type="button"
-              disabled={!canPrev}
-              onClick={() => scrollByStep(-1)}
-              aria-label="เลื่อน Podcast ไปทางซ้าย"
-              style={{ touchAction: 'manipulation' }}
-              className="comic-badge-ink inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)] disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              ref={nextBtnRef}
-              type="button"
-              disabled={!canNext}
-              onClick={() => scrollByStep(1)}
-              aria-label="เลื่อน Podcast ไปทางขวา"
-              style={{ touchAction: 'manipulation' }}
-              className="comic-badge-ink inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)] disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+          {isScrollable && (
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <button
+                ref={prevBtnRef}
+                type="button"
+                disabled={!canPrev}
+                onClick={() => scrollByStep(-1)}
+                aria-label="เลื่อน Podcast ไปทางซ้าย"
+                style={{ touchAction: 'manipulation' }}
+                className="comic-badge-ink inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                ref={nextBtnRef}
+                type="button"
+                disabled={!canNext}
+                onClick={() => scrollByStep(1)}
+                aria-label="เลื่อน Podcast ไปทางขวา"
+                style={{ touchAction: 'manipulation' }}
+                className="comic-badge-ink inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           <Link
-            to="/podcast"
+            to={viewAllHref}
             className="comic-badge-ink inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] px-3 py-1.5 font-mono-label text-xs font-bold text-[var(--ink-primary)] transition-colors hover:bg-amber-300 hover:text-stone-950"
           >
-            <span>ดูทั้งหมด</span>
+            <span>{viewAllLabel}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
