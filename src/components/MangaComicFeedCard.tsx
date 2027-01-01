@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Check, Headphones, Share2 } from 'lucide-react';
+import { BookOpen, Headphones } from 'lucide-react';
 import type { ChannelAccent, SocialFeedPost } from '../types';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl } from '../lib/format';
 
@@ -28,8 +27,6 @@ export function MangaComicFeedCard({
   highlighted = false,
   onSelectCategory,
 }: MangaComicFeedCardProps) {
-  const [copied, setCopied] = useState(false);
-
   const fallbackMeta = CATEGORY_ACCENT_FALLBACK[post.category] || {
     short: post.category,
     accent: 'amber' as ChannelAccent,
@@ -41,20 +38,6 @@ export function MangaComicFeedCard({
   const img0 = post.images[0] || '/brand/gongshare-hero-bangkok.webp';
   const img1 = post.images[1] || img0;
   const img2 = post.images[2] || img0;
-
-  const handleCopyShare = async () => {
-    const shareHref =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}/feed#${encodeURIComponent(post.id)}`
-        : `/feed#${encodeURIComponent(post.id)}`;
-    try {
-      await navigator.clipboard.writeText(shareHref);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // ignore clipboard fallback failure
-    }
-  };
 
   return (
     <article
@@ -239,66 +222,32 @@ export function MangaComicFeedCard({
             </Link>
           </div>
         </div>
-
-        {/* 4. Card Footer Colophon Bar */}
-        <footer className="mt-3.5 flex items-center justify-between gap-2 border-t-[2.5px] border-[#111111] pt-2.5 sm:mt-4 sm:pt-3">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 border-2 border-[#111111] bg-[#FFB800]"
-            />
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 border-2 border-[#111111] bg-[#00AEEF]"
-            />
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 border-2 border-[#111111] bg-[#FF2A5F]"
-            />
-            <span className="ml-1 truncate font-mono-label text-[10.5px] font-bold tracking-wider text-[#4A4A4A] sm:text-xs">
-              70% MANGA × 30% COMIC
-            </span>
-          </div>
-
-          <span className="shrink-0 font-mono-label text-xs font-black tracking-wide text-[#111111] sm:text-sm">
-            {post.footer_right}
-          </span>
-        </footer>
       </div>
 
       {/* 5. Companion Editorial Caption & Usability Action Bar */}
       {showStoryMeta && (
         <div className="relative mt-3 flex flex-1 flex-col rounded-xl border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] p-3.5 shadow-[3px_3px_0_var(--ink-shadow-color)] sm:p-4">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              {onSelectCategory ? (
-                <button
-                  type="button"
-                  onClick={() => onSelectCategory(post.category)}
-                  className={`inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold transition-transform hover:-translate-y-0.5 ${accent.pillBg}`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} aria-hidden="true" />
-                  <span>{shortCategory}</span>
-                </button>
-              ) : (
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold ${accent.pillBg}`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} aria-hidden="true" />
-                  <span>{shortCategory}</span>
-                </span>
-              )}
-              <span className="font-mono-label text-[11px] font-semibold text-[var(--ink-muted)]">
-                {formatThaiDate(post.date)}
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+            {onSelectCategory ? (
+              <button
+                type="button"
+                onClick={() => onSelectCategory(post.category)}
+                className={`inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold transition-transform hover:-translate-y-0.5 ${accent.pillBg}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} aria-hidden="true" />
+                <span>{shortCategory}</span>
+              </button>
+            ) : (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold ${accent.pillBg}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} aria-hidden="true" />
+                <span>{shortCategory}</span>
               </span>
-            </div>
-
-            <span className="font-mono-label text-[10.5px] font-bold text-[var(--ink-muted)]">
-              #{post.id}
-            </span>
+            )}
           </div>
 
-          <h3 className="font-display text-base leading-snug font-bold text-[var(--ink-primary)] sm:text-lg">
+          <h3 className="font-display flex-1 text-base leading-snug font-bold text-[var(--ink-primary)] sm:text-lg">
             <Link
               to={post.cta_url}
               className="transition-colors hover:text-[var(--accent-amber-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
@@ -306,10 +255,6 @@ export function MangaComicFeedCard({
               {post.news_title}
             </Link>
           </h3>
-
-          <p className="mt-1.5 flex-1 text-xs leading-[1.72] text-[var(--ink-secondary)] sm:text-sm">
-            {post.news_summary}
-          </p>
 
           <div className="mt-3 flex flex-wrap items-center justify-start gap-2.5 border-t border-dashed border-[var(--border-subtle)] pt-3">
             <Link
@@ -328,30 +273,7 @@ export function MangaComicFeedCard({
                 </>
               )}
             </Link>
-
-            <button
-              type="button"
-              onClick={handleCopyShare}
-              aria-label={`คัดลอกลิงก์แชร์การ์ด ${post.news_title}`}
-              className="comic-badge-ink inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--bg-surface-soft)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                  <span>คัดลอกลิงก์แล้ว</span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>แชร์การ์ดนี้</span>
-                </>
-              )}
-            </button>
           </div>
-
-          <span className="sr-only" role="status" aria-live="polite">
-            {copied ? `คัดลอกลิงก์แชร์การ์ด ${post.news_title} เรียบร้อยแล้ว` : ''}
-          </span>
         </div>
       )}
     </article>
