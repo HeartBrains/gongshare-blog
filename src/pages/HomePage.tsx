@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Images,
   LayoutGrid,
   List,
   RefreshCw,
@@ -13,7 +11,6 @@ import {
   X,
   Youtube,
   Clock,
-  BookOpen,
 } from 'lucide-react';
 import type {
   BlogsDataset,
@@ -176,69 +173,46 @@ export function HomePage({
 
   return (
     <main>
-      {/* 1. AUTHENTIC MANGA KOMA-WARI × COMIC HERO MASTHEAD */}
+      {/* 1. CHANNEL FILTER STRIP */}
       <section className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
-          <div className="min-w-0 max-w-4xl">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="comic-caption px-3 py-1 font-mono-label text-[11px] uppercase">
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>เล่มที่ 01 · เรื่องเล่าอากงแชร์</span>
-              </span>
-              <span className="manga-slash-badge bg-amber-300 px-2.5 py-0.5 font-mono-label text-[11px] font-black text-stone-950">
-                <span>{dataset.totalPublished} ตอน</span>
-              </span>
-            </div>
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5">
+          <h1 className="sr-only">อากงแชร์ — คลังเรื่องเล่าโลกและอนาคตไทย</h1>
 
-            <h1 className="headline-hero text-[var(--ink-primary)]">
-              อากงเล่าเรื่องโลกและ{' '}
-              <span className="comic-marker-highlight">อนาคตไทย</span>
-              <br />
-              ให้หลานๆ ฟัง
-            </h1>
+          {/* Sharp Inked Channel Filter Buttons */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleChannelChange('all')}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-[3px] border-2 border-[var(--panel-border)] px-4 py-2 text-sm font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
+                selectedChannel === 'all'
+                  ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-[3px_3px_0_var(--accent-amber)]'
+                  : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[2px_2px_0_var(--ink-shadow-color)]'
+              }`}
+            >
+              <span>ทุกช่อง</span>
+              <span className="font-mono-label text-xs opacity-80">{dataset.totalPublished}</span>
+            </button>
 
-            <p className="mt-4 max-w-2xl text-base leading-[1.82] text-[var(--ink-secondary)] sm:text-[1.06rem]">
-              รวมเรื่องเล่าจากสารคดี YouTube วิทยาศาสตร์ สุขภาพ และเทคโนโลยีอนาคต
-              ถ่ายทอดผ่านช่องการ์ตูนและบทสนทนาอบอุ่นระหว่าง <strong>อากงชัย</strong> กับ{' '}
-              <strong>น้องภีม &amp; น้องมิวนิค</strong> — อ่านง่าย สนุก จบใน 5 นาที
-            </p>
-
-            {/* Sharp Inked Channel Filter Buttons */}
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleChannelChange('all')}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-[3px] border-2 border-[var(--panel-border)] px-4 py-2 text-sm font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
-                  selectedChannel === 'all'
-                    ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-[3px_3px_0_var(--accent-amber)]'
-                    : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[2px_2px_0_var(--ink-shadow-color)]'
-                }`}
-              >
-                <span>ทุกช่อง</span>
-                <span className="font-mono-label text-xs opacity-80">{dataset.totalPublished}</span>
-              </button>
-
-              {dataset.sources.map((src) => {
-                const accent = getAccentClasses(src.accent);
-                const active = selectedChannel === src.id;
-                return (
-                  <button
-                    key={src.id}
-                    type="button"
-                    onClick={() => handleChannelChange(src.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border-2 border-[var(--panel-border)] px-3 py-1.5 text-sm font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
-                      active
-                        ? `${accent.pillBg} shadow-[3px_3px_0_var(--ink-shadow-color)]`
-                        : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] shadow-[2px_2px_0_var(--ink-shadow-color)] hover:text-[var(--ink-primary)]'
-                    }`}
-                  >
-                    <span className={`h-2 w-2 rounded-full border border-black/25 ${accent.dot}`} aria-hidden="true" />
-                    <span>{src.shortLabel}</span>
-                    <span className="font-mono-label text-xs opacity-75">{src.postCount}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {dataset.sources.map((src) => {
+              const accent = getAccentClasses(src.accent);
+              const active = selectedChannel === src.id;
+              return (
+                <button
+                  key={src.id}
+                  type="button"
+                  onClick={() => handleChannelChange(src.id)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border-2 border-[var(--panel-border)] px-3 py-1.5 text-sm font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
+                    active
+                      ? `${accent.pillBg} shadow-[3px_3px_0_var(--ink-shadow-color)]`
+                      : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] shadow-[2px_2px_0_var(--ink-shadow-color)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full border border-black/25 ${accent.dot}`} aria-hidden="true" />
+                  <span>{src.shortLabel}</span>
+                  <span className="font-mono-label text-xs opacity-75">{src.postCount}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -255,39 +229,11 @@ export function HomePage({
       {/* 1.7 MONTHLY MAJOR EVENTS GALLERY (Shown only on ทุกช่อง overview) */}
       {!isFiltering && (
         <section
-          aria-labelledby="events-gallery-heading"
+          aria-label="ภาพเหตุการณ์สำคัญประจำเดือน"
           className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]"
         >
-          <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-10">
-            <div className="min-w-0 lg:col-span-5">
-              <span className="comic-caption mb-3 px-3 py-1 font-mono-label text-[11px]">
-                <Images className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>แกลเลอรีประจำเดือน</span>
-              </span>
-              <h2
-                id="events-gallery-heading"
-                className="headline-section text-[var(--ink-primary)]"
-              >
-                ภาพเหตุการณ์สำคัญบ้านอากง
-              </h2>
-              <p className="mt-2.5 text-sm leading-[1.78] text-[var(--ink-secondary)] sm:text-base">
-                บันทึกภาพเหตุการณ์เด่นประจำเดือนของอากงชัย น้องภีม และน้องมิวนิค
-                คัดเลือก 5 ภาพล่าสุดจากแกลเลอรี พร้อมดูย้อนหลังได้ทุกเดือน
-              </p>
-              <div className="mt-4">
-                <Link
-                  to="/gallery"
-                  className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 hover:text-stone-950"
-                >
-                  <span>เปิดดูแกลเลอรีทั้งหมด</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="min-w-0 lg:col-span-7">
-              <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
-            </div>
+          <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+            <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
           </div>
         </section>
       )}
