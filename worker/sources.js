@@ -2,7 +2,18 @@
 
 export const DEFAULT_SHEET_ID = '1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk';
 export const DEFAULT_SHEET_NAME = 'Blog_Posts_Master';
+export const DEFAULT_PODCAST_SHEET_ID = '1olcnSS4h_MMGqKj-P_gv2_fED12EkWgfSdXrCDxpNAI';
+export const DEFAULT_PODCAST_SHEET_NAME = 'Podcast_Episodes';
 export const DEFAULT_SITE_URL = 'https://gongshare.asoulo.com';
+
+export const PODCAST_CATEGORY_ORDER = [
+  'เทคโนโลยีไทยแห่งอนาคต',
+  'เรื่องเล่าโลกและเมกะเทรนด์',
+  'วิทยาศาสตร์และสิ่งประดิษฐ์ใกล้ตัว',
+  'พลังงานสะอาดและเมืองอัจฉริยะ',
+  'ภูมิปัญญาและบทเรียนชีวิตสู่อนาคต',
+  'อื่นๆ / ทั่วไป',
+];
 
 export const CHANNEL_MAP = {
   'เรื่องเล่าโลกและเมกะเทรนด์': {
@@ -252,5 +263,158 @@ export async function loadPostsDataset(request, env, { bypassCache = false } = {
   return {
     ...snap,
     syncMode: 'snapshot-fallback',
+  };
+}
+
+export function parseSourcePostIds(raw) {
+  const matches = String(raw || '').match(/\bGNG-\d+\b/gi) || [];
+  return Array.from(new Set(matches.map((id) => id.toUpperCase())));
+}
+
+export function parseKeyThemes(raw) {
+  return String(raw || '')
+    .split('|')
+    .map((item) => item.trim().replace(/^\d+\)\s*/, ''))
+    .filter(Boolean);
+}
+
+export function isPodcastEpisodeVisible(row) {
+  const webReady = String(row?.Web_Ready || '').trim().toLowerCase();
+  const status = String(row?.Status || '').trim().toLowerCase();
+  return webReady === 'yes' && (status === 'ready for blog' || status === 'published');
+}
+
+export function normalizePodcastRow(r) {
+  const cat = String(r.Category || '').trim() || 'อื่นๆ / ทั่วไป';
+  const ch = CHANNEL_MAP[cat] || CHANNEL_MAP['อื่นๆ / ทั่วไป'];
+  const sourceIds = parseSourcePostIds(r.Source_Post_IDs);
+  const keyThemesList = parseKeyThemes(r.Key_Themes);
+  const tags = String(r.Tags || '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const audioEmbedUrl = String(r.Audio_Embed_URL || '').trim();
+  const audioUrl = String(r.Audio_URL || '').trim();
+  const audioDirectUrl = String(r.Audio_Direct_URL || '').trim();
+  const audioFileId = extractDocId(audioEmbedUrl || audioUrl);
+
+  return {
+    Episode_ID: String(r.Episode_ID || '').trim(),
+    Channel: String(r.Channel || '').trim(),
+    Hosts: String(r.Hosts || '').trim() || 'อากงชัย',
+    Title_TH: String(r.Title_TH || '').trim(),
+    Slug: String(r.Slug || '').trim(),
+    Category: cat,
+    Period_Start: String(r.Period_Start || '').trim(),
+    Period_End: String(r.Period_End || '').trim(),
+    Published_Date: String(r.Published_Date || '').trim(),
+    Source_Post_IDs: sourceIds,
+    Source_Post_IDs_Raw: String(r.Source_Post_IDs || '').trim(),
+    Key_Themes: String(r.Key_Themes || '').trim(),
+    Key_Themes_List: keyThemesList,
+    Excerpt: String(r.Excerpt || '').trim(),
+    Audio_URL: audioUrl,
+    Audio_Embed_URL: audioEmbedUrl,
+    Audio_Direct_URL: audioDirectUrl,
+    Audio_File_ID: audioFileId,
+    Cover_Image_Url: String(r.Cover_Image_Url || '').trim(),
+    OG_Image_Url: String(r.OG_Image_Url || r.Cover_Image_Url || '').trim(),
+    Script_Doc_URL: String(r.Script_Doc_URL || '').trim(),
+    SEO_Title: String(r.SEO_Title || '').trim(),
+    Meta_Description: String(r.Meta_Description || '').trim(),
+    Tags: tags,
+    Duration_Est: String(r.Duration_Est || '').trim(),
+    Web_Ready: String(r.Web_Ready || '').trim(),
+    Blog_Published_URL: String(r.Blog_Published_URL || '').trim(),
+    Status: String(r.Status || '').trim(),
+    Source_ID: ch.id,
+    Source_Name: ch.name,
+    Source_Label_TH: cat,
+    Source_Short: ch.shortLabel,
+    Source_Accent: ch.accent,
+    Source_Badge: ch.badge,
+  };
+}
+
+export function buildPodcastCategories(episodes) {
+  return PODCAST_CATEGORY_ORDER.map((catTh) => {
+    const ch = CHANNEL_MAP[catTh] || CHANNEL_MAP['อื่นๆ / ทั่วไป'];
+    const eps = episodes.filter((e) => e.Category === catTh);
+    const postCount = new Set(eps.flatMap((e) => e.Source_Post_IDs || [])).size;
+    return {
+      category: catTh,
+      id: ch.id,
+      shortLabel: ch.shortLabel,
+      accent: ch.accent,
+      badge: ch.badge,
+      episodeCount: eps.length,
+      sourcePostCount: postCount,
+    };
+  });
+}
+
+export async function loadPodcastsDataset(request, env, { bypassCache = false } = {}) {
+  const sheetId = env?.PODCAST_SHEET_ID || DEFAULT_PODCAST_SHEET_ID;
+  const sheetName = env?.PODCAST_SHEET_NAME || DEFAULT_PODCAST_SHEET_NAME;
+  const url = new URL(request.url);
+
+  // 1. Try live Google Sheets gviz CSV feed with Cloudflare edge caching / SWR
+  try {
+    const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+    const liveRes = await fetch(gvizUrl, {
+      redirect: 'manual',
+      cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 120, cacheEverything: true },
+    });
+
+    if (liveRes.status === 200) {
+      const csvText = await liveRes.text();
+      if (csvText.includes('Episode_ID') && csvText.includes('Title_TH')) {
+        const rawRows = parseCsv(csvText);
+        const episodes = rawRows
+          .filter(isPodcastEpisodeVisible)
+          .map(normalizePodcastRow)
+          .sort((a, b) =>
+            a.Episode_ID.localeCompare(b.Episode_ID, undefined, { numeric: true })
+          );
+
+        if (episodes.length > 0) {
+          const totalSourcePosts = new Set(episodes.flatMap((e) => e.Source_Post_IDs)).size;
+          return {
+            success: true,
+            service: 'Gongshare Podcast Audio Hub',
+            sheetId,
+            sheetName,
+            sheetUrl: `https://docs.google.com/spreadsheets/d/${sheetId}/edit`,
+            syncMode: 'live-sheet',
+            syncedAt: new Date().toISOString(),
+            count: episodes.length,
+            total: episodes.length,
+            totalSourcePosts,
+            categories: buildPodcastCategories(episodes),
+            data: episodes,
+          };
+        }
+      }
+    }
+  } catch {
+    // Fall back cleanly to bundled verified snapshot
+  }
+
+  // 2. Fallback to verified snapshot bundled in Workers Static Assets
+  const snapRes = await env.ASSETS.fetch(new URL('/data/podcasts.json', url.origin));
+  const snap = await snapRes.json();
+  const episodes = (snap.data || [])
+    .filter(isPodcastEpisodeVisible)
+    .sort((a, b) => a.Episode_ID.localeCompare(b.Episode_ID, undefined, { numeric: true }));
+  const totalSourcePosts = new Set(episodes.flatMap((e) => e.Source_Post_IDs || [])).size;
+
+  return {
+    ...snap,
+    syncMode: 'snapshot-fallback',
+    count: episodes.length,
+    total: episodes.length,
+    totalSourcePosts,
+    categories: buildPodcastCategories(episodes),
+    data: episodes,
   };
 }

@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Database, ExternalLink, Sparkles } from 'lucide-react';
-import type { BlogsDataset } from '../types';
+import { ArrowLeft, CheckCircle2, Database, ExternalLink, Headphones, Sparkles } from 'lucide-react';
+import type { BlogsDataset, PodcastsDataset } from '../types';
 import { formatThaiDate, getAccentClasses } from '../lib/format';
 
 interface SourcesPageProps {
   dataset: BlogsDataset;
+  podcasts?: PodcastsDataset | null;
 }
 
-export function SourcesPage({ dataset }: SourcesPageProps) {
+export function SourcesPage({ dataset, podcasts }: SourcesPageProps) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Link
@@ -28,24 +29,37 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
             สถาปัตยกรรม Cloudflare Workers + Static Assets เดียวกับ blog.asoulo.com เชื่อมตรงกับชีต{' '}
-            <strong>Gongshare_Blog_Master</strong> และโฟลเดอร์ Google Docs + Gallery บน Google Drive
+            <strong>Gongshare_Blog_Master</strong> และ <strong>Gongshare_Podcast_Master</strong>{' '}
+            พร้อมโฟลเดอร์ Google Docs + Audio + Covers บน Google Drive
           </p>
         </div>
 
-        <a
-          href="https://docs.google.com/spreadsheets/d/1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk/edit"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="comic-badge-ink inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-stone-950 hover:bg-amber-300"
-        >
-          <Database className="h-3.5 w-3.5" />
-          <span>เปิด Gongshare_Blog_Master</span>
-          <ExternalLink className="h-3 w-3" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="https://docs.google.com/spreadsheets/d/1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk/edit"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="comic-badge-ink inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-stone-950 hover:bg-amber-300"
+          >
+            <Database className="h-3.5 w-3.5" />
+            <span>เปิด Gongshare_Blog_Master</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
+          <a
+            href="https://docs.google.com/spreadsheets/d/1olcnSS4h_MMGqKj-P_gv2_fED12EkWgfSdXrCDxpNAI/edit"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="comic-badge-ink inline-flex items-center gap-2 rounded-lg bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--accent-amber-soft)]"
+          >
+            <Headphones className="h-3.5 w-3.5 text-amber-600" />
+            <span>เปิด Gongshare_Podcast_Master</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
       </div>
 
       {/* Sync summary bar */}
-      <div className="mb-8 grid gap-4 sm:grid-cols-3">
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="manga-panel-sm rounded-xl p-5">
           <p className="text-xs font-semibold text-[var(--ink-muted)]">ตอนที่เผยแพร่ทั้งหมด</p>
           <p className="font-display mt-1 text-3xl font-bold text-[var(--ink-primary)]">
@@ -56,12 +70,25 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
           </p>
         </div>
 
+        <Link
+          to="/podcast"
+          className="manga-panel-sm block rounded-xl p-5 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]/50"
+        >
+          <p className="text-xs font-semibold text-[var(--ink-muted)]">Blog เสียง (Podcast)</p>
+          <p className="font-display mt-1 text-3xl font-bold text-[var(--ink-primary)]">
+            {podcasts?.count ?? 13}
+          </p>
+          <p className="mt-1 text-xs font-semibold text-[var(--accent-amber-ink)]">
+            ● Synced from Podcast_Episodes →
+          </p>
+        </Link>
+
         <div className="manga-panel-sm rounded-xl p-5">
           <p className="text-xs font-semibold text-[var(--ink-muted)]">ช่องหมวดหมู่เรื่องเล่า</p>
           <p className="font-display mt-1 text-3xl font-bold text-[var(--ink-primary)]">
             {dataset.sources.length}
           </p>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">รองรับ /channel/:id และ /api/blogs</p>
+          <p className="mt-1 text-xs text-[var(--ink-muted)]">รองรับ /channel/:id, /podcast และ /api/*</p>
         </div>
 
         <div className="manga-panel-sm rounded-xl p-5">

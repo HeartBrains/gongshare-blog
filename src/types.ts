@@ -95,3 +95,65 @@ export interface ParsedArticle {
   blocks: ArticleBlock[];
   references: Array<{ label: string; url: string }>;
 }
+
+export interface PodcastEpisode {
+  Episode_ID: string;
+  Channel: string;
+  Hosts: string;
+  Title_TH: string;
+  Slug: string;
+  Category: string;
+  Period_Start: string;
+  Period_End: string;
+  Published_Date: string;
+  Source_Post_IDs: string[];
+  Source_Post_IDs_Raw: string;
+  Key_Themes: string;
+  Key_Themes_List: string[];
+  Excerpt: string;
+  Audio_URL: string;
+  Audio_Embed_URL: string;
+  Audio_Direct_URL: string;
+  Audio_File_ID: string;
+  Cover_Image_Url: string;
+  OG_Image_Url: string;
+  Script_Doc_URL: string;
+  SEO_Title: string;
+  Meta_Description: string;
+  Tags: string[];
+  Duration_Est: string;
+  Web_Ready: string;
+  Blog_Published_URL: string;
+  Status: string;
+  Source_ID: string;
+  Source_Name: string;
+  Source_Label_TH: string;
+  Source_Short: string;
+  Source_Accent: ChannelAccent;
+  Source_Badge: string;
+}
+
+export interface PodcastCategorySummary {
+  category: string;
+  id: string;
+  shortLabel: string;
+  accent: ChannelAccent;
+  badge: string;
+  episodeCount: number;
+  sourcePostCount: number;
+}
+
+export interface PodcastsDataset {
+  success: boolean;
+  service: string;
+  sheetId: string;
+  sheetName: string;
+  sheetUrl: string;
+  syncMode?: string;
+  syncedAt: string;
+  count: number;
+  total: number;
+  totalSourcePosts: number;
+  categories: PodcastCategorySummary[];
+  data: PodcastEpisode[];
+}

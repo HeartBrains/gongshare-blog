@@ -1,7 +1,7 @@
 // Gongshare Cloudflare Worker (Static Assets + Edge API + HTMLRewriter Dynamic SEO)
 // Exact same architecture as blog.asoulo.com
 
-import { DEFAULT_SITE_URL, loadPostsDataset } from './sources.js';
+import { DEFAULT_SITE_URL, loadPodcastsDataset, loadPostsDataset } from './sources.js';
 
 function escAttr(str) {
   return String(str || '')
@@ -71,8 +71,80 @@ async function handleApiBlogs(request, env) {
   });
 }
 
+async function handleApiPodcasts(request, env) {
+  const url = new URL(request.url);
+  const nocacheRequested = url.searchParams.get('nocache') === 'true';
+  if (nocacheRequested && !isNocacheAuthorized(request, env)) {
+    return jsonResponse(
+      { success: false, error: 'Unauthorized cache purge token' },
+      { status: 403, cacheControl: 'no-store' }
+    );
+  }
+
+  const dataset = await loadPodcastsDataset(request, env, { bypassCache: nocacheRequested });
+  const categoryFilter = url.searchParams.get('category');
+  const sourceFilter = url.searchParams.get('source') || url.searchParams.get('channel');
+  const limit = parseInt(url.searchParams.get('limit') || '0', 10);
+
+  let items = dataset.data || [];
+  if (categoryFilter) {
+    items = items.filter((ep) => ep.Category === categoryFilter);
+  }
+  if (sourceFilter) {
+    items = items.filter((ep) => ep.Source_ID === sourceFilter);
+  }
+  if (limit > 0) {
+    items = items.slice(0, limit);
+  }
+
+  return jsonResponse({
+    ...dataset,
+    count: items.length,
+    data: items,
+  });
+}
+
+async function handleApiPodcastDetail(slugRaw, request, env) {
+  const slug = decodeURIComponent(String(slugRaw || '')).trim();
+  if (!slug) {
+    return jsonResponse({ success: false, error: 'Missing episode slug' }, { status: 400, cacheControl: 'no-store' });
+  }
+
+  const [podcastsDataset, postsDataset] = await Promise.all([
+    loadPodcastsDataset(request, env),
+    loadPostsDataset(request, env),
+  ]);
+
+  const episodes = podcastsDataset.data || [];
+  const idx = episodes.findIndex(
+    (ep) =>
+      ep.Slug === slug || ep.Episode_ID.toLowerCase() === slug.toLowerCase()
+  );
+  if (idx === -1) {
+    return jsonResponse({ success: false, error: 'Podcast episode not found' }, { status: 404, cacheControl: 'no-store' });
+  }
+
+  const episode = episodes[idx];
+  const postById = new Map((postsDataset.data || []).map((p) => [p.Post_ID.toUpperCase(), p]));
+  const relatedPosts = (episode.Source_Post_IDs || [])
+    .map((id) => postById.get(id.toUpperCase()))
+    .filter(Boolean);
+
+  return jsonResponse({
+    success: true,
+    syncMode: podcastsDataset.syncMode,
+    data: episode,
+    relatedPosts,
+    prevEpisode: idx > 0 ? episodes[idx - 1] : null,
+    nextEpisode: idx < episodes.length - 1 ? episodes[idx + 1] : null,
+  });
+}
+
 async function handleApiHealth(request, env) {
-  const dataset = await loadPostsDataset(request, env);
+  const [dataset, podcasts] = await Promise.all([
+    loadPostsDataset(request, env),
+    loadPodcastsDataset(request, env),
+  ]);
   const sources = dataset.sources || [];
   const healthySources = sources.filter((s) => s.status === 'ok').length;
 
@@ -87,6 +159,8 @@ async function handleApiHealth(request, env) {
         totalSources: sources.length,
         healthySources,
         totalPublishedPosts: dataset.totalPublished || 0,
+        totalPodcastEpisodes: podcasts.count || 0,
+        podcastSyncMode: podcasts.syncMode || 'snapshot-fallback',
       },
       sources,
     },
@@ -202,8 +276,10 @@ async function handleDynamicSeoPage(request, env) {
 
   const blogMatch = url.pathname.match(/^\/blog\/(?:([^/]+)\/)?([^/]+)\/?$/);
   const channelMatch = url.pathname.match(/^\/(?:channel|category)\/([^/]+)\/?$/);
+  const podcastIndexMatch = url.pathname.match(/^\/podcast\/?$/);
+  const podcastDetailMatch = url.pathname.match(/^\/podcast\/([^/]+)\/?$/);
 
-  if (!blogMatch && !channelMatch) {
+  if (!blogMatch && !channelMatch && !podcastIndexMatch && !podcastDetailMatch) {
     const out = new Response(indexRes.body, indexRes);
     out.headers.set('x-gongshare-seo', 'home:static');
     out.headers.set('cache-control', 'public, max-age=120, s-maxage=300');
@@ -214,38 +290,73 @@ async function handleDynamicSeoPage(request, env) {
 
   try {
     const siteUrl = env?.SITE_URL || DEFAULT_SITE_URL;
-    const dataset = await loadPostsDataset(request, env);
 
     let seoTitle = '';
     let seoDesc = '';
     let seoImg = `${siteUrl}/brand/og-default.jpg`;
     let seoUrl = `${siteUrl}${url.pathname}`;
     let seoType = 'website';
+    let seoTag = 'spa:fallback';
 
-    if (blogMatch) {
-      const slug = decodeURIComponent(blogMatch[2]);
-      const post = (dataset.data || []).find(
-        (p) => p.Slug === slug || p.Post_ID.toLowerCase() === slug.toLowerCase()
-      );
-      if (post) {
-        seoTitle = `${post.Title_TH} — อากงแชร์ (Gongshare)`;
-        seoDesc = post.Excerpt || seoTitle;
-        seoImg = post.Cover_Image_Url ? `${post.Cover_Image_Url}=w1200` : seoImg;
-        seoUrl = `${siteUrl}/blog/${post.Source_ID}/${post.Slug}`;
-        seoType = 'article';
+    if (podcastIndexMatch || podcastDetailMatch) {
+      const podcastDataset = await loadPodcastsDataset(request, env);
+      const episodes = podcastDataset.data || [];
+
+      if (podcastIndexMatch) {
+        seoTitle = 'Blog เสียง Gongshare (Podcast) — 13 ตอนสรุปครบ 122 เรื่องเล่า | อากงแชร์';
+        seoDesc =
+          'ฟังอากงชัย น้องภีม และน้องมิวนิค สรุปครบ 122 บทความใน 6 หมวดหมู่ผ่านพอดแคสต์ภาษาไทย 13 ตอน อบอุ่น เข้าใจง่าย ฟังเพลินได้ทั้งครอบครัว';
+        seoImg = episodes[0]?.OG_Image_Url || seoImg;
+        seoUrl = `${siteUrl}/podcast`;
+        seoType = 'website';
+        seoTag = 'podcast-index:dynamic';
+      } else if (podcastDetailMatch) {
+        const slug = decodeURIComponent(podcastDetailMatch[1]);
+        const ep = episodes.find(
+          (item) =>
+            item.Slug === slug || item.Episode_ID.toLowerCase() === slug.toLowerCase()
+        );
+        if (ep) {
+          seoTitle = ep.SEO_Title || `${ep.Title_TH} — อากงแชร์ (Gongshare)`;
+          seoDesc = ep.Meta_Description || ep.Excerpt || seoTitle;
+          seoImg = ep.OG_Image_Url || ep.Cover_Image_Url || seoImg;
+          seoUrl = `${siteUrl}/podcast/${ep.Slug}`;
+          seoType = 'article';
+          seoTag = 'podcast-episode:dynamic';
+        }
       }
-    } else if (channelMatch) {
-      const chId = decodeURIComponent(channelMatch[1]);
-      const ch = (dataset.sources || []).find((s) => s.id === chId);
-      if (ch) {
-        seoTitle = `${ch.labelTh} — อากงแชร์ (Gongshare)`;
-        seoDesc = ch.description;
+    } else {
+      const dataset = await loadPostsDataset(request, env);
+
+      if (blogMatch) {
+        const slug = decodeURIComponent(blogMatch[2]);
+        const post = (dataset.data || []).find(
+          (p) => p.Slug === slug || p.Post_ID.toLowerCase() === slug.toLowerCase()
+        );
+        if (post) {
+          seoTitle = `${post.Title_TH} — อากงแชร์ (Gongshare)`;
+          seoDesc = post.Excerpt || seoTitle;
+          seoImg = post.Cover_Image_Url ? `${post.Cover_Image_Url}=w1200` : seoImg;
+          seoUrl = `${siteUrl}/blog/${post.Source_ID}/${post.Slug}`;
+          seoType = 'article';
+          seoTag = 'article:dynamic';
+        }
+      } else if (channelMatch) {
+        const chId = decodeURIComponent(channelMatch[1]);
+        const ch = (dataset.sources || []).find((s) => s.id === chId);
+        if (ch) {
+          seoTitle = `${ch.labelTh} — อากงแชร์ (Gongshare)`;
+          seoDesc = ch.description;
+          seoTag = 'channel:dynamic';
+        }
       }
     }
 
     if (!seoTitle) {
       const out = new Response(indexRes.body, indexRes);
       out.headers.set('x-gongshare-seo', 'spa:fallback');
+      out.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+      out.headers.set('x-content-type-options', 'nosniff');
       return out;
     }
 
@@ -257,7 +368,7 @@ async function handleDynamicSeoPage(request, env) {
       })
       .on('meta[name="description"]', {
         element(el) {
-          el.setAttribute('content', escAttr(seoDesc));
+          el.setAttribute('content', seoDesc);
         },
       })
       .on('link[rel="canonical"]', {
@@ -277,12 +388,12 @@ async function handleDynamicSeoPage(request, env) {
       })
       .on('meta[property="og:title"]', {
         element(el) {
-          el.setAttribute('content', escAttr(seoTitle));
+          el.setAttribute('content', seoTitle);
         },
       })
       .on('meta[property="og:description"]', {
         element(el) {
-          el.setAttribute('content', escAttr(seoDesc));
+          el.setAttribute('content', seoDesc);
         },
       })
       .on('meta[property="og:image"]', {
@@ -292,12 +403,12 @@ async function handleDynamicSeoPage(request, env) {
       })
       .on('meta[name="twitter:title"]', {
         element(el) {
-          el.setAttribute('content', escAttr(seoTitle));
+          el.setAttribute('content', seoTitle);
         },
       })
       .on('meta[name="twitter:description"]', {
         element(el) {
-          el.setAttribute('content', escAttr(seoDesc));
+          el.setAttribute('content', seoDesc);
         },
       })
       .on('meta[name="twitter:image"]', {
@@ -307,7 +418,7 @@ async function handleDynamicSeoPage(request, env) {
       })
       .transform(indexRes);
 
-    rewritten.headers.set('x-gongshare-seo', blogMatch ? 'article:dynamic' : 'channel:dynamic');
+    rewritten.headers.set('x-gongshare-seo', seoTag);
     rewritten.headers.set('cache-control', 'public, max-age=120, s-maxage=300');
     rewritten.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
     rewritten.headers.set('x-content-type-options', 'nosniff');
@@ -336,6 +447,13 @@ export default {
     if (pathname === '/api/blogs') {
       return handleApiBlogs(request, env);
     }
+    if (pathname === '/api/podcasts') {
+      return handleApiPodcasts(request, env);
+    }
+    const podcastApiMatch = pathname.match(/^\/api\/podcasts\/([^/]+)\/?$/);
+    if (podcastApiMatch) {
+      return handleApiPodcastDetail(podcastApiMatch[1], request, env);
+    }
     if (pathname === '/api/health') {
       return handleApiHealth(request, env);
     }
@@ -347,9 +465,11 @@ export default {
       return handleApiDoc(docMatch[1], request, env);
     }
 
-    // Dynamic OG/SEO injection for blog & channel routes; static asset serving for everything else
+    // Dynamic OG/SEO injection for blog, podcast & channel routes; static asset serving for everything else
     if (
       pathname === '/' ||
+      pathname === '/podcast' ||
+      pathname.startsWith('/podcast/') ||
       pathname.startsWith('/blog/') ||
       pathname.startsWith('/channel/') ||
       pathname.startsWith('/category/')
