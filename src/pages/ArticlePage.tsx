@@ -26,33 +26,6 @@ interface ArticlePageProps {
   podcasts: PodcastsDataset | null;
 }
 
-const SPEAKER_META = {
-  ahgong: {
-    name: 'อากงชัย (70 ปี)',
-    role: 'คุณปู่นักเล่าเรื่อง',
-    avatar: '/brand/avatar-ahgong.webp',
-    className: 'dialogue-callout--ahgong',
-    nameColor: 'text-[var(--accent-amber-ink)]',
-    badgeClass: 'bg-amber-400 text-stone-950 border-stone-950',
-  },
-  pheem: {
-    name: 'น้องภีม (5 ขวบ)',
-    role: 'หลานชายสายลุย ช่างสงสัย',
-    avatar: '/brand/avatar-pheem.webp',
-    className: 'dialogue-callout--pheem',
-    nameColor: 'text-[var(--accent-sky-ink)]',
-    badgeClass: 'bg-sky-400 text-stone-950 border-stone-950',
-  },
-  munich: {
-    name: 'น้องมิวนิค (5 ขวบ)',
-    role: 'หลานชายช่างสังเกต',
-    avatar: '/brand/avatar-munich.webp',
-    className: 'dialogue-callout--munich',
-    nameColor: 'text-[var(--accent-coral-ink)]',
-    badgeClass: 'bg-rose-500 text-white border-stone-950',
-  },
-} as const;
-
 const FONT_SCALES = [
   { key: 'sm', label: 'ก-', size: '1rem' },
   { key: 'md', label: 'ก', size: '1.125rem' },
@@ -332,39 +305,6 @@ export function ArticlePage({ dataset, podcasts }: ArticlePageProps) {
               {post.Excerpt}
             </p>
 
-            {/* Cast Strip */}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <div className="comic-badge-ink inline-flex items-center gap-2.5 rounded-xl bg-[var(--bg-surface)] py-1.5 pr-4 pl-2">
-                <div className="flex -space-x-2">
-                  <img
-                    src="/brand/avatar-ahgong.webp"
-                    alt="อากงชัย"
-                    width={30}
-                    height={30}
-                    className="h-7.5 w-7.5 rounded-full border-2 border-[var(--panel-border)] object-cover"
-                  />
-                  <img
-                    src="/brand/avatar-pheem.webp"
-                    alt="น้องภีม"
-                    width={30}
-                    height={30}
-                    className="h-7.5 w-7.5 rounded-full border-2 border-[var(--panel-border)] object-cover"
-                  />
-                  <img
-                    src="/brand/avatar-munich.webp"
-                    alt="น้องมิวนิค"
-                    width={30}
-                    height={30}
-                    className="h-7.5 w-7.5 rounded-full border-2 border-[var(--panel-border)] object-cover"
-                  />
-                </div>
-                <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                  เล่าเรื่องโดย <strong className="text-[var(--ink-primary)]">{post.Author}</strong>{' '}
-                  · {post.Character_Cast.join(' · ')}
-                </span>
-              </div>
-            </div>
-
             {/* Tags */}
             {post.Tags.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -622,45 +562,16 @@ export function ArticlePage({ dataset, podcasts }: ArticlePageProps) {
                 </div>
               )}
 
-              {/* Cast in This Chapter Panel */}
-              <div className="manga-panel-sm manga-screentone rounded-xl p-5">
-                <p className="font-mono-label mb-3 inline-block rounded border border-[var(--panel-border)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-bold tracking-wider text-[var(--ink-primary)] uppercase">
-                  CAST IN THIS CHAPTER
-                </p>
-                <div className="space-y-3">
-                  {(['ahgong', 'pheem', 'munich'] as const).map((key) => {
-                    const sp = SPEAKER_META[key];
-                    return (
-                      <div
-                        key={key}
-                        className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-2"
-                      >
-                        <img
-                          src={sp.avatar}
-                          alt={sp.name}
-                          width={42}
-                          height={42}
-                          className="h-10.5 w-10.5 rounded-lg border-2 border-[var(--panel-border)] object-cover"
-                        />
-                        <div className="min-w-0 leading-tight">
-                          <p className={`text-sm font-bold ${sp.nameColor}`}>{sp.name}</p>
-                          <p className="text-xs font-medium text-[var(--ink-muted)]">{sp.role}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-4 pt-3">
-                  <button
-                    type="button"
-                    onClick={handleCopyLink}
-                    className="comic-badge-ink inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-bold text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300"
-                  >
-                    <Share2 className="h-3.5 w-3.5" />
-                    <span>{copied ? 'คัดลอกลิงก์เรียบร้อย!' : 'แชร์ตอนนี้ให้คนในบ้านอ่าน'}</span>
-                  </button>
-                </div>
+              {/* Compact Share Panel */}
+              <div className="manga-panel-sm rounded-xl p-4">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="comic-badge-ink inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-bold text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>{copied ? 'คัดลอกลิงก์เรียบร้อย!' : 'แชร์ตอนนี้ให้คนในบ้านอ่าน'}</span>
+                </button>
               </div>
             </div>
           </aside>

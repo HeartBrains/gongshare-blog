@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Database, ExternalLink, Headphones, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Database, ExternalLink, Headphones } from 'lucide-react';
 import type { BlogsDataset, PodcastsDataset } from '../types';
 import { formatThaiDate, getAccentClasses } from '../lib/format';
 
@@ -22,10 +22,10 @@ export function SourcesPage({ dataset, podcasts }: SourcesPageProps) {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="comic-caption mb-2 rounded-md px-3 py-1 font-mono-label text-[11px] uppercase">
-            HEADLESS CMS · GOOGLE SHEETS &amp; CAST GALLERY
+            HEADLESS CMS · GOOGLE SHEETS SYNC STATUS
           </span>
           <h1 className="headline-article text-[var(--ink-primary)]">
-            คลังข้อมูล Google Sheets &amp; ตัวละครอากงแชร์
+            คลังข้อมูล Google Sheets &amp; สถานะระบบอากงแชร์
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
             สถาปัตยกรรม Cloudflare Workers + Static Assets เดียวกับ blog.asoulo.com เชื่อมตรงกับชีต{' '}
@@ -104,7 +104,7 @@ export function SourcesPage({ dataset, podcasts }: SourcesPageProps) {
       </div>
 
       {/* Channels List */}
-      <section className="mb-12">
+      <section>
         <h2 className="font-display mb-4 text-xl font-bold text-[var(--ink-primary)]">
           ช่องเรื่องเล่าทั้ง 6 หมวด (Channels)
         </h2>
@@ -140,44 +140,6 @@ export function SourcesPage({ dataset, podcasts }: SourcesPageProps) {
               </Link>
             );
           })}
-        </div>
-      </section>
-
-      {/* 3D Character Manga Artbook Gallery */}
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-amber-600" />
-          <h2 className="font-display text-xl font-bold text-[var(--ink-primary)]">
-            แกลเลอรีฉากและตัวละคร 3D (Gongshare Artbook)
-          </h2>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            { src: '/brand/gongshare-cast-lineup.webp', caption: 'Cast Lineup: อากงชัย, น้องภีม, น้องมิวนิค' },
-            { src: '/brand/gongshare-hero-bangkok.webp', caption: 'โฮโลแกรมอนาคตวัดอรุณและเมืองไทย' },
-            { src: '/brand/gongshare-hero-sofa.webp', caption: 'มุมโซฟาอ่านเรื่องราวโลกกับหลานๆ' },
-            { src: '/brand/gongshare-scene-train.webp', caption: 'รถไฟความเร็วสูงและพลังงานสะอาด' },
-            { src: '/brand/gongshare-scene-kitchen.webp', caption: 'วิทยาศาสตร์สนุกในห้องครัวบ้านอากง' },
-            { src: '/brand/gongshare-scene-stargazing.webp', caption: 'ดูดาวบนดาดฟ้า ชวนฝันถึงอนาคต' },
-          ].map((item, idx) => (
-            <figure key={item.src} className="manga-panel-sm overflow-hidden rounded-xl">
-              <div className="relative border-b-2 border-[var(--panel-border)]">
-                <img
-                  src={item.src}
-                  alt={item.caption}
-                  loading="lazy"
-                  className="aspect-video w-full object-cover"
-                />
-                <span className="font-mono-label absolute top-2 left-2 rounded border border-stone-950 bg-amber-300 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
-                  PLATE 0{idx + 1}
-                </span>
-              </div>
-              <figcaption className="px-4 py-2.5 text-xs font-bold text-[var(--ink-primary)]">
-                {item.caption}
-              </figcaption>
-            </figure>
-          ))}
         </div>
       </section>
     </main>

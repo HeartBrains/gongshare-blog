@@ -73,7 +73,7 @@ export function Footer({ sources, totalPublished, totalPodcasts = 0 }: FooterPro
               </li>
               <li>
                 <Link to="/sources" className="hover:text-[var(--accent-amber-ink)]">
-                  สถานะ Google Sheets &amp; ตัวละคร
+                  สถานะ Google Sheets &amp; ระบบซิงก์
                 </Link>
               </li>
               <li>
