@@ -345,33 +345,72 @@ export function ArticlePage({ dataset, podcasts }: ArticlePageProps) {
               </span>
             </figure>
 
-            {/* Comic Bonus Caption Box: YouTube Source Attribution */}
-            {post.YouTube_Source_URL && (
-              <div className="manga-panel-sm mb-8 flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-stone-950 bg-rose-500 text-white shadow-[2px_2px_0_#181411]">
-                    <Youtube className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-mono-label text-[11px] font-bold tracking-wide text-[var(--accent-coral-ink)] uppercase">
-                      SOURCE VIDEO · คลิปต้นฉบับแรงบันดาลใจ
-                    </p>
-                    <p className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
-                      อากงสรุปและเล่าใหม่ในสไตล์การ์ตูนเข้าใจง่าย — รับชมคลิปเต็มได้บน YouTube
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href={post.YouTube_Source_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="comic-badge-ink inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-rose-700"
+            {/* Embedded YouTube Source Video (No Autoplay, Privacy-Enhanced Lazy Iframe) */}
+            {(() => {
+              const rawUrl = post.YouTube_Source_URL || '';
+              const ytMatch =
+                rawUrl.match(/[?&]v=([a-zA-Z0-9_-]{6,})/) ||
+                rawUrl.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/) ||
+                rawUrl.match(/shorts\/([a-zA-Z0-9_-]{6,})/) ||
+                rawUrl.match(/embed\/([a-zA-Z0-9_-]{6,})/);
+              const youtubeId = (post.YouTube_Video_ID || ytMatch?.[1] || '').trim();
+              if (!youtubeId && !rawUrl) return null;
+
+              return (
+                <section
+                  aria-label="วิดีโอ YouTube ต้นฉบับ"
+                  className="manga-panel-sm mb-8 overflow-hidden rounded-xl"
                 >
-                  <span>เปิดดูคลิปต้นฉบับ</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            )}
+                  <div className="flex items-center justify-between gap-3 border-b-2 border-[var(--panel-border)] bg-[var(--bg-surface)] px-4 py-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-stone-950 bg-rose-500 text-white shadow-[1.5px_1.5px_0_#181411]">
+                        <Youtube className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <p className="truncate text-xs font-bold text-[var(--ink-primary)] sm:text-sm">
+                        วิดีโอต้นฉบับแรงบันดาลใจ
+                      </p>
+                    </div>
+                    {rawUrl && (
+                      <a
+                        href={rawUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-secondary)] transition-colors hover:bg-rose-600 hover:text-white"
+                      >
+                        <span>YouTube</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+
+                  {youtubeId ? (
+                    <div className="aspect-video w-full bg-stone-950">
+                      <iframe
+                        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?rel=0&modestbranding=1`}
+                        title={`วิดีโอต้นฉบับ YouTube: ${post.Title_TH}`}
+                        loading="lazy"
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                        className="h-full w-full border-0"
+                      />
+                    </div>
+                  ) : (
+                    <div className="p-4 text-sm text-[var(--ink-secondary)]">
+                      <a
+                        href={rawUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-bold text-rose-600 underline"
+                      >
+                        <span>เปิดรับชมบน YouTube</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
 
             {/* Podcast Cross-Link Banner (when this blog post is covered in a Gongshare Podcast episode) */}
             {matchingPodcasts.length > 0 && (
