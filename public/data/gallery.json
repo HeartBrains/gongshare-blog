@@ -1,0 +1,52 @@
+{
+  "success": true,
+  "service": "Gongshare Gallery Live Feed",
+  "folderId": "1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
+  "folderUrl": "https://drive.google.com/drive/folders/1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
+  "dateFolder": "2027-01-01",
+  "dateFolderId": "1XykioWwkE6btHYqOB7TwvcJ8IYZp-a4H",
+  "syncedAt": "2027-01-01T11:09:00.000Z",
+  "count": 5,
+  "data": [
+    {
+      "id": "1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I",
+      "name": "01_H_WatArun_Drone_LightShow_2027.jpg",
+      "caption": "โดรนแปรอักษรและแสงสีวัดอรุณ 2027",
+      "dateFolder": "2027-01-01",
+      "url": "https://lh3.googleusercontent.com/d/1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I",
+      "driveUrl": "https://drive.google.com/file/d/1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I/view"
+    },
+    {
+      "id": "1Q028nMeiWWwgXQ3Mk4G1IZuLZorvOaPn",
+      "name": "02_H_EGAT_FloatingSolar_CleanEnergy_2027.jpg",
+      "caption": "โซลาร์ลอยน้ำ กฟผ. พลังงานสะอาด 2027",
+      "dateFolder": "2027-01-01",
+      "url": "https://lh3.googleusercontent.com/d/1Q028nMeiWWwgXQ3Mk4G1IZuLZorvOaPn",
+      "driveUrl": "https://drive.google.com/file/d/1Q028nMeiWWwgXQ3Mk4G1IZuLZorvOaPn/view"
+    },
+    {
+      "id": "1juSqoOT53aRwm17Qj7ctuWmyLTYC943h",
+      "name": "03_H_Thailand_EV_MadeInThailand_2027.jpg",
+      "caption": "รถยนต์ไฟฟ้า Made in Thailand 2027",
+      "dateFolder": "2027-01-01",
+      "url": "https://lh3.googleusercontent.com/d/1juSqoOT53aRwm17Qj7ctuWmyLTYC943h",
+      "driveUrl": "https://drive.google.com/file/d/1juSqoOT53aRwm17Qj7ctuWmyLTYC943h/view"
+    },
+    {
+      "id": "1v9Gjx3ulQANeovMElgzoLBTHiKMErJLx",
+      "name": "04_H_Quadrantids_MeteorShower_2027.jpg",
+      "caption": "ฝนดาวตกควอดแรนติดส์ 2027",
+      "dateFolder": "2027-01-01",
+      "url": "https://lh3.googleusercontent.com/d/1v9Gjx3ulQANeovMElgzoLBTHiKMErJLx",
+      "driveUrl": "https://drive.google.com/file/d/1v9Gjx3ulQANeovMElgzoLBTHiKMErJLx/view"
+    },
+    {
+      "id": "1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj",
+      "name": "05_H_AI_DataCenter_GreenGrid_2027.jpg",
+      "caption": "AI Data Center & โครงข่ายไฟฟ้าสีเขียว 2027",
+      "dateFolder": "2027-01-01",
+      "url": "https://lh3.googleusercontent.com/d/1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj",
+      "driveUrl": "https://drive.google.com/file/d/1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj/view"
+    }
+  ]
+}

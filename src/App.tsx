@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
-import type { BlogsDataset, PodcastsDataset } from './types';
-import { fetchBlogsDataset, fetchPodcastsDataset } from './lib/data';
+import type { BlogsDataset, GalleryDataset, PodcastsDataset } from './types';
+import { fetchBlogsDataset, fetchGalleryDataset, fetchPodcastsDataset } from './lib/data';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { FamilyProfileModal } from './components/FamilyProfileModal';
 import { HomePage } from './pages/HomePage';
 import { ChannelPage } from './pages/ChannelPage';
 import { ArticlePage } from './pages/ArticlePage';
@@ -39,20 +40,24 @@ function BackToTopButton() {
 export function App() {
   const [dataset, setDataset] = useState<BlogsDataset | null>(null);
   const [podcasts, setPodcasts] = useState<PodcastsDataset | null>(null);
+  const [gallery, setGallery] = useState<GalleryDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const loadData = useCallback(async (force = false) => {
     try {
       if (force) setSyncing(true);
       else setLoading(true);
-      const [blogData, podcastData] = await Promise.all([
+      const [blogData, podcastData, galleryData] = await Promise.all([
         fetchBlogsDataset(force),
         fetchPodcastsDataset(force).catch(() => null),
+        fetchGalleryDataset(force).catch(() => null),
       ]);
       setDataset(blogData);
       if (podcastData) setPodcasts(podcastData);
+      if (galleryData) setGallery(galleryData);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการโหลดข้อมูล');
@@ -107,6 +112,7 @@ export function App() {
           sources={dataset.sources}
           totalPublished={dataset.totalPublished}
           totalPodcasts={podcasts?.count ?? 0}
+          onOpenProfile={() => setProfileOpen(true)}
         />
         <div className="flex-1">
           <Routes>
@@ -116,6 +122,7 @@ export function App() {
                 <HomePage
                   dataset={dataset}
                   podcasts={podcasts}
+                  gallery={gallery}
                   onSync={() => loadData(true)}
                   syncing={syncing}
                 />
@@ -141,8 +148,14 @@ export function App() {
                 )
               }
             />
-            <Route path="/channel/:sourceId" element={<ChannelPage dataset={dataset} />} />
-            <Route path="/category/:slug" element={<ChannelPage dataset={dataset} />} />
+            <Route
+              path="/channel/:sourceId"
+              element={<ChannelPage dataset={dataset} podcasts={podcasts} />}
+            />
+            <Route
+              path="/category/:slug"
+              element={<ChannelPage dataset={dataset} podcasts={podcasts} />}
+            />
             <Route
               path="/blog/:sourceId/:slug"
               element={<ArticlePage dataset={dataset} podcasts={podcasts} />}
@@ -163,8 +176,17 @@ export function App() {
           sources={dataset.sources}
           totalPublished={dataset.totalPublished}
           totalPodcasts={podcasts?.count ?? 0}
+          onOpenProfile={() => setProfileOpen(true)}
         />
         <BackToTopButton />
+        <FamilyProfileModal
+          open={profileOpen}
+          onClose={() => setProfileOpen(false)}
+          characters={dataset.characters}
+          sources={dataset.sources}
+          totalPublished={dataset.totalPublished}
+          totalPodcasts={podcasts?.count ?? 0}
+        />
       </div>
     </BrowserRouter>
   );

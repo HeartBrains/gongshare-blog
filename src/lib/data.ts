@@ -1,7 +1,8 @@
-import type { BlogsDataset, PodcastEpisode, PodcastsDataset } from '../types';
+import type { BlogsDataset, GalleryDataset, PodcastEpisode, PodcastsDataset } from '../types';
 
 let cachedDataset: BlogsDataset | null = null;
 let cachedPodcasts: PodcastsDataset | null = null;
+let cachedGallery: GalleryDataset | null = null;
 const articleCache = new Map<string, { format: 'markdown' | 'html'; content: string; syncMode?: string }>();
 
 export async function fetchBlogsDataset(force = false): Promise<BlogsDataset> {
@@ -50,6 +51,29 @@ export async function fetchPodcastsDataset(force = false): Promise<PodcastsDatas
   }
 
   throw new Error('ไม่สามารถโหลดข้อมูลพอดแคสต์จาก Gongshare ได้');
+}
+
+export async function fetchGalleryDataset(force = false): Promise<GalleryDataset> {
+  if (cachedGallery && !force) return cachedGallery;
+
+  const endpoints = ['/api/gallery?limit=5', '/data/gallery.json'];
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint);
+      if (!res.ok) continue;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('json')) continue;
+      const data = (await res.json()) as GalleryDataset;
+      if (data && Array.isArray(data.data) && data.data.length > 0) {
+        cachedGallery = data;
+        return data;
+      }
+    } catch {
+      // try next fallback
+    }
+  }
+
+  throw new Error('ไม่สามารถโหลดภาพแกลเลอรีจาก Gongshare ได้');
 }
 
 export function findPodcastsForPost(

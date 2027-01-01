@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url';
 import {
   PODCAST_CATEGORY_ORDER,
   buildPodcastCategories,
+  formatGalleryCaption,
   isPodcastEpisodeVisible,
   normalizePodcastRow,
+  parseDriveEmbeddedFolder,
   parseKeyThemes,
   parseSourcePostIds,
 } from '../worker/sources.js';
@@ -20,6 +22,9 @@ const podcastsSnap = JSON.parse(
 );
 const postsSnap = JSON.parse(
   fs.readFileSync(path.join(rootDir, 'public/data/posts.json'), 'utf8')
+);
+const gallerySnap = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'public/data/gallery.json'), 'utf8')
 );
 
 test('parseSourcePostIds strips trailing Thai counts and deduplicates GNG IDs', () => {
@@ -116,4 +121,49 @@ test('normalizePodcastRow produces consistent normalized structure', () => {
   assert.equal(row.Audio_File_ID, 'abc123');
   assert.deepEqual(row.Source_Post_IDs, ['GNG-007', 'GNG-008']);
   assert.deepEqual(row.Key_Themes_List, ['A', 'B']);
+});
+
+test('parseDriveEmbeddedFolder extracts folders and files from Drive embeddedfolderview HTML', () => {
+  const sampleHtml = `
+    <div class="flip-entry" id="entry-folder123">
+      <div class="flip-entry-info">
+        <a href="https://drive.google.com/drive/folders/folder123?usp=drive_web">
+          <div class="flip-entry-title">2027-01-01</div>
+        </a>
+      </div>
+      <div class="flip-entry-last-modified"><div>Jan 1, 2027</div></div>
+    </div>
+    <div class="flip-entry" id="entry-img456">
+      <div class="flip-entry-info">
+        <a href="https://drive.google.com/file/d/img456/view?usp=drive_web">
+          <div class="flip-entry-title">01_H_WatArun_Drone_LightShow_2027.jpg</div>
+        </a>
+      </div>
+      <div class="flip-entry-last-modified"><div>Jan 1, 2027</div></div>
+    </div>
+  `;
+  const entries = parseDriveEmbeddedFolder(sampleHtml);
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].isFolder, true);
+  assert.equal(entries[0].name, '2027-01-01');
+  assert.equal(entries[1].isFolder, false);
+  assert.equal(entries[1].id, 'img456');
+  assert.equal(
+    formatGalleryCaption('01_H_WatArun_Drone_LightShow_2027.jpg'),
+    'โดรนแปรอักษรและแสงสีวัดอรุณ 2027'
+  );
+  assert.equal(
+    formatGalleryCaption('06_H_SmartFarm_Solar_2027.jpg'),
+    'Smart Farm Solar 2027'
+  );
+});
+
+test('gallery.json snapshot has 5 valid horizontal Drive gallery images', () => {
+  assert.equal(gallerySnap.count, 5);
+  assert.equal(gallerySnap.data.length, 5);
+  for (const item of gallerySnap.data) {
+    assert.match(item.url, /^https:\/\/lh3\.googleusercontent\.com\/d\/[a-zA-Z0-9_-]+$/);
+    assert.match(item.driveUrl, /^https:\/\/drive\.google\.com\/file\/d\/[a-zA-Z0-9_-]+\/view$/);
+    assert.ok(item.caption.length > 0, `Missing caption for ${item.name}`);
+  }
 });

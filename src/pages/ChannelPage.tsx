@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Search } from 'lucide-react';
-import type { BlogsDataset } from '../types';
+import type { BlogsDataset, PodcastsDataset } from '../types';
 import { getAccentClasses } from '../lib/format';
 import { StoryCard } from '../components/StoryCard';
+import { PodcastCarousel } from '../components/PodcastCarousel';
 
 interface ChannelPageProps {
   dataset: BlogsDataset;
+  podcasts?: PodcastsDataset | null;
 }
 
 const CHANNEL_SCENES: Record<string, string> = {
@@ -18,12 +20,17 @@ const CHANNEL_SCENES: Record<string, string> = {
   'family-stories': '/brand/gongshare-cast-lineup.webp',
 };
 
-export function ChannelPage({ dataset }: ChannelPageProps) {
+export function ChannelPage({ dataset, podcasts }: ChannelPageProps) {
   const { sourceId, slug } = useParams();
   const id = sourceId || slug || '';
   const [query, setQuery] = useState('');
 
   const source = dataset.sources.find((s) => s.id === id);
+
+  const channelEpisodes = useMemo(
+    () => (podcasts?.data || []).filter((ep) => ep.Source_ID === id),
+    [podcasts, id]
+  );
 
   const posts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -91,6 +98,15 @@ export function ChannelPage({ dataset }: ChannelPageProps) {
           </div>
         </div>
       </section>
+
+      {channelEpisodes.length > 0 && (
+        <PodcastCarousel
+          episodes={channelEpisodes}
+          title={`Podcast หมวด ${source.shortLabel}`}
+          viewAllHref={`/podcast?category=${encodeURIComponent(channelEpisodes[0].Category)}`}
+          headingId="channel-podcast-carousel-heading"
+        />
+      )}
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
