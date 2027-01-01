@@ -1,6 +1,7 @@
-import type { BlogsDataset } from '../types';
+import type { BlogsDataset, PodcastEpisode, PodcastsDataset } from '../types';
 
 let cachedDataset: BlogsDataset | null = null;
+let cachedPodcasts: PodcastsDataset | null = null;
 const articleCache = new Map<string, { format: 'markdown' | 'html'; content: string; syncMode?: string }>();
 
 export async function fetchBlogsDataset(force = false): Promise<BlogsDataset> {
@@ -25,6 +26,40 @@ export async function fetchBlogsDataset(force = false): Promise<BlogsDataset> {
   }
 
   throw new Error('ไม่สามารถโหลดข้อมูลบทความจาก Gongshare ได้');
+}
+
+export async function fetchPodcastsDataset(force = false): Promise<PodcastsDataset> {
+  if (cachedPodcasts && !force) return cachedPodcasts;
+
+  // Try Cloudflare Edge Function /api/podcasts first, fall back to static /data/podcasts.json
+  const endpoints = ['/api/podcasts', '/data/podcasts.json'];
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint);
+      if (!res.ok) continue;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('json')) continue;
+      const data = (await res.json()) as PodcastsDataset;
+      if (data && Array.isArray(data.data) && data.data.length > 0) {
+        cachedPodcasts = data;
+        return data;
+      }
+    } catch {
+      // try next fallback
+    }
+  }
+
+  throw new Error('ไม่สามารถโหลดข้อมูลพอดแคสต์จาก Gongshare ได้');
+}
+
+export function findPodcastsForPost(
+  episodes: PodcastEpisode[],
+  postId: string
+): PodcastEpisode[] {
+  const target = postId.trim().toUpperCase();
+  return episodes.filter((ep) =>
+    ep.Source_Post_IDs.some((id) => id.toUpperCase() === target)
+  );
 }
 
 export async function fetchArticleContent(

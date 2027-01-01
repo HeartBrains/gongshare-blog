@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
-import type { BlogsDataset } from './types';
-import { fetchBlogsDataset } from './lib/data';
+import type { BlogsDataset, PodcastsDataset } from './types';
+import { fetchBlogsDataset, fetchPodcastsDataset } from './lib/data';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -10,6 +10,8 @@ import { ChannelPage } from './pages/ChannelPage';
 import { ArticlePage } from './pages/ArticlePage';
 import { TagPage } from './pages/TagPage';
 import { SourcesPage } from './pages/SourcesPage';
+import { PodcastIndexPage } from './pages/PodcastIndexPage';
+import { PodcastDetailPage } from './pages/PodcastDetailPage';
 
 function BackToTopButton() {
   const [visible, setVisible] = useState(false);
@@ -36,6 +38,7 @@ function BackToTopButton() {
 
 export function App() {
   const [dataset, setDataset] = useState<BlogsDataset | null>(null);
+  const [podcasts, setPodcasts] = useState<PodcastsDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,8 +47,12 @@ export function App() {
     try {
       if (force) setSyncing(true);
       else setLoading(true);
-      const data = await fetchBlogsDataset(force);
-      setDataset(data);
+      const [blogData, podcastData] = await Promise.all([
+        fetchBlogsDataset(force),
+        fetchPodcastsDataset(force).catch(() => null),
+      ]);
+      setDataset(blogData);
+      if (podcastData) setPodcasts(podcastData);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการโหลดข้อมูล');
@@ -96,25 +103,67 @@ export function App() {
   return (
     <BrowserRouter>
       <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-        <Navbar sources={dataset.sources} totalPublished={dataset.totalPublished} />
+        <Navbar
+          sources={dataset.sources}
+          totalPublished={dataset.totalPublished}
+          totalPodcasts={podcasts?.count ?? 0}
+        />
         <div className="flex-1">
           <Routes>
             <Route
               path="/"
               element={
-                <HomePage dataset={dataset} onSync={() => loadData(true)} syncing={syncing} />
+                <HomePage
+                  dataset={dataset}
+                  podcasts={podcasts}
+                  onSync={() => loadData(true)}
+                  syncing={syncing}
+                />
+              }
+            />
+            <Route
+              path="/podcast"
+              element={
+                podcasts ? (
+                  <PodcastIndexPage podcasts={podcasts} blogs={dataset} />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+            <Route
+              path="/podcast/:slug"
+              element={
+                podcasts ? (
+                  <PodcastDetailPage podcasts={podcasts} blogs={dataset} />
+                ) : (
+                  <Navigate to="/" replace />
+                )
               }
             />
             <Route path="/channel/:sourceId" element={<ChannelPage dataset={dataset} />} />
             <Route path="/category/:slug" element={<ChannelPage dataset={dataset} />} />
-            <Route path="/blog/:sourceId/:slug" element={<ArticlePage dataset={dataset} />} />
-            <Route path="/blog/:slug" element={<ArticlePage dataset={dataset} />} />
+            <Route
+              path="/blog/:sourceId/:slug"
+              element={<ArticlePage dataset={dataset} podcasts={podcasts} />}
+            />
+            <Route
+              path="/blog/:slug"
+              element={<ArticlePage dataset={dataset} podcasts={podcasts} />}
+            />
             <Route path="/tag/:tag" element={<TagPage dataset={dataset} />} />
-            <Route path="/sources" element={<SourcesPage dataset={dataset} />} />
+            <Route
+              path="/sources"
+              element={<SourcesPage dataset={dataset} podcasts={podcasts} />}
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
-        <Footer sources={dataset.sources} totalPublished={dataset.totalPublished} />
+        <Footer
+          sources={dataset.sources}
+          totalPublished={dataset.totalPublished}
+          totalPodcasts={podcasts?.count ?? 0}
+        />
         <BackToTopButton />
       </div>
     </BrowserRouter>

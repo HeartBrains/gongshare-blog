@@ -4,9 +4,10 @@ import type { GongshareSource } from '../types';
 interface FooterProps {
   sources: GongshareSource[];
   totalPublished: number;
+  totalPodcasts?: number;
 }
 
-export function Footer({ sources, totalPublished }: FooterProps) {
+export function Footer({ sources, totalPublished, totalPodcasts = 0 }: FooterProps) {
   return (
     <footer className="manga-screentone mt-16 border-t-2 border-[var(--panel-border)] bg-[var(--bg-surface)]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -66,6 +67,11 @@ export function Footer({ sources, totalPublished }: FooterProps) {
             </h3>
             <ul className="space-y-2 text-sm font-medium text-[var(--ink-secondary)]">
               <li>
+                <Link to="/podcast" className="font-bold text-[var(--accent-amber-ink)] hover:underline">
+                  Blog เสียง Gongshare Podcast ({totalPodcasts || 13} ตอน)
+                </Link>
+              </li>
+              <li>
                 <Link to="/sources" className="hover:text-[var(--accent-amber-ink)]">
                   สถานะ Google Sheets &amp; ตัวละคร
                 </Link>
@@ -73,6 +79,11 @@ export function Footer({ sources, totalPublished }: FooterProps) {
               <li>
                 <a href="/api/blogs" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
                   JSON Feed API (/api/blogs)
+                </a>
+              </li>
+              <li>
+                <a href="/api/podcasts" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
+                  Podcast JSON API (/api/podcasts)
                 </a>
               </li>
               <li>

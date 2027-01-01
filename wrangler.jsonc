@@ -8,7 +8,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/", "/api/*", "/blog/*", "/channel/*", "/category/*"]
+    "run_worker_first": ["/", "/api/*", "/blog/*", "/channel/*", "/category/*", "/podcast", "/podcast/*"]
   },
   "routes": [
     {
@@ -31,6 +31,8 @@
   "vars": {
     "SITE_URL": "https://gongshare.asoulo.com",
     "SHEET_ID": "1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk",
-    "SHEET_NAME": "Blog_Posts_Master"
+    "SHEET_NAME": "Blog_Posts_Master",
+    "PODCAST_SHEET_ID": "1olcnSS4h_MMGqKj-P_gv2_fED12EkWgfSdXrCDxpNAI",
+    "PODCAST_SHEET_NAME": "Podcast_Episodes"
   }
 }

@@ -6,14 +6,15 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  Headphones,
   Info,
   ListTree,
   Share2,
   Type,
   Youtube,
 } from 'lucide-react';
-import type { BlogsDataset, ParsedArticle } from '../types';
-import { fetchArticleContent } from '../lib/data';
+import type { BlogsDataset, ParsedArticle, PodcastsDataset } from '../types';
+import { fetchArticleContent, findPodcastsForPost } from '../lib/data';
 import { htmlToSimpleMarkdown, parseGongshareMarkdown } from '../lib/articleParser';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl } from '../lib/format';
 import { InlineRichText } from '../components/InlineRichText';
@@ -22,6 +23,7 @@ import { StoryCard } from '../components/StoryCard';
 
 interface ArticlePageProps {
   dataset: BlogsDataset;
+  podcasts: PodcastsDataset | null;
 }
 
 const SPEAKER_META = {
@@ -57,7 +59,7 @@ const FONT_SCALES = [
   { key: 'lg', label: 'ก+', size: '1.26rem' },
 ] as const;
 
-export function ArticlePage({ dataset }: ArticlePageProps) {
+export function ArticlePage({ dataset, podcasts }: ArticlePageProps) {
   const { slug } = useParams();
   const decodedSlug = decodeURIComponent(slug || '');
 
@@ -67,6 +69,11 @@ export function ArticlePage({ dataset }: ArticlePageProps) {
       dataset.data.find((p) => p.Post_ID.toLowerCase() === decodedSlug.toLowerCase()),
     [dataset.data, decodedSlug]
   );
+
+  const matchingPodcasts = useMemo(() => {
+    if (!post || !podcasts?.data.length) return [];
+    return findPodcastsForPost(podcasts.data, post.Post_ID);
+  }, [post, podcasts]);
 
   const [parsed, setParsed] = useState<ParsedArticle | null>(null);
   const [loading, setLoading] = useState(true);
@@ -423,6 +430,42 @@ export function ArticlePage({ dataset }: ArticlePageProps) {
                   <span>เปิดดูคลิปต้นฉบับ</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
+              </div>
+            )}
+
+            {/* Podcast Cross-Link Banner (when this blog post is covered in a Gongshare Podcast episode) */}
+            {matchingPodcasts.length > 0 && (
+              <div className="mb-8 space-y-3">
+                {matchingPodcasts.map((ep) => (
+                  <div
+                    key={ep.Episode_ID}
+                    className="manga-panel-sm flex flex-col gap-3 rounded-xl bg-[var(--accent-amber-soft)]/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-stone-950 bg-amber-400 text-stone-950 shadow-[2px_2px_0_#181411]">
+                        <Headphones className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-mono-label text-[11px] font-bold tracking-wide text-[var(--accent-amber-ink)] uppercase">
+                          PODCAST EPISODE · {ep.Episode_ID} ({ep.Duration_Est})
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[var(--ink-primary)]">
+                          {ep.Title_TH}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                          ฟังสรุปบทความนี้และเรื่องในหมวดเดียวกันโดย {ep.Hosts}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to={`/podcast/${ep.Slug}`}
+                      className="comic-badge-ink inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300"
+                    >
+                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>ฟังพอดแคสต์ตอนนี้ ▸</span>
+                    </Link>
+                  </div>
+                ))}
               </div>
             )}
 

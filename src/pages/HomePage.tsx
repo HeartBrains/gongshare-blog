@@ -12,14 +12,17 @@ import {
   Youtube,
   Clock,
   BookOpen,
+  Headphones,
 } from 'lucide-react';
-import type { BlogsDataset, GongsharePost } from '../types';
+import type { BlogsDataset, GongsharePost, PodcastsDataset } from '../types';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl, runViewTransition } from '../lib/format';
 import { StoryCard } from '../components/StoryCard';
+import { PodcastCard } from '../components/PodcastCard';
 import { CharacterSpotlight } from '../components/CharacterSpotlight';
 
 interface HomePageProps {
   dataset: BlogsDataset;
+  podcasts: PodcastsDataset | null;
   onSync: () => Promise<void>;
   syncing: boolean;
 }
@@ -29,7 +32,7 @@ type ArchiveView = 'grid' | 'list';
 
 const INITIAL_ARCHIVE_COUNT = 18;
 
-export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
+export function HomePage({ dataset, podcasts, onSync, syncing }: HomePageProps) {
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -356,6 +359,38 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {/* 1.5 GONGSHARE PODCAST AUDIO HUB BANNER */}
+      {!isFiltering && podcasts && podcasts.data.length > 0 && (
+        <section aria-labelledby="podcast-banner-heading" className="mx-auto max-w-7xl px-4 pt-9 sm:px-6">
+          <div className="manga-panel manga-screentone p-5 sm:p-7">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="comic-caption mb-2 px-3 py-1 font-mono-label text-[11px] uppercase">
+                  <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>NEW · BLOG เสียง GONGSHARE ({podcasts.count} ตอน · {podcasts.totalSourcePosts} บทความ)</span>
+                </span>
+                <h2 id="podcast-banner-heading" className="headline-section text-[var(--ink-primary)]">
+                  ฟังอากงชัย &amp; สองหลานสรุปครบทั้ง 6 หมวดในรูปแบบ Podcast
+                </h2>
+              </div>
+              <Link
+                to="/podcast"
+                className="comic-badge-ink inline-flex items-center gap-2 rounded-[3px] bg-amber-400 px-4 py-2.5 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 sm:text-sm"
+              >
+                <Headphones className="h-4 w-4" aria-hidden="true" />
+                <span>เปิดฟังครบทั้ง {podcasts.count} ตอน ▸</span>
+              </Link>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-3">
+              {podcasts.data.slice(0, 3).map((ep) => (
+                <PodcastCard key={ep.Episode_ID} episode={ep} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 2. FEATURED TANKOBON SPOTLIGHT STRIP */}
       {!isFiltering && featuredPosts.length > 0 && (

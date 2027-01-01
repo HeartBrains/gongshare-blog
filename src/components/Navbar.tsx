@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Database, Rss } from 'lucide-react';
+import { Database, Headphones, Rss } from 'lucide-react';
 import type { GongshareSource } from '../types';
 import { getAccentClasses } from '../lib/format';
 import { ThemeToggle } from './ThemeToggle';
@@ -7,11 +7,13 @@ import { ThemeToggle } from './ThemeToggle';
 interface NavbarProps {
   sources: GongshareSource[];
   totalPublished: number;
+  totalPodcasts?: number;
 }
 
-export function Navbar({ sources, totalPublished }: NavbarProps) {
+export function Navbar({ sources, totalPublished, totalPodcasts = 0 }: NavbarProps) {
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const isPodcast = location.pathname === '/podcast' || location.pathname.startsWith('/podcast/');
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[var(--panel-border)] bg-[var(--bg-header)] backdrop-blur-md">
@@ -58,6 +60,21 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
           >
             <span>ทั้งหมด</span>
             <span className="font-mono-label text-xs opacity-80">({totalPublished})</span>
+          </Link>
+
+          <Link
+            to="/podcast"
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-[13px] font-bold transition-all ${
+              isPodcast
+                ? 'border-[var(--panel-border)] bg-amber-400 text-stone-950 shadow-[2px_2px_0_var(--ink-shadow-color)]'
+                : 'border-[var(--panel-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)] hover:bg-amber-300 hover:text-stone-950'
+            }`}
+          >
+            <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Podcast</span>
+            {totalPodcasts > 0 && (
+              <span className="font-mono-label text-xs opacity-85">({totalPodcasts})</span>
+            )}
           </Link>
 
           {sources.slice(0, 4).map((src) => {
@@ -138,6 +155,17 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
           }`}
         >
           ทั้งหมด ({totalPublished})
+        </Link>
+        <Link
+          to="/podcast"
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-xs font-bold ${
+            isPodcast
+              ? 'border-[var(--panel-border)] bg-amber-400 text-stone-950'
+              : 'border-[var(--panel-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
+          }`}
+        >
+          <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Podcast{totalPodcasts > 0 ? ` (${totalPodcasts})` : ''}</span>
         </Link>
         {sources.map((src) => {
           const active =
