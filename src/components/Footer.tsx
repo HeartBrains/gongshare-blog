@@ -86,7 +86,7 @@ export function Footer({
             <ul className="space-y-2 text-sm font-medium text-[var(--ink-secondary)]">
               <li>
                 <Link to="/podcast" className="font-bold text-[var(--accent-amber-ink)] hover:underline">
-                  Blog เสียง Gongshare Podcast ({totalPodcasts || 13} ตอน)
+                  Blog เสียง Podcast ({totalPodcasts || 13} ตอน)
                 </Link>
               </li>
               <li>

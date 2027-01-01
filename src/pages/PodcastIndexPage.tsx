@@ -40,7 +40,7 @@ export function PodcastIndexPage({ podcasts, blogs, socialFeed }: PodcastIndexPa
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    document.title = 'Blog เสียง Gongshare (Podcast) — 13 ตอนสรุปครบ 122 เรื่องเล่า | อากงแชร์';
+    document.title = 'Blog เสียง (Podcast) — 13 ตอนสรุปครบ 122 เรื่องเล่า | อากงแชร์';
     return () => {
       document.title = 'อากงแชร์ (Gongshare) — คลังเรื่องเล่าโลกและอนาคตไทย โดยอากงชัยกับสองหลาน';
     };
@@ -326,7 +326,7 @@ export function PodcastIndexPage({ podcasts, blogs, socialFeed }: PodcastIndexPa
             </p>
             <h2 id="podcast-list-heading" className="headline-section text-[var(--ink-primary)]">
               {selectedCategory === 'all'
-                ? `รวมทุกตอน Blog เสียง Gongshare (${filteredEpisodes.length} ตอน)`
+                ? `รวมทุกตอน Blog เสียง (${filteredEpisodes.length} ตอน)`
                 : `หมวด: ${selectedCategory} (${filteredEpisodes.length} ตอน)`}
             </h2>
           </div>

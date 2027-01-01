@@ -134,14 +134,14 @@ export function HomePage({
       const src = dataset.sources.find((s) => s.id === selectedChannel);
       return {
         episodes: eps,
-        title: src ? `Podcast หมวด ${src.shortLabel}` : 'Blog เสียง Gongshare',
+        title: src ? `Podcast หมวด ${src.shortLabel}` : 'Blog เสียง',
         viewAllHref: `/podcast?category=${encodeURIComponent(eps[0].Category)}`,
       };
     }
 
     return {
       episodes: all,
-      title: 'Blog เสียง Gongshare',
+      title: 'Blog เสียง',
       viewAllHref: '/podcast',
     };
   }, [podcasts, query, selectedChannel, dataset.sources]);

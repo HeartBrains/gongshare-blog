@@ -402,7 +402,7 @@ async function handleDynamicSeoPage(request, env) {
       const episodes = podcastDataset.data || [];
 
       if (podcastIndexMatch) {
-        seoTitle = 'Blog เสียง Gongshare (Podcast) — 13 ตอนสรุปครบ 122 เรื่องเล่า | อากงแชร์';
+        seoTitle = 'Blog เสียง (Podcast) — 13 ตอนสรุปครบ 122 เรื่องเล่า | อากงแชร์';
         seoDesc =
           'ฟังอากงชัย น้องภีม และน้องมิวนิค สรุปครบ 122 บทความใน 6 หมวดหมู่ผ่านพอดแคสต์ภาษาไทย 13 ตอน อบอุ่น เข้าใจง่าย ฟังเพลินได้ทั้งครอบครัว';
         seoImg = episodes[0]?.OG_Image_Url || seoImg;

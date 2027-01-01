@@ -14,7 +14,7 @@ interface PodcastCarouselProps {
 
 export function PodcastCarousel({
   episodes,
-  title = 'Blog เสียง Gongshare',
+  title = 'Blog เสียง',
   viewAllHref = '/podcast',
   viewAllLabel = 'ดูทั้งหมด',
   headingId = 'podcast-carousel-heading',
@@ -193,7 +193,7 @@ export function PodcastCarousel({
         ref={trackRef}
         tabIndex={0}
         role="group"
-        aria-label="รายการตอนพอดแคสต์ Blog เสียง Gongshare"
+        aria-label="รายการตอนพอดแคสต์ Blog เสียง"
         style={{ overscrollBehaviorX: 'contain', touchAction: 'manipulation' }}
         className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pt-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
       >
