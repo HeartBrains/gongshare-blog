@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
   List,
+  Newspaper,
   RefreshCw,
   Search,
   Sparkles,
@@ -13,16 +15,24 @@ import {
   Clock,
   BookOpen,
 } from 'lucide-react';
-import type { BlogsDataset, GalleryDataset, GongsharePost, PodcastsDataset } from '../types';
+import type {
+  BlogsDataset,
+  GalleryDataset,
+  GongsharePost,
+  PodcastsDataset,
+  SocialFeedDataset,
+} from '../types';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl, runViewTransition } from '../lib/format';
 import { StoryCard } from '../components/StoryCard';
 import { PodcastCarousel } from '../components/PodcastCarousel';
 import { HeroGalleryCarousel } from '../components/HeroGalleryCarousel';
+import { MangaComicFeedCard } from '../components/MangaComicFeedCard';
 
 interface HomePageProps {
   dataset: BlogsDataset;
   podcasts: PodcastsDataset | null;
   gallery: GalleryDataset | null;
+  socialFeed?: SocialFeedDataset | null;
   onSync: () => Promise<void>;
   syncing: boolean;
 }
@@ -32,7 +42,14 @@ type ArchiveView = 'grid' | 'list';
 
 const INITIAL_ARCHIVE_COUNT = 18;
 
-export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePageProps) {
+export function HomePage({
+  dataset,
+  podcasts,
+  gallery,
+  socialFeed,
+  onSync,
+  syncing,
+}: HomePageProps) {
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [sortMode, setSortMode] = useState<SortMode>('latest');
@@ -131,6 +148,34 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
     };
   }, [podcasts, query, selectedChannel, dataset.sources]);
 
+  const homeSocialFeed = useMemo(() => {
+    const all = socialFeed?.data || [];
+    if (!all.length || query.trim().length > 0) return null;
+
+    if (selectedChannel !== 'all') {
+      const src = dataset.sources.find((s) => s.id === selectedChannel);
+      const matching = all.filter(
+        (item) =>
+          item.sourceId === selectedChannel ||
+          (src && src.categories.includes(item.category))
+      );
+      if (!matching.length) return null;
+      return {
+        items: matching.slice(0, 2),
+        totalCount: matching.length,
+        title: src ? `การ์ตูนข่าว 3 ช่อง · ${src.shortLabel}` : 'ฟีดการ์ตูนข่าวรายวัน',
+        viewAllHref: `/feed?category=${encodeURIComponent(matching[0].category)}`,
+      };
+    }
+
+    return {
+      items: all.slice(0, 2),
+      totalCount: all.length,
+      title: 'ฟีดการ์ตูนข่าวรายวันอากงแชร์',
+      viewAllHref: '/feed',
+    };
+  }, [socialFeed, query, selectedChannel, dataset.sources]);
+
   return (
     <main>
       {/* 1. AUTHENTIC MANGA KOMA-WARI × COMIC HERO SPREAD */}
@@ -213,6 +258,54 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
           title={homePodcastCarousel.title}
           viewAllHref={homePodcastCarousel.viewAllHref}
         />
+      )}
+
+      {/* 1.8 DAILY MANGA × COMIC SOCIAL FEED HIGHLIGHT (Modeled after asoulo.com Daily Feed + JOB-002) */}
+      {homeSocialFeed && (
+        <section
+          aria-labelledby="social-feed-featured-heading"
+          className="social-feed-backdrop border-b-[2.5px] border-[var(--panel-border)]"
+        >
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border-2 border-[var(--panel-border)] bg-rose-500 px-2.5 py-0.5 font-mono-label text-[11px] font-black text-white shadow-[2px_2px_0_var(--ink-shadow-color)]">
+                  <Newspaper className="h-3 w-3" aria-hidden="true" />
+                  <span>SOCIAL FEED</span>
+                </span>
+                <h2
+                  id="social-feed-featured-heading"
+                  className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)] sm:text-xl"
+                >
+                  {homeSocialFeed.title}
+                </h2>
+                <span className="font-mono-label text-xs font-semibold text-[var(--ink-muted)]">
+                  ({homeSocialFeed.totalCount})
+                </span>
+              </div>
+
+              <Link
+                to={homeSocialFeed.viewAllHref}
+                className="comic-badge-ink inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 hover:text-stone-950"
+              >
+                <span>ดูทั้งหมด</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div
+              className={
+                homeSocialFeed.items.length > 1
+                  ? 'grid grid-cols-1 gap-7 lg:grid-cols-2'
+                  : 'mx-auto max-w-2xl'
+              }
+            >
+              {homeSocialFeed.items.map((item) => (
+                <MangaComicFeedCard key={item.id} post={item} />
+              ))}
+            </div>
+          </div>
+        </section>
       )}
 
       {/* 2. FEATURED TANKOBON SPOTLIGHT STRIP */}

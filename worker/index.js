@@ -1,7 +1,13 @@
 // Gongshare Cloudflare Worker (Static Assets + Edge API + HTMLRewriter Dynamic SEO)
 // Exact same architecture as blog.asoulo.com
 
-import { DEFAULT_SITE_URL, loadGalleryDataset, loadPodcastsDataset, loadPostsDataset } from './sources.js';
+import {
+  DEFAULT_SITE_URL,
+  loadGalleryDataset,
+  loadPodcastsDataset,
+  loadPostsDataset,
+  loadSocialFeedDataset,
+} from './sources.js';
 
 function escAttr(str) {
   return String(str || '')
@@ -159,6 +165,46 @@ async function handleApiGallery(request, env) {
   });
 }
 
+async function handleApiSocialFeed(request, env) {
+  const url = new URL(request.url);
+  const nocacheRequested = url.searchParams.get('nocache') === 'true';
+  if (nocacheRequested && !isNocacheAuthorized(request, env)) {
+    return jsonResponse(
+      { success: false, error: 'Unauthorized cache purge token' },
+      { status: 403, cacheControl: 'no-store' }
+    );
+  }
+
+  const dataset = await loadSocialFeedDataset(request, env, {
+    bypassCache: nocacheRequested,
+  });
+  const categoryFilter = url.searchParams.get('category');
+  const sourceFilter = url.searchParams.get('source') || url.searchParams.get('channel');
+  const limit = parseInt(url.searchParams.get('limit') || '0', 10);
+
+  let items = dataset.data || [];
+  if (categoryFilter) {
+    items = items.filter((post) => post.category === categoryFilter);
+  }
+  if (sourceFilter) {
+    items = items.filter((post) => post.sourceId === sourceFilter);
+  }
+  if (limit > 0) {
+    items = items.slice(0, limit);
+  }
+
+  return jsonResponse(
+    {
+      ...dataset,
+      count: items.length,
+      data: items,
+    },
+    {
+      cacheControl: 'public, max-age=120, s-maxage=300, stale-while-revalidate=600',
+    }
+  );
+}
+
 async function handleApiHealth(request, env) {
   const [dataset, podcasts] = await Promise.all([
     loadPostsDataset(request, env),
@@ -297,8 +343,9 @@ async function handleDynamicSeoPage(request, env) {
   const channelMatch = url.pathname.match(/^\/(?:channel|category)\/([^/]+)\/?$/);
   const podcastIndexMatch = url.pathname.match(/^\/podcast\/?$/);
   const podcastDetailMatch = url.pathname.match(/^\/podcast\/([^/]+)\/?$/);
+  const feedMatch = url.pathname.match(/^\/feed\/?$/);
 
-  if (!blogMatch && !channelMatch && !podcastIndexMatch && !podcastDetailMatch) {
+  if (!blogMatch && !channelMatch && !podcastIndexMatch && !podcastDetailMatch && !feedMatch) {
     const out = new Response(indexRes.body, indexRes);
     out.headers.set('x-gongshare-seo', 'home:static');
     out.headers.set('cache-control', 'public, max-age=120, s-maxage=300');
@@ -317,7 +364,18 @@ async function handleDynamicSeoPage(request, env) {
     let seoType = 'website';
     let seoTag = 'spa:fallback';
 
-    if (podcastIndexMatch || podcastDetailMatch) {
+    if (feedMatch) {
+      const feedDataset = await loadSocialFeedDataset(request, env);
+      const latestCard = (feedDataset.data || [])[0];
+      seoTitle =
+        'Social Feed การ์ตูนข่าวรายวัน (70% Manga × 30% Comic) — อากงแชร์ (Gongshare)';
+      seoDesc =
+        'อ่านการ์ตูนข่าว 3 ช่องรายวันจากอากงชัย & น้องภีม-น้องมิวนิค สรุปเทรนด์โลก วิทยาศาสตร์ และอนาคตไทย อ่านสนุกใน 1 นาที พร้อมเชื่อมฟัง Podcast ทันที';
+      seoImg = latestCard?.images?.[0] || seoImg;
+      seoUrl = `${siteUrl}/feed`;
+      seoType = 'website';
+      seoTag = 'social-feed:dynamic';
+    } else if (podcastIndexMatch || podcastDetailMatch) {
       const podcastDataset = await loadPodcastsDataset(request, env);
       const episodes = podcastDataset.data || [];
 
@@ -476,6 +534,9 @@ export default {
     if (pathname === '/api/gallery') {
       return handleApiGallery(request, env);
     }
+    if (pathname === '/api/social-feed') {
+      return handleApiSocialFeed(request, env);
+    }
     if (pathname === '/api/health') {
       return handleApiHealth(request, env);
     }
@@ -487,9 +548,11 @@ export default {
       return handleApiDoc(docMatch[1], request, env);
     }
 
-    // Dynamic OG/SEO injection for blog, podcast & channel routes; static asset serving for everything else
+    // Dynamic OG/SEO injection for blog, podcast, feed & channel routes; static asset serving for everything else
     if (
       pathname === '/' ||
+      pathname === '/feed' ||
+      pathname.startsWith('/feed/') ||
       pathname === '/podcast' ||
       pathname.startsWith('/podcast/') ||
       pathname.startsWith('/blog/') ||

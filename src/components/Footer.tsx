@@ -5,6 +5,7 @@ interface FooterProps {
   sources: GongshareSource[];
   totalPublished: number;
   totalPodcasts?: number;
+  totalFeeds?: number;
   onOpenProfile?: () => void;
 }
 
@@ -12,6 +13,7 @@ export function Footer({
   sources,
   totalPublished,
   totalPodcasts = 0,
+  totalFeeds = 0,
   onOpenProfile,
 }: FooterProps) {
   return (
@@ -86,6 +88,11 @@ export function Footer({
                 </Link>
               </li>
               <li>
+                <Link to="/feed" className="font-bold text-[var(--accent-coral-ink)] hover:underline">
+                  Social Feed การ์ตูนรายวัน ({totalFeeds || 6} แผ่น)
+                </Link>
+              </li>
+              <li>
                 <Link to="/sources" className="hover:text-[var(--accent-amber-ink)]">
                   สถานะ Google Sheets &amp; ระบบซิงก์
                 </Link>
@@ -98,6 +105,11 @@ export function Footer({
               <li>
                 <a href="/api/podcasts" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
                   Podcast JSON API (/api/podcasts)
+                </a>
+              </li>
+              <li>
+                <a href="/api/social-feed" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
+                  Social Feed API (/api/social-feed)
                 </a>
               </li>
               <li>

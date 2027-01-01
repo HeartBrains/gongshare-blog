@@ -555,3 +555,210 @@ export async function loadGalleryDataset(request, env, { limit = 5, bypassCache 
     data: items,
   };
 }
+
+export function normalizeSocialFeedPost(raw, index = 0) {
+  const category = CHANNEL_MAP[raw?.category]
+    ? raw.category
+    : 'เทคโนโลยีไทยแห่งอนาคต';
+  const ch = CHANNEL_MAP[category] || CHANNEL_MAP['เทคโนโลยีไทยแห่งอนาคต'];
+  const pageNo = String(raw?.page_no || index + 1).padStart(2, '0');
+  const date = String(raw?.date || '2027-01-01').trim();
+  const id = String(raw?.id || `FEED-${date}-${pageNo}`).trim();
+  const imagesRaw = Array.isArray(raw?.images) ? raw.images.filter(Boolean) : [];
+  const fallbackImg = 'https://lh3.googleusercontent.com/d/1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj';
+  const images = [
+    String(imagesRaw[0] || fallbackImg).trim(),
+    String(imagesRaw[1] || imagesRaw[0] || fallbackImg).trim(),
+    String(imagesRaw[2] || imagesRaw[0] || fallbackImg).trim(),
+  ];
+
+  return {
+    id,
+    page_no: pageNo,
+    date,
+    category,
+    scene_label: String(raw?.scene_label || `ฉากที่ ${pageNo} · บ้านอากงชัย`).trim(),
+    starburst_text: String(raw?.starburst_text || 'ว้าว!! ล้ำสุดๆ!').trim(),
+    speech_bubble: String(
+      raw?.speech_bubble || '“ดูสิหลานเอ๊ย... เมืองไทยอนาคตล้ำแค่ไหน!”'
+    ).trim(),
+    panel2_caption: String(raw?.panel2_caption || 'มุมโซฟา 5 นาที').trim(),
+    cta_label: String(raw?.cta_label || '✦ เล่าอีกครับ!').trim(),
+    cta_url: String(
+      raw?.cta_url || '/podcast/gongshare-podcast-ep01-thailand-ai-datacenter-hub'
+    ).trim(),
+    news_title: String(raw?.news_title || 'เรื่องเด่นประจำวันจากบ้านอากงแชร์').trim(),
+    news_summary: String(
+      raw?.news_summary || 'สรุปข่าวและเรื่องราวน่ารู้สไตล์การ์ตูน 3 ช่อง อ่านสนุก เข้าใจใน 1 นาที'
+    ).trim(),
+    footer_right: String(raw?.footer_right || '122 CHAPTERS').trim(),
+    images,
+    sourceId: ch.id,
+    sourceShort: ch.shortLabel,
+    sourceAccent: ch.accent,
+    sourceBadge: ch.badge,
+  };
+}
+
+export function buildSocialFeedCategories(posts) {
+  return PODCAST_CATEGORY_ORDER.map((catName) => {
+    const ch = CHANNEL_MAP[catName] || CHANNEL_MAP['อื่นๆ / ทั่วไป'];
+    const count = posts.filter((p) => p.category === catName).length;
+    return {
+      category: catName,
+      id: ch.id,
+      shortLabel: ch.shortLabel,
+      accent: ch.accent,
+      badge: ch.badge,
+      postCount: count,
+    };
+  });
+}
+
+export async function loadSocialFeedDataset(request, env, { bypassCache = false } = {}) {
+  const folderId = env?.GALLERY_FOLDER_ID || DEFAULT_GALLERY_FOLDER_ID;
+  const url = new URL(request.url);
+
+  // Load verified bundled snapshot first so we always have seed cards ready
+  let seedPosts = [];
+  try {
+    const snapRes = await env.ASSETS.fetch(new URL('/data/social-feed.json', url.origin));
+    if (snapRes.ok) {
+      const snap = await snapRes.json();
+      seedPosts = Array.isArray(snap?.data) ? snap.data : [];
+    }
+  } catch {
+    seedPosts = [];
+  }
+
+  // Try live Gallery / Podcast-Support / YYYY-MM-DD / feed_post.json discovery
+  let livePosts = [];
+  let syncMode = 'snapshot-fallback';
+
+  try {
+    const rootRes = await fetch(
+      `https://drive.google.com/embeddedfolderview?id=${folderId}`,
+      {
+        cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 180, cacheEverything: true },
+      }
+    );
+
+    if (rootRes.status === 200) {
+      const rootHtml = await rootRes.text();
+      const rootEntries = parseDriveEmbeddedFolder(rootHtml);
+      const supportFolder = rootEntries.find(
+        (e) => e.isFolder && /^podcast[-_ ]?support$/i.test(e.name)
+      );
+
+      if (supportFolder) {
+        const supRes = await fetch(
+          `https://drive.google.com/embeddedfolderview?id=${supportFolder.id}`,
+          {
+            cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 180, cacheEverything: true },
+          }
+        );
+
+        if (supRes.status === 200) {
+          const supHtml = await supRes.text();
+          const dateFolders = parseDriveEmbeddedFolder(supHtml)
+            .filter((e) => e.isFolder && /^\d{4}-\d{2}-\d{2}$/.test(e.name))
+            .sort((a, b) => b.name.localeCompare(a.name))
+            .slice(0, 10);
+
+          const dailyResults = await Promise.all(
+            dateFolders.map(async (df, idx) => {
+              try {
+                const dayRes = await fetch(
+                  `https://drive.google.com/embeddedfolderview?id=${df.id}`,
+                  {
+                    cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 180, cacheEverything: true },
+                  }
+                );
+                if (dayRes.status !== 200) return null;
+                const dayEntries = parseDriveEmbeddedFolder(await dayRes.text());
+                const jsonFile = dayEntries.find(
+                  (e) => !e.isFolder && /^feed_post\.json$/i.test(e.name)
+                );
+                const imgFiles = dayEntries
+                  .filter((e) => !e.isFolder && /\.(jpg|jpeg|png|webp)$/i.test(e.name))
+                  .sort((a, b) => a.name.localeCompare(b.name));
+
+                if (jsonFile) {
+                  const jfRes = await fetch(
+                    `https://drive.google.com/uc?export=download&id=${jsonFile.id}`,
+                    {
+                      cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 180, cacheEverything: true },
+                    }
+                  );
+                  if (jfRes.ok) {
+                    const parsed = await jfRes.json();
+                    if (
+                      (!Array.isArray(parsed.images) || parsed.images.length < 3) &&
+                      imgFiles.length >= 3
+                    ) {
+                      parsed.images = imgFiles
+                        .slice(0, 3)
+                        .map((f) => `https://lh3.googleusercontent.com/d/${f.id}`);
+                    }
+                    return normalizeSocialFeedPost(
+                      { date: df.name, ...parsed },
+                      idx
+                    );
+                  }
+                } else if (imgFiles.length >= 3) {
+                  return normalizeSocialFeedPost(
+                    {
+                      id: `FEED-${df.name}`,
+                      date: df.name,
+                      images: imgFiles
+                        .slice(0, 3)
+                        .map((f) => `https://lh3.googleusercontent.com/d/${f.id}`),
+                    },
+                    idx
+                  );
+                }
+              } catch {
+                return null;
+              }
+              return null;
+            })
+          );
+
+          livePosts = dailyResults.filter(Boolean);
+          if (livePosts.length > 0) {
+            syncMode = 'live-drive-feed';
+          }
+        }
+      }
+    }
+  } catch {
+    // Fall back cleanly to verified seed snapshot
+  }
+
+  // Merge live daily posts ahead of seed snapshot posts (deduplicated by id)
+  const seenIds = new Set();
+  const merged = [];
+  for (const item of [...livePosts, ...seedPosts]) {
+    const norm = normalizeSocialFeedPost(item, merged.length);
+    if (!seenIds.has(norm.id)) {
+      seenIds.add(norm.id);
+      merged.push({
+        ...norm,
+        page_no: String(merged.length + 1).padStart(2, '0'),
+      });
+    }
+  }
+
+  return {
+    success: true,
+    service: 'Gongshare Manga Social Feed',
+    folderId,
+    folderUrl: `https://drive.google.com/drive/folders/${folderId}`,
+    syncMode,
+    syncedAt: new Date().toISOString(),
+    count: merged.length,
+    total: merged.length,
+    categories: buildSocialFeedCategories(merged),
+    data: merged,
+  };
+}

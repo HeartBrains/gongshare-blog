@@ -285,20 +285,20 @@ export function FamilyProfileModal({
                           <svg
                             aria-hidden="true"
                             viewBox="0 0 24 18"
-                            className="pointer-events-none absolute -top-[15px] left-6 z-10 h-4 w-6 overflow-visible"
+                            className="pointer-events-none absolute -top-[13px] left-6 z-10 h-3.5 w-6 overflow-visible"
                           >
                             <circle
                               cx="10"
-                              cy="3.5"
-                              r="2"
+                              cy="5"
+                              r="1.9"
                               fill="var(--accent-coral-soft)"
                               stroke="var(--panel-border)"
                               strokeWidth="2"
                             />
                             <circle
-                              cx="13"
-                              cy="10.5"
-                              r="3.4"
+                              cx="13.5"
+                              cy="11.5"
+                              r="3.2"
                               fill="var(--accent-coral-soft)"
                               stroke="var(--panel-border)"
                               strokeWidth="2.2"
