@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BookOpen, Headphones } from 'lucide-react';
-import type { ChannelAccent, SocialFeedPost } from '../types';
-import { formatThaiDate, getAccentClasses, getCoverImageUrl } from '../lib/format';
+import type { SocialFeedPost } from '../types';
+import { formatThaiDate, getCoverImageUrl } from '../lib/format';
 
 interface MangaComicFeedCardProps {
   post: SocialFeedPost;
@@ -11,28 +11,12 @@ interface MangaComicFeedCardProps {
   onSelectCategory?: (category: string) => void;
 }
 
-const CATEGORY_ACCENT_FALLBACK: Record<string, { short: string; accent: ChannelAccent }> = {
-  'เทคโนโลยีไทยแห่งอนาคต': { short: 'อนาคตไทย', accent: 'cobalt' },
-  'เรื่องเล่าโลกและเมกะเทรนด์': { short: 'เรื่องเล่าโลก', accent: 'amber' },
-  'วิทยาศาสตร์และสิ่งประดิษฐ์ใกล้ตัว': { short: 'วิทย์ใกล้ตัว', accent: 'sky' },
-  'พลังงานสะอาดและเมืองอัจฉริยะ': { short: 'พลังงานสะอาด', accent: 'emerald' },
-  'ภูมิปัญญาและบทเรียนชีวิตสู่อนาคต': { short: 'ข้อคิดอากง', accent: 'rose' },
-  'อื่นๆ / ทั่วไป': { short: 'เรื่องชวนยิ้ม', accent: 'coral' },
-};
-
 export function MangaComicFeedCard({
   post,
   priority = false,
   showStoryMeta = true,
   highlighted = false,
-  onSelectCategory,
 }: MangaComicFeedCardProps) {
-  const fallbackMeta = CATEGORY_ACCENT_FALLBACK[post.category] || {
-    short: post.category,
-    accent: 'amber' as ChannelAccent,
-  };
-  const accent = getAccentClasses(post.sourceAccent || fallbackMeta.accent);
-  const shortCategory = post.sourceShort || fallbackMeta.short;
   const isPodcastLink = post.cta_url.startsWith('/podcast');
 
   const img0 = post.images[0] || '/brand/gongshare-hero-bangkok.webp';
@@ -227,26 +211,6 @@ export function MangaComicFeedCard({
       {/* 5. Companion Editorial Caption & Usability Action Bar */}
       {showStoryMeta && (
         <div className="relative mt-3 flex flex-1 flex-col rounded-xl border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] p-3.5 shadow-[3px_3px_0_var(--ink-shadow-color)] sm:p-4">
-          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-            {onSelectCategory ? (
-              <button
-                type="button"
-                onClick={() => onSelectCategory(post.category)}
-                className={`inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold transition-transform hover:-translate-y-0.5 ${accent.pillBg}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} aria-hidden="true" />
-                <span>{shortCategory}</span>
-              </button>
-            ) : (
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold ${accent.pillBg}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} aria-hidden="true" />
-                <span>{shortCategory}</span>
-              </span>
-            )}
-          </div>
-
           <h3 className="font-display flex-1 text-base leading-snug font-bold text-[var(--ink-primary)] sm:text-lg">
             <Link
               to={post.cta_url}
@@ -256,7 +220,7 @@ export function MangaComicFeedCard({
             </Link>
           </h3>
 
-          <div className="mt-3 flex flex-wrap items-center justify-start gap-2.5 border-t border-dashed border-[var(--border-subtle)] pt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-start gap-2.5">
             <Link
               to={post.cta_url}
               className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
