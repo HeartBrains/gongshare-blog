@@ -270,9 +270,9 @@ export function HomePage({
         <section aria-labelledby="featured-heading" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="comic-caption px-3 py-1 font-mono-label text-[11px] uppercase">
+              <span className="comic-caption px-3 py-1 font-mono-label text-[11px]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>FEATURED KOMA</span>
+                <span>ปักหมุด</span>
               </span>
               <h2 id="featured-heading" className="font-display text-lg font-bold text-[var(--ink-primary)] sm:text-xl">
                 ตอนเด่นอากงแนะนำ
