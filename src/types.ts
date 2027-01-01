@@ -179,3 +179,46 @@ export interface GalleryDataset {
   count: number;
   data: GalleryImage[];
 }
+
+export interface SocialFeedPost {
+  id: string;
+  page_no: string;
+  date: string;
+  category: string;
+  scene_label: string;
+  starburst_text: string;
+  speech_bubble: string;
+  panel2_caption: string;
+  cta_label: string;
+  cta_url: string;
+  news_title: string;
+  news_summary: string;
+  footer_right: string;
+  images: [string, string, string] | string[];
+  sourceId?: string;
+  sourceShort?: string;
+  sourceAccent?: ChannelAccent;
+  sourceBadge?: string;
+}
+
+export interface SocialFeedCategorySummary {
+  category: string;
+  id: string;
+  shortLabel: string;
+  accent: ChannelAccent;
+  badge: string;
+  postCount: number;
+}
+
+export interface SocialFeedDataset {
+  success: boolean;
+  service: string;
+  folderId: string;
+  folderUrl: string;
+  syncMode?: string;
+  syncedAt: string;
+  count: number;
+  total: number;
+  categories?: SocialFeedCategorySummary[];
+  data: SocialFeedPost[];
+}

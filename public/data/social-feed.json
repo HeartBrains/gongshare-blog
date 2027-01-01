@@ -1,0 +1,132 @@
+{
+  "success": true,
+  "service": "Gongshare Manga Social Feed",
+  "folderId": "1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
+  "folderUrl": "https://drive.google.com/drive/folders/1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
+  "syncMode": "snapshot-fallback",
+  "syncedAt": "2027-01-01T12:15:00.000Z",
+  "count": 6,
+  "total": 6,
+  "data": [
+    {
+      "id": "FEED-2027-01-01",
+      "page_no": "01",
+      "date": "2027-01-01",
+      "category": "เทคโนโลยีไทยแห่งอนาคต",
+      "scene_label": "ฉากที่ 01 · บ้านอากงชัย",
+      "starburst_text": "ว้าว!! ล้ำสุดๆ!",
+      "speech_bubble": "“ดูสิหลานเอ๊ย... เมืองไทยอนาคตล้ำแค่ไหน!”",
+      "panel2_caption": "มุมโซฟา 5 นาที",
+      "cta_label": "✦ เล่าอีกครับ!",
+      "cta_url": "/podcast/gongshare-podcast-ep01-thailand-ai-datacenter-hub",
+      "news_title": "ไทยก้าวสู่ฮับ AI & Green Data Center แห่งอาเซียน",
+      "news_summary": "อากงชัยชวนน้องภีมกับน้องมิวนิคส่องโครงข่ายไฟฟ้าสีเขียว ดาต้าเซ็นเตอร์ระดับโลก และรถยนต์ไฟฟ้า Made in Thailand ที่กำลังเปลี่ยนโฉมเศรษฐกิจไทยปี 2027",
+      "footer_right": "122 CHAPTERS",
+      "images": [
+        "https://lh3.googleusercontent.com/d/1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj",
+        "https://lh3.googleusercontent.com/d/1rJHxUnZpPGud1zfc_65gL2RiOQXQA_b4",
+        "https://lh3.googleusercontent.com/d/1juSqoOT53aRwm17Qj7ctuWmyLTYC943h"
+      ]
+    },
+    {
+      "id": "FEED-2026-12-31",
+      "page_no": "02",
+      "date": "2026-12-31",
+      "category": "พลังงานสะอาดและเมืองอัจฉริยะ",
+      "scene_label": "ฉากที่ 02 · เขื่อนโซลาร์ลอยน้ำ",
+      "starburst_text": "ไฟสะอาด 100%!",
+      "speech_bubble": "“แดดเมืองไทยไม่ได้แค่ร้อนนะหลาน... แต่ผลิตไฟเลี้ยงทั้งเมืองได้เลย!”",
+      "panel2_caption": "พลังงานสีเขียว",
+      "cta_label": "✦ เล่าอีกครับ!",
+      "cta_url": "/podcast/gongshare-podcast-ep10-clean-energy-smart-cities",
+      "news_title": "โซลาร์ลอยน้ำ กฟผ. & นวัตกรรมเมืองอัจฉริยะพลังงานสะอาด",
+      "news_summary": "พาหลานๆ ดูโรงไฟฟ้าโซลาร์เซลล์ลอยน้ำไฮบริดและโครงข่ายพลังงานสีเขียว ที่เปลี่ยนแสงแดดและสายลมเป็นไฟฟ้าสะอาดแห่งอนาคต",
+      "footer_right": "13 EPISODES",
+      "images": [
+        "https://lh3.googleusercontent.com/d/1Q028nMeiWWwgXQ3Mk4G1IZuLZorvOaPn",
+        "https://lh3.googleusercontent.com/d/12GwMtgqO_-PTJNtI-gI09BI907ZPN2of",
+        "https://lh3.googleusercontent.com/d/15FcVJt0QpwPR_r9HX-hgFwdxoOmIvoYv"
+      ]
+    },
+    {
+      "id": "FEED-2026-12-30",
+      "page_no": "03",
+      "date": "2026-12-30",
+      "category": "วิทยาศาสตร์และสิ่งประดิษฐ์ใกล้ตัว",
+      "scene_label": "ฉากที่ 03 · ดาดฟ้าดูดาว",
+      "starburst_text": "ตะเกียบหนีบจรวด!!",
+      "speech_bubble": "“จรวดลำยักษ์ลงจอดกลางอากาศได้ เพราะวิศวกรไม่เคยหยุดถามว่าทำไม!”",
+      "panel2_caption": "วิทย์สนุก 5 นาที",
+      "cta_label": "✦ เล่าอีกครับ!",
+      "cta_url": "/podcast/gongshare-podcast-ep08-everyday-science-01",
+      "news_title": "ฝนดาวตกควอดแรนติดส์ & แขนกลตะเกียบหนีบจรวด SpaceX",
+      "news_summary": "จากคืนดูดาวบนดาดฟ้าบ้านอากง สู่เบื้องหลังวิศวกรรมแขนกล Mechazilla และเอนไซม์ AMPK สวิตช์ลับดูแลสุขภาพในร่างกายเรา",
+      "footer_right": "13 EPISODES",
+      "images": [
+        "https://lh3.googleusercontent.com/d/1v9Gjx3ulQANeovMElgzoLBTHiKMErJLx",
+        "https://lh3.googleusercontent.com/d/1b_6gCmuoBMveQvzEoxVzI-Z_AAIScfPQ",
+        "https://lh3.googleusercontent.com/d/1Jwa_XStKJhTDXYEStUfTRPdYCn-ermOs"
+      ]
+    },
+    {
+      "id": "FEED-2026-12-29",
+      "page_no": "04",
+      "date": "2026-12-29",
+      "category": "เรื่องเล่าโลกและเมกะเทรนด์",
+      "scene_label": "ฉากที่ 04 · แผนที่โลกอนาคต",
+      "starburst_text": "โลกเปลี่ยนไวมาก!",
+      "speech_bubble": "“รู้ทันเมกะเทรนด์โลกวันนี้ หลานๆ จะได้พร้อมรับทุกการเปลี่ยนแปลง!”",
+      "panel2_caption": "สรุปเทรนด์โลก",
+      "cta_label": "✦ เล่าอีกครับ!",
+      "cta_url": "/podcast/gongshare-podcast-ep04-world-megatrends-01",
+      "news_title": "จับตาเมกะเทรนด์โลก 2027: หมากเกม AI และความเชื่อมั่นเศรษฐกิจ",
+      "news_summary": "สรุปภาพใหญ่จากเวทีเศรษฐกิจโลก สงครามชิปและ AI และการปรับตัวของห่วงโซ่อุปทานที่ส่งผลมาถึงบ้านเราแบบเข้าใจง่ายใน 5 นาที",
+      "footer_right": "122 CHAPTERS",
+      "images": [
+        "https://lh3.googleusercontent.com/d/1OM51ctlPY-mYyJ0kUTk0C5R9WYy0Tqa-",
+        "https://lh3.googleusercontent.com/d/1PSMpDUw4obbWwItvGrU3nxyrGvXv9s1u",
+        "https://lh3.googleusercontent.com/d/1xIRHeiWbNH7bIjRMc47hX6f-lBBkeOjh"
+      ]
+    },
+    {
+      "id": "FEED-2026-12-28",
+      "page_no": "05",
+      "date": "2026-12-28",
+      "category": "ภูมิปัญญาและบทเรียนชีวิตสู่อนาคต",
+      "scene_label": "ฉากที่ 05 · ระเบียงน้ำชาอากง",
+      "starburst_text": "ใจสู้ไม่ถอย!",
+      "speech_bubble": "“กำแพงที่สูงใหญ่... ย่อมแพ้หัวใจที่ไม่ยอมแพ้นะหลานรัก”",
+      "panel2_caption": "ข้อคิดอากงชัย",
+      "cta_label": "✦ เล่าอีกครับ!",
+      "cta_url": "/podcast/gongshare-podcast-ep11-wisdom-future-mindset",
+      "news_title": "พลังใจไร้ขีดจำกัด & นิสัยเล็กๆ ที่สร้างสุขภาพดีระยะยาว",
+      "news_summary": "เรื่องเล่าอบอุ่นเรื่องความรับผิดชอบ ความเพียรพยายาม และการเดินดูแลสุขภาพกายใจให้แข็งแรงไปพร้อมกันทั้งครอบครัว",
+      "footer_right": "13 EPISODES",
+      "images": [
+        "https://lh3.googleusercontent.com/d/1vDVn671ex9MWRnqsAyE0GGDjuoII1ecG",
+        "https://lh3.googleusercontent.com/d/1TkFaPjONnPj9o_8aFHpDU7Qy1rQK93ua",
+        "https://lh3.googleusercontent.com/d/1tPN5m4z26EkT3Hbv8TTRojvsNeXWmInn"
+      ]
+    },
+    {
+      "id": "FEED-2026-12-27",
+      "page_no": "06",
+      "date": "2026-12-27",
+      "category": "อื่นๆ / ทั่วไป",
+      "scene_label": "ฉากที่ 06 · ริมเจ้าพระยายามค่ำ",
+      "starburst_text": "สวยสุดยอดเลย!!",
+      "speech_bubble": "“คืนปีใหม่ริมน้ำเจ้าพระยา... โดรนแปรอักษรเต็มฟ้าสวยไหมครับหลาน?”",
+      "panel2_caption": "เรื่องชวนยิ้ม",
+      "cta_label": "✦ เล่าอีกครับ!",
+      "cta_url": "/podcast/gongshare-podcast-ep12-general-stories-01",
+      "news_title": "โดรนแปรอักษรวัดอรุณ 2027 & เรื่องเล่าชวนยิ้มรอบบ้านอากง",
+      "news_summary": "รวมโมเมนต์อบอุ่นและรอยยิ้มของครอบครัวอากงชัย ตั้งแต่โชว์แสงสีวัดอรุณไปจนถึงเรื่องราวกีฬาและแรงบันดาลใจใกล้ตัว",
+      "footer_right": "122 CHAPTERS",
+      "images": [
+        "https://lh3.googleusercontent.com/d/1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I",
+        "https://lh3.googleusercontent.com/d/1t8sk87vEzaNIE2sGB-uS9rEAz8RAzcCd",
+        "https://lh3.googleusercontent.com/d/1n2WGvaR54y8wTBqQ1bDVRUHgdvCCFylG"
+      ]
+    }
+  ]
+}

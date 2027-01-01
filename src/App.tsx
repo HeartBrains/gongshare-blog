@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
-import type { BlogsDataset, GalleryDataset, PodcastsDataset } from './types';
-import { fetchBlogsDataset, fetchGalleryDataset, fetchPodcastsDataset } from './lib/data';
+import type { BlogsDataset, GalleryDataset, PodcastsDataset, SocialFeedDataset } from './types';
+import {
+  fetchBlogsDataset,
+  fetchGalleryDataset,
+  fetchPodcastsDataset,
+  fetchSocialFeedDataset,
+} from './lib/data';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { FamilyProfileModal } from './components/FamilyProfileModal';
@@ -13,6 +18,7 @@ import { TagPage } from './pages/TagPage';
 import { SourcesPage } from './pages/SourcesPage';
 import { PodcastIndexPage } from './pages/PodcastIndexPage';
 import { PodcastDetailPage } from './pages/PodcastDetailPage';
+import { SocialFeedPage } from './pages/SocialFeedPage';
 
 function BackToTopButton() {
   const [visible, setVisible] = useState(false);
@@ -41,6 +47,7 @@ export function App() {
   const [dataset, setDataset] = useState<BlogsDataset | null>(null);
   const [podcasts, setPodcasts] = useState<PodcastsDataset | null>(null);
   const [gallery, setGallery] = useState<GalleryDataset | null>(null);
+  const [socialFeed, setSocialFeed] = useState<SocialFeedDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,14 +57,16 @@ export function App() {
     try {
       if (force) setSyncing(true);
       else setLoading(true);
-      const [blogData, podcastData, galleryData] = await Promise.all([
+      const [blogData, podcastData, galleryData, feedData] = await Promise.all([
         fetchBlogsDataset(force),
         fetchPodcastsDataset(force).catch(() => null),
         fetchGalleryDataset(force).catch(() => null),
+        fetchSocialFeedDataset(force).catch(() => null),
       ]);
       setDataset(blogData);
       if (podcastData) setPodcasts(podcastData);
       if (galleryData) setGallery(galleryData);
+      if (feedData) setSocialFeed(feedData);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการโหลดข้อมูล');
@@ -112,6 +121,7 @@ export function App() {
           sources={dataset.sources}
           totalPublished={dataset.totalPublished}
           totalPodcasts={podcasts?.count ?? 0}
+          totalFeeds={socialFeed?.count ?? 0}
           onOpenProfile={() => setProfileOpen(true)}
         />
         <div className="flex-1">
@@ -123,16 +133,31 @@ export function App() {
                   dataset={dataset}
                   podcasts={podcasts}
                   gallery={gallery}
+                  socialFeed={socialFeed}
                   onSync={() => loadData(true)}
                   syncing={syncing}
                 />
               }
             />
             <Route
+              path="/feed"
+              element={
+                socialFeed ? (
+                  <SocialFeedPage socialFeed={socialFeed} podcasts={podcasts} />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+            <Route
               path="/podcast"
               element={
                 podcasts ? (
-                  <PodcastIndexPage podcasts={podcasts} blogs={dataset} />
+                  <PodcastIndexPage
+                    podcasts={podcasts}
+                    blogs={dataset}
+                    socialFeed={socialFeed}
+                  />
                 ) : (
                   <Navigate to="/" replace />
                 )
@@ -176,6 +201,7 @@ export function App() {
           sources={dataset.sources}
           totalPublished={dataset.totalPublished}
           totalPodcasts={podcasts?.count ?? 0}
+          totalFeeds={socialFeed?.count ?? 0}
           onOpenProfile={() => setProfileOpen(true)}
         />
         <BackToTopButton />

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Database, Headphones, Rss } from 'lucide-react';
+import { Database, Headphones, Newspaper, Rss } from 'lucide-react';
 import type { GongshareSource } from '../types';
 import { getAccentClasses } from '../lib/format';
 import { ThemeToggle } from './ThemeToggle';
@@ -8,6 +8,7 @@ interface NavbarProps {
   sources: GongshareSource[];
   totalPublished: number;
   totalPodcasts?: number;
+  totalFeeds?: number;
   onOpenProfile?: () => void;
 }
 
@@ -15,11 +16,13 @@ export function Navbar({
   sources,
   totalPublished,
   totalPodcasts = 0,
+  totalFeeds = 0,
   onOpenProfile,
 }: NavbarProps) {
   const location = useLocation();
   const isHome = location.pathname === '/';
   const isPodcast = location.pathname === '/podcast' || location.pathname.startsWith('/podcast/');
+  const isFeed = location.pathname === '/feed' || location.pathname.startsWith('/feed/');
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[var(--panel-border)] bg-[var(--bg-header)] backdrop-blur-md">
@@ -92,7 +95,22 @@ export function Navbar({
             )}
           </Link>
 
-          {sources.slice(0, 4).map((src) => {
+          <Link
+            to="/feed"
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-[13px] font-bold transition-all ${
+              isFeed
+                ? 'border-[var(--panel-border)] bg-rose-500 text-white shadow-[2px_2px_0_var(--ink-shadow-color)]'
+                : 'border-[var(--panel-border)] bg-[var(--accent-coral-soft)] text-[var(--accent-coral-ink)] hover:bg-rose-500 hover:text-white'
+            }`}
+          >
+            <Newspaper className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Social Feed</span>
+            {totalFeeds > 0 && (
+              <span className="font-mono-label text-xs opacity-85">({totalFeeds})</span>
+            )}
+          </Link>
+
+          {sources.slice(0, 3).map((src) => {
             const active =
               location.pathname === `/channel/${src.id}` ||
               location.pathname === `/category/${src.id}`;
@@ -181,6 +199,17 @@ export function Navbar({
         >
           <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Podcast{totalPodcasts > 0 ? ` (${totalPodcasts})` : ''}</span>
+        </Link>
+        <Link
+          to="/feed"
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-xs font-bold ${
+            isFeed
+              ? 'border-[var(--panel-border)] bg-rose-500 text-white'
+              : 'border-[var(--panel-border)] bg-[var(--accent-coral-soft)] text-[var(--accent-coral-ink)]'
+          }`}
+        >
+          <Newspaper className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Social Feed{totalFeeds > 0 ? ` (${totalFeeds})` : ''}</span>
         </Link>
         {sources.map((src) => {
           const active =

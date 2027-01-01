@@ -1,8 +1,15 @@
-import type { BlogsDataset, GalleryDataset, PodcastEpisode, PodcastsDataset } from '../types';
+import type {
+  BlogsDataset,
+  GalleryDataset,
+  PodcastEpisode,
+  PodcastsDataset,
+  SocialFeedDataset,
+} from '../types';
 
 let cachedDataset: BlogsDataset | null = null;
 let cachedPodcasts: PodcastsDataset | null = null;
 let cachedGallery: GalleryDataset | null = null;
+let cachedSocialFeed: SocialFeedDataset | null = null;
 const articleCache = new Map<string, { format: 'markdown' | 'html'; content: string; syncMode?: string }>();
 
 export async function fetchBlogsDataset(force = false): Promise<BlogsDataset> {
@@ -74,6 +81,29 @@ export async function fetchGalleryDataset(force = false): Promise<GalleryDataset
   }
 
   throw new Error('ไม่สามารถโหลดภาพแกลเลอรีจาก Gongshare ได้');
+}
+
+export async function fetchSocialFeedDataset(force = false): Promise<SocialFeedDataset> {
+  if (cachedSocialFeed && !force) return cachedSocialFeed;
+
+  const endpoints = ['/api/social-feed', '/data/social-feed.json'];
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint);
+      if (!res.ok) continue;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('json')) continue;
+      const data = (await res.json()) as SocialFeedDataset;
+      if (data && Array.isArray(data.data) && data.data.length > 0) {
+        cachedSocialFeed = data;
+        return data;
+      }
+    } catch {
+      // try next fallback
+    }
+  }
+
+  throw new Error('ไม่สามารถโหลดข้อมูล Social Feed จาก Gongshare ได้');
 }
 
 export function findPodcastsForPost(

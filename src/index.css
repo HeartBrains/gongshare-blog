@@ -138,6 +138,16 @@ body {
   background-size: 11px 11px, 100% 100%, 100% 100%;
 }
 
+/* JOB-002 Social Feed Cream Halftone Dot-Grid Canvas (#FAF6EE + #E6DFD3 16x16) */
+.social-feed-backdrop {
+  background-color: light-dark(#faf6ee, #12141b);
+  background-image: radial-gradient(
+    light-dark(#e6dfd3, rgba(246, 242, 233, 0.08)) 1.6px,
+    transparent 1.6px
+  );
+  background-size: 16px 16px;
+}
+
 /* Sharp Inked Manga Koma Panel (crisp corners like printed manga pages!) */
 .manga-panel {
   background-color: var(--bg-surface);

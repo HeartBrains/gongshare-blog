@@ -6,18 +6,20 @@ import {
   Check,
   Clock,
   Headphones,
+  Newspaper,
   Radio,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
-import type { BlogsDataset, PodcastsDataset } from '../types';
+import type { BlogsDataset, PodcastsDataset, SocialFeedDataset } from '../types';
 import { getAccentClasses, getCoverImageUrl, runViewTransition } from '../lib/format';
 import { PodcastCard, getHostAvatars } from '../components/PodcastCard';
 
 interface PodcastIndexPageProps {
   podcasts: PodcastsDataset;
   blogs: BlogsDataset;
+  socialFeed?: SocialFeedDataset | null;
 }
 
 const SIX_CATEGORIES = [
@@ -29,7 +31,7 @@ const SIX_CATEGORIES = [
   'อื่นๆ / ทั่วไป',
 ] as const;
 
-export function PodcastIndexPage({ podcasts, blogs }: PodcastIndexPageProps) {
+export function PodcastIndexPage({ podcasts, blogs, socialFeed }: PodcastIndexPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCat = searchParams.get('category') || 'all';
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCat);
@@ -375,6 +377,40 @@ export function PodcastIndexPage({ podcasts, blogs }: PodcastIndexPageProps) {
           </div>
         )}
       </section>
+
+      {/* 3. MANGA × COMIC SOCIAL FEED COMPANION BANNER */}
+      {socialFeed && socialFeed.data.length > 0 && (
+        <section aria-label="การ์ตูนข่าว 3 ช่องประกอบพอดแคสต์" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
+          <div className="social-feed-backdrop manga-panel flex flex-col justify-between gap-5 p-5 sm:p-6 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-[4px] border-2 border-[var(--panel-border)] bg-rose-500 px-2.5 py-0.5 font-mono-label text-[10.5px] font-black text-white shadow-[2px_2px_0_var(--ink-shadow-color)]">
+                <Newspaper className="h-3 w-3" aria-hidden="true" />
+                <span>70% MANGA × 30% COMIC · SOCIAL FEED</span>
+              </span>
+              <h2 className="font-display mt-2 text-lg font-bold text-[var(--ink-primary)] sm:text-xl">
+                อ่านสรุปข่าวรายวันแบบการ์ตูน 3 ช่องจบ ประกอบการฟังพอดแคสต์อากงแชร์
+              </h2>
+              <p className="mt-1 text-xs leading-[1.75] text-[var(--ink-secondary)] sm:text-sm">
+                อัปเดตการ์ตูนข่าว 3 ช่องสไตล์มังงะ × คอมิก อ่านสนุกใน 1 นาที เชื่อมครบทั้ง 6 หมวดหมู่ของ Blog เสียง
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <Link
+                to={
+                  selectedCategory !== 'all'
+                    ? `/feed?category=${encodeURIComponent(selectedCategory)}`
+                    : '/feed'
+                }
+                className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300"
+              >
+                <Newspaper className="h-4 w-4" aria-hidden="true" />
+                <span>เปิดดู Social Feed ({socialFeed.count} แผ่น) ▸</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }
