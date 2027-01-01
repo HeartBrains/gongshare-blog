@@ -45,7 +45,7 @@ export function ThemeToggle() {
         localStorage.removeItem(STORAGE_KEY);
       }
     } catch {
-      // Ignore storage quota / privacy mode errors; still apply visually
+      // Ignore storage errors
     }
     applyScheme(nextStored);
   };
@@ -56,7 +56,7 @@ export function ThemeToggle() {
       onClick={handleToggle}
       aria-label="สลับโหมดสว่างหรือโหมดมืด"
       title="สลับโหมดสว่าง / โหมดมืด"
-      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+      className="comic-badge-ink inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
     >
       <span className="theme-icon-sun" aria-hidden="true">
         <Sun className="h-4 w-4" />

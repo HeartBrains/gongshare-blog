@@ -27,7 +27,7 @@ function BackToTopButton() {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="กลับขึ้นด้านบน"
-      className="fixed right-5 bottom-5 z-40 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-lg transition-transform hover:-translate-y-0.5 hover:border-amber-500 hover:text-[var(--accent-amber-ink)]"
+      className="comic-badge-ink fixed right-5 bottom-5 z-40 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-amber-400 text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300"
     >
       <ArrowUp className="h-4 w-4" />
     </button>

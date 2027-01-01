@@ -41,7 +41,7 @@ export function ChannelPage({ dataset }: ChannelPageProps) {
         <h1 className="headline-section text-[var(--ink-primary)]">ไม่พบหมวดหมู่เรื่องเล่านี้</h1>
         <Link
           to="/"
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700"
+          className="manga-panel-sm mt-5 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-stone-950"
         >
           <ArrowLeft className="h-4 w-4" />
           กลับหน้าหลักอากงแชร์
@@ -54,57 +54,57 @@ export function ChannelPage({ dataset }: ChannelPageProps) {
 
   return (
     <main>
-      <section className="gongshare-hero-backdrop border-b border-[var(--border-subtle)]">
+      <section className="gongshare-hero-backdrop border-b-2 border-[var(--panel-border)]">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Link
               to="/"
-              className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+              className="comic-badge-ink mb-4 inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--accent-amber-soft)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              กลับไปที่หน้าหลักอากงแชร์
+              กลับหน้าหลักอากงแชร์
             </Link>
 
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${accent.pillBg}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-md border-2 border-[var(--panel-border)] px-3 py-1 text-xs font-bold shadow-[2px_2px_0_var(--ink-shadow-color)] ${accent.pillBg}`}>
                 <span className={`h-2 w-2 rounded-full ${accent.dot}`} />
                 <span>{source.badge} · {source.name}</span>
               </span>
-              <span className="font-mono-label rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--ink-muted)]">
-                {source.postCount} บทความ
+              <span className="font-mono-label rounded-md border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-bold text-[var(--ink-primary)]">
+                {source.postCount} ตอน
               </span>
             </div>
 
             <h1 className="headline-hero text-[var(--ink-primary)]">{source.labelTh}</h1>
-            <p className="mt-3 max-w-2xl text-base leading-[1.8] text-[var(--ink-secondary)]">
+            <p className="mt-3 max-w-2xl text-base leading-[1.82] text-[var(--ink-secondary)]">
               {source.description}
             </p>
 
             {leadChar && (
-              <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 shadow-xs">
+              <div className="manga-panel-sm mt-5 inline-flex items-center gap-3 rounded-xl px-4 py-2.5">
                 <img
                   src={leadChar.avatar}
                   alt={leadChar.nameTh}
-                  width={42}
-                  height={42}
-                  className="h-10 w-10 rounded-full border border-amber-500/40 object-cover"
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 rounded-lg border-2 border-[var(--panel-border)] object-cover"
                 />
                 <div className="text-xs leading-snug">
-                  <p className="font-semibold text-[var(--ink-primary)]">
+                  <p className="font-bold text-[var(--ink-primary)]">
                     ตัวละครนำหมวดนี้: {leadChar.nameTh} ({leadChar.age})
                   </p>
-                  <p className="text-[var(--ink-muted)]">{leadChar.catchphrase}</p>
+                  <p className="font-medium text-[var(--ink-muted)]">{leadChar.catchphrase}</p>
                 </div>
               </div>
             )}
           </div>
 
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+            <div className="manga-panel overflow-hidden rounded-2xl p-2.5">
               <img
                 src={CHANNEL_SCENES[source.id] || '/brand/gongshare-hero-bangkok.webp'}
                 alt={source.labelTh}
-                className="aspect-video w-full object-cover"
+                className="aspect-video w-full rounded-lg border-2 border-[var(--panel-border)] object-cover"
               />
             </div>
           </div>
@@ -114,7 +114,7 @@ export function ChannelPage({ dataset }: ChannelPageProps) {
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-display text-xl font-bold text-[var(--ink-primary)]">
-            บทความในหมวด {source.shortLabel} ({posts.length})
+            เรื่องเล่าในหมวด {source.shortLabel} ({posts.length} ตอน)
           </h2>
           <div className="relative w-full sm:w-80">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
@@ -123,7 +123,7 @@ export function ChannelPage({ dataset }: ChannelPageProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`ค้นหาในหมวด ${source.shortLabel}...`}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pr-4 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] py-2 pr-4 pl-10 text-sm font-medium text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-amber-500 focus:outline-none"
             />
           </div>
         </div>

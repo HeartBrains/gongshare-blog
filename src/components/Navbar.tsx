@@ -14,48 +14,53 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
   const isHome = location.pathname === '/';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b-2 border-[var(--panel-border)] bg-[var(--bg-header)] backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        {/* Brand lockup — Ah-Gong 3D emblem + Gongshare Thai/EN title */}
+        {/* Manga Magazine Masthead Brand */}
         <Link
           to="/"
-          className="group flex shrink-0 items-center gap-2.5 rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+          className="group flex shrink-0 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
         >
           <img
             src="/brand/avatar-ahgong.webp"
             alt="อากงชัย — Gongshare"
-            width={38}
-            height={38}
-            className="h-9 w-9 rounded-full border-2 border-amber-500/60 object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
+            width={40}
+            height={40}
+            className="comic-badge-ink h-10 w-10 rounded-xl object-cover transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
           />
-          <div className="flex flex-col leading-tight">
-            <span className="font-display text-base font-bold tracking-tight text-[var(--ink-primary)] sm:text-lg">
-              อากงแชร์
-            </span>
-            <span className="font-ui text-[10px] font-semibold tracking-wider text-[var(--accent-amber-ink)] uppercase">
-              gongshare.asoulo
+          <div className="flex flex-col leading-none">
+            <div className="flex items-center gap-1.5">
+              <span className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)] sm:text-[1.22rem]">
+                อากงแชร์
+              </span>
+              <span className="hidden rounded border border-[var(--panel-border)] bg-amber-400 px-1.5 py-0.5 font-mono-label text-[9px] font-bold text-stone-950 uppercase sm:inline-block">
+                MANGA HUB
+              </span>
+            </div>
+            <span className="font-mono-label mt-1 text-[10px] font-semibold tracking-wider text-[var(--accent-amber-ink)] uppercase">
+              gongshare.asoulo.com
             </span>
           </div>
         </Link>
 
-        {/* Center Channel Pill Navigation (mirrors blog.asoulo.com header pills) */}
+        {/* Center Channel Navigation Tabs (Manga Magazine Section Tabs) */}
         <nav
           aria-label="หมวดหมู่บทความหลัก"
-          className="no-scrollbar hidden min-w-0 flex-1 items-center justify-center gap-1.5 overflow-x-auto px-2 lg:flex"
+          className="no-scrollbar hidden min-w-0 flex-1 items-center justify-start gap-1 overflow-x-auto px-1 lg:flex xl:justify-center"
         >
           <Link
             to="/"
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-[13px] font-bold transition-all ${
               isHome
-                ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-xs'
-                : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
+                ? 'border-[var(--panel-border)] bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-[2px_2px_0_var(--accent-amber)]'
+                : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--panel-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
             }`}
           >
             <span>ทั้งหมด</span>
-            <span className="font-mono-label text-xs opacity-75">({totalPublished})</span>
+            <span className="font-mono-label text-xs opacity-80">({totalPublished})</span>
           </Link>
 
-          {sources.slice(0, 5).map((src) => {
+          {sources.slice(0, 4).map((src) => {
             const active =
               location.pathname === `/channel/${src.id}` ||
               location.pathname === `/category/${src.id}`;
@@ -64,13 +69,13 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
               <Link
                 key={src.id}
                 to={`/channel/${src.id}`}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-2.5 py-1 text-[13px] font-semibold transition-all ${
                   active
-                    ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] ring-1 ring-[var(--border-strong)] shadow-xs'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
+                    ? 'border-[var(--panel-border)] bg-[var(--accent-amber-soft)] text-[var(--ink-primary)] shadow-[2px_2px_0_var(--ink-shadow-color)]'
+                    : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--panel-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                <span className={`h-2 w-2 rounded-full ${accent.dot}`} aria-hidden="true" />
+                <span className={`h-2 w-2 rounded-full border border-black/25 ${accent.dot}`} aria-hidden="true" />
                 <span>{src.shortLabel}</span>
                 <span className="font-mono-label text-xs text-[var(--ink-muted)]">
                   {src.postCount}
@@ -80,14 +85,14 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
           })}
         </nav>
 
-        {/* Right Utility Controls (mirrors blog.asoulo.com: Sheets ●, RSS, Theme Toggle, Sister Hub) */}
+        {/* Right Comic Stamp Utilities */}
         <div className="flex shrink-0 items-center gap-2">
           <Link
             to="/sources"
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`comic-badge-ink inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
               location.pathname === '/sources'
-                ? 'border-amber-500/60 bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                ? 'bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
+                : 'bg-[var(--bg-surface)] text-[var(--ink-primary)]'
             }`}
             title="ดูฐานข้อมูล Google Sheets และทะเบียนตัวละคร"
           >
@@ -102,7 +107,7 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
             rel="noopener noreferrer"
             aria-label="RSS Feed ของอากงแชร์"
             title="RSS Feed"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber-ink)]"
+            className="comic-badge-ink inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]"
           >
             <Rss className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -114,7 +119,7 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
             target="_blank"
             rel="noopener noreferrer"
             title="ไปยัง Asoulo Knowledge Hub"
-            className="hidden items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:inline-flex"
+            className="comic-badge-ink hidden items-center gap-1 rounded-lg bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)] sm:inline-flex"
           >
             <span>Asoulo</span>
             <span aria-hidden="true">↗</span>
@@ -122,14 +127,14 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile horizontal scrollable channel bar */}
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-[var(--border-subtle)]/70 px-4 py-2 lg:hidden">
+      {/* Mobile horizontal scrollable manga section strip */}
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-[var(--border-subtle)] px-4 py-2 lg:hidden">
         <Link
           to="/"
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
+          className={`inline-flex shrink-0 items-center gap-1 rounded-lg border-2 px-3 py-1 text-xs font-bold ${
             isHome
-              ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
-              : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]'
+              ? 'border-[var(--panel-border)] bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+              : 'border-[var(--panel-border)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]'
           }`}
         >
           ทั้งหมด ({totalPublished})
@@ -143,9 +148,9 @@ export function Navbar({ sources, totalPublished }: NavbarProps) {
             <Link
               key={src.id}
               to={`/channel/${src.id}`}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-2.5 py-1 text-xs font-semibold ${
                 active
-                  ? 'border-amber-500/60 bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
+                  ? 'border-[var(--panel-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]'
               }`}
             >

@@ -8,46 +8,46 @@ interface FooterProps {
 
 export function Footer({ sources, totalPublished }: FooterProps) {
   return (
-    <footer className="mt-16 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <footer className="manga-screentone mt-16 border-t-2 border-[var(--panel-border)] bg-[var(--bg-surface)]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-12">
-          {/* Brand summary with 3D cast lineup */}
+        <div className="manga-panel grid gap-10 rounded-2xl p-6 sm:p-8 md:grid-cols-12">
+          {/* Brand Colophon */}
           <div className="md:col-span-5">
             <div className="mb-3 flex items-center gap-3">
               <img
                 src="/brand/avatar-ahgong.webp"
                 alt="อากงชัย"
-                width={44}
-                height={44}
-                className="h-11 w-11 rounded-full border-2 border-amber-500/60 object-cover"
+                width={48}
+                height={48}
+                className="comic-badge-ink h-12 w-12 rounded-xl object-cover"
               />
               <div>
                 <p className="font-display text-lg font-bold text-[var(--ink-primary)]">
                   อากงแชร์ (Gongshare)
                 </p>
-                <p className="font-ui text-xs text-[var(--ink-muted)]">
-                  gongshare.asoulo.com · Better World Here
+                <p className="font-mono-label text-[11px] font-semibold text-[var(--accent-amber-ink)]">
+                  gongshare.asoulo.com · VOL. 01
                 </p>
               </div>
             </div>
-            <p className="max-w-md text-sm leading-[1.75] text-[var(--ink-secondary)]">
-              คลังเรื่องเล่าโลก วิทยาศาสตร์ สุขภาพ และเทคโนโลยีไทยแห่งอนาคต — ถ่ายทอดอย่างอบอุ่น
-              ผ่านบทสนทนาระหว่างอากงชัย (70 ปี) กับสองหลานชาย น้องภีม และ น้องมิวนิค (5 ขวบ)
-              บนสถาปัตยกรรม Serverless เดียวกับเครือ Asoulo
+            <p className="max-w-md text-sm leading-[1.8] text-[var(--ink-secondary)]">
+              คลังเรื่องเล่าโลก วิทยาศาสตร์ สุขภาพ และเทคโนโลยีไทยแห่งอนาคต สไตล์มังงะ-คอมิกอบอุ่น
+              ถ่ายทอดผ่านบทสนทนาระหว่างอากงชัย (70 ปี) กับสองหลานชาย น้องภีม และ น้องมิวนิค (5 ขวบ)
+              บนโครงสร้าง Cloudflare Workers เดียวกับเครือ Asoulo
             </p>
           </div>
 
           {/* Channels */}
           <div className="md:col-span-4">
-            <h3 className="font-ui mb-3 text-xs font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-              หมวดเรื่องเล่า ({totalPublished} บทความ)
+            <h3 className="font-mono-label mb-3 inline-block rounded border border-[var(--panel-border)] bg-[var(--accent-amber-soft)] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--accent-amber-ink)] uppercase">
+              หมวดเรื่องเล่า ({totalPublished} ตอน)
             </h3>
             <ul className="space-y-2 text-sm">
               {sources.map((src) => (
                 <li key={src.id}>
                   <Link
                     to={`/channel/${src.id}`}
-                    className="inline-flex items-center gap-2 text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-amber-ink)]"
+                    className="inline-flex items-center gap-2 font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-amber-ink)]"
                   >
                     <span>{src.labelTh}</span>
                     <span className="font-mono-label text-xs text-[var(--ink-muted)]">
@@ -59,15 +59,15 @@ export function Footer({ sources, totalPublished }: FooterProps) {
             </ul>
           </div>
 
-          {/* Ecosystem & Technical Links */}
+          {/* Ecosystem & API */}
           <div className="md:col-span-3">
-            <h3 className="font-ui mb-3 text-xs font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-              เครือข่าย Asoulo & API
+            <h3 className="font-mono-label mb-3 inline-block rounded border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--ink-primary)] uppercase">
+              Asoulo Network &amp; API
             </h3>
-            <ul className="space-y-2 text-sm text-[var(--ink-secondary)]">
+            <ul className="space-y-2 text-sm font-medium text-[var(--ink-secondary)]">
               <li>
                 <Link to="/sources" className="hover:text-[var(--accent-amber-ink)]">
-                  สถานะ Google Sheets & ตัวละคร
+                  สถานะ Google Sheets &amp; ตัวละคร
                 </Link>
               </li>
               <li>
@@ -104,7 +104,7 @@ export function Footer({ sources, totalPublished }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-muted)]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 px-1 text-xs font-medium text-[var(--ink-muted)]">
           <p>© {new Date().getFullYear()} Gongshare (อากงแชร์) · Asoulo Ecosystem</p>
           <p>Transformative Storytelling · ให้เครดิตคลิป YouTube ต้นทางทุกบทความ</p>
         </div>

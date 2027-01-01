@@ -1,64 +1,68 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Gongshare Visual Design System
-   "Cute 3D Clay-Vinyl Characters x Warm Futuristic Thailand Editorial"
-   Built with Modern Web Guidance: color-scheme + light-dark(), fluid rem/clamp
-   Thai typography, View Transitions, and accessible card semantics.
+   Gongshare Visual Design System — 70% Manga × 30% Comic Editorial
+   70% Manga: Warm tankobon paper, bold sumi-ink panel borders, subtle
+              screentone dots, chapter stamps, crisp speech bubbles.
+   30% Comic: Pop amber/sky/coral caption boxes, hard offset ink shadows,
+              issue corner badges, expressive action framing.
+   Readability: Preserves generous Thai line-height (1.85), 66ch measure,
+                Noto Serif Thai + IBM Plex Sans Thai, light-dark() theme.
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
   view-transition-name: none;
 
-  /* Surface & Ink tokens via native CSS light-dark() */
-  --bg-canvas: light-dark(#faf7f2, #0f1115);
-  --bg-surface: light-dark(#ffffff, #181b22);
-  --bg-surface-soft: light-dark(#f4efe6, #1f242d);
-  --bg-surface-warm: light-dark(#fdf6e9, #1c1915);
-  --bg-header: light-dark(rgba(250, 247, 242, 0.9), rgba(15, 17, 21, 0.9));
+  /* Manga Paper & Sumi Ink Palette */
+  --bg-canvas: light-dark(#faf5e8, #111318);
+  --bg-surface: light-dark(#fffdf7, #191c24);
+  --bg-surface-soft: light-dark(#f3ead6, #222633);
+  --bg-surface-warm: light-dark(#fef3c7, #241e15);
+  --bg-header: light-dark(rgba(250, 245, 232, 0.94), rgba(17, 19, 24, 0.94));
 
-  --ink-primary: light-dark(#1c1917, #f5f3ee);
-  --ink-secondary: light-dark(#44403c, #d6d3cd);
-  --ink-muted: light-dark(#6b645c, #a39d96);
+  --ink-primary: light-dark(#181411, #f6f2e9);
+  --ink-secondary: light-dark(#3f3934, #d6d0c4);
+  --ink-muted: light-dark(#645b52, #a29a8e);
 
-  --border-subtle: light-dark(#e7e0d6, #272b36);
-  --border-strong: light-dark(#d6ccbe, #373d4c);
+  /* Manga Panel Ink Lines & Hard Comic Offset Shadows */
+  --panel-border: light-dark(#1e1915, #43495c);
+  --panel-border-soft: light-dark(#cfc3ad, #2d3240);
+  --ink-shadow-color: light-dark(#1e1915, #050608);
+  --ink-shadow-accent: light-dark(#d97706, #f59e0b);
 
-  /* Brand & Character Accents */
-  --accent-amber: #d97706;
-  --accent-amber-hover: #b45309;
-  --accent-amber-soft: light-dark(#fffbeb, rgba(217, 119, 6, 0.14));
-  --accent-amber-ink: light-dark(#9a4e05, #fbbf24);
+  --border-subtle: light-dark(#d8ccb6, #2e3342);
+  --border-strong: light-dark(#1e1915, #535b73);
+
+  /* 30% Comic Pop Accents */
+  --accent-amber: #f59e0b;
+  --accent-amber-deep: #d97706;
+  --accent-amber-soft: light-dark(#fef3c7, rgba(245, 158, 11, 0.16));
+  --accent-amber-ink: light-dark(#92400e, #fcd34d);
 
   --accent-sky: #0ea5e9;
-  --accent-sky-soft: light-dark(#f0f9ff, rgba(14, 165, 233, 0.14));
+  --accent-sky-soft: light-dark(#e0f2fe, rgba(14, 165, 233, 0.16));
   --accent-sky-ink: light-dark(#0369a1, #38bdf8);
 
   --accent-coral: #e11d48;
-  --accent-coral-soft: light-dark(#fff1f2, rgba(225, 29, 72, 0.14));
+  --accent-coral-soft: light-dark(#ffe4e6, rgba(225, 29, 72, 0.16));
   --accent-coral-ink: light-dark(#be123c, #fb7185);
 
   --accent-cobalt: #2563eb;
-  --accent-cobalt-soft: light-dark(#eff6ff, rgba(37, 99, 235, 0.14));
+  --accent-cobalt-soft: light-dark(#dbeafe, rgba(37, 99, 235, 0.16));
   --accent-cobalt-ink: light-dark(#1d4ed8, #60a5fa);
 
   --accent-emerald: #16a34a;
-  --accent-emerald-soft: light-dark(#f0fdf4, rgba(22, 163, 74, 0.14));
+  --accent-emerald-soft: light-dark(#dcfce7, rgba(22, 163, 74, 0.16));
   --accent-emerald-ink: light-dark(#15803d, #4ade80);
 
   --accent-rose: #db2777;
-  --accent-rose-soft: light-dark(#fdf2f8, rgba(219, 39, 119, 0.14));
+  --accent-rose-soft: light-dark(#fce7f3, rgba(219, 39, 119, 0.16));
   --accent-rose-ink: light-dark(#be185d, #f472b6);
 
-  --shadow-card: light-dark(
-    0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -12px rgba(28, 25, 23, 0.10),
-    0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.5)
-  );
-  --shadow-card-hover: light-dark(
-    0 4px 12px rgba(28, 25, 23, 0.06), 0 18px 36px -14px rgba(180, 83, 9, 0.18),
-    0 6px 16px rgba(0, 0, 0, 0.45), 0 18px 36px -12px rgba(217, 119, 6, 0.22)
-  );
+  /* Screentone dot tint */
+  --screentone-dot: light-dark(rgba(24, 20, 17, 0.065), rgba(246, 242, 233, 0.065));
+  --screentone-amber: light-dark(rgba(217, 119, 6, 0.12), rgba(245, 158, 11, 0.11));
 
   /* Typography */
   --font-display: "Noto Serif Thai", "IBM Plex Sans Thai", Georgia, serif;
@@ -66,7 +70,6 @@
   --font-ui: "Plus Jakarta Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Adjustable reader body font size (respects rem zoom) */
   --reader-font-size: 1.125rem;
 }
 
@@ -96,23 +99,62 @@ body {
   min-height: 100dvh;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  line-height: 1.65;
+  line-height: 1.68;
   overflow-wrap: break-word;
 }
 
-/* Warm story-lamp paper ambient backdrop */
+/* ==========================================================================
+   Manga Screentone & Comic Backdrop Patterns (Subtle, Never Hurts Legibility)
+   ========================================================================== */
+.manga-screentone {
+  background-image: radial-gradient(var(--screentone-dot) 1.1px, transparent 1.1px);
+  background-size: 11px 11px;
+}
+
 .gongshare-hero-backdrop {
-  background:
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(var(--screentone-dot) 1.15px, transparent 1.15px),
     radial-gradient(
-      900px 420px at 14% 0%,
-      light-dark(rgba(245, 158, 11, 0.13), rgba(217, 119, 6, 0.16)),
-      transparent 68%
+      820px 380px at 10% 0%,
+      light-dark(rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.13)),
+      transparent 65%
     ),
     radial-gradient(
-      760px 380px at 88% 12%,
-      light-dark(rgba(14, 165, 233, 0.09), rgba(14, 165, 233, 0.12)),
-      transparent 65%
+      700px 360px at 92% 10%,
+      light-dark(rgba(14, 165, 233, 0.11), rgba(14, 165, 233, 0.1)),
+      transparent 62%
     );
+  background-size: 12px 12px, 100% 100%, 100% 100%;
+}
+
+/* Manga Panel Box & Hard Comic Offset Shadow */
+.manga-panel {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--panel-border);
+  box-shadow: 4px 4px 0 var(--ink-shadow-color);
+}
+
+.manga-panel-sm {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--panel-border);
+  box-shadow: 3px 3px 0 var(--ink-shadow-color);
+}
+
+.comic-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid var(--panel-border);
+  background-color: var(--accent-amber-soft);
+  color: var(--accent-amber-ink);
+  box-shadow: 2px 2px 0 var(--ink-shadow-color);
+  font-weight: 700;
+}
+
+.comic-badge-ink {
+  border: 1.5px solid var(--panel-border);
+  box-shadow: 2px 2px 0 var(--ink-shadow-color);
 }
 
 /* Thai Editorial Typography */
@@ -131,8 +173,8 @@ body {
 
 .headline-hero {
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 1.25rem + 2.1vw, 3rem);
-  line-height: 1.38;
+  font-size: clamp(1.9rem, 1.3rem + 2.15vw, 3.05rem);
+  line-height: 1.36;
   letter-spacing: -0.012em;
   font-weight: 700;
   text-wrap: balance;
@@ -155,26 +197,39 @@ body {
   text-wrap: balance;
 }
 
-/* Accessible Card Pattern (Modern Web Guidance) */
+/* Comic Highlight Marker Underline for Hero Accent */
+.comic-marker-highlight {
+  background-image: linear-gradient(
+    transparent 62%,
+    light-dark(rgba(245, 158, 11, 0.36), rgba(245, 158, 11, 0.28)) 62%,
+    light-dark(rgba(245, 158, 11, 0.36), rgba(245, 158, 11, 0.28)) 92%,
+    transparent 92%
+  );
+  padding-inline: 0.12em;
+}
+
+/* ==========================================================================
+   Accessible Manga/Comic Story Card (Modern Web Guidance Stretched-Link)
+   ========================================================================== */
 .story-card {
   position: relative;
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms ease,
-    border-color 220ms ease;
+  border: 2px solid var(--panel-border);
+  box-shadow: 4px 4px 0 var(--ink-shadow-color);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
   view-transition-class: story-card;
 }
 
 .story-card:has(a.card-link:hover) {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: light-dark(rgba(217, 119, 6, 0.42), rgba(251, 191, 36, 0.4));
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink-shadow-accent);
+  border-color: var(--panel-border);
 }
 
 .story-card:has(a.card-link:focus-visible) {
-  outline: 2px solid var(--accent-amber);
+  outline: 3px solid var(--accent-amber);
   outline-offset: 3px;
 }
 
@@ -195,13 +250,13 @@ body {
   z-index: 1;
 }
 
-/* View Transitions for smooth filter grid updates */
+/* View Transitions */
 ::view-transition {
   pointer-events: none;
 }
 
 ::view-transition-group(.story-card) {
-  animation-duration: 0.32s;
+  animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -220,7 +275,7 @@ body {
   }
 }
 
-/* Theme toggle icon visibility driven purely by color-scheme + OS preference */
+/* Theme toggle icon visibility */
 .theme-icon-sun {
   display: none;
 }
@@ -245,12 +300,12 @@ body {
 }
 
 /* ==========================================================================
-   Long-Form Thai Article Reader Prose (66ch Measure, Generous Thai Line Rhythm)
+   Long-Form Thai Article Reader Prose (Clean Paper Inside Manga Panel Frame)
    ========================================================================== */
 .gongshare-prose {
   font-family: var(--font-body);
   font-size: var(--reader-font-size);
-  line-height: 1.85;
+  line-height: 1.88;
   color: var(--ink-primary);
   max-width: 66ch;
 }
@@ -260,32 +315,39 @@ body {
   text-wrap: pretty;
 }
 
+/* Manga Chapter Heading inside Article */
 .gongshare-prose h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.32rem, 1.15rem + 0.65vw, 1.68rem);
+  font-size: clamp(1.32rem, 1.15rem + 0.65vw, 1.66rem);
   line-height: 1.45;
   font-weight: 700;
   color: var(--ink-primary);
-  margin: 2.35rem 0 0.95rem 0;
+  margin: 2.5rem 0 1.05rem 0;
   scroll-margin-top: 6rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.45rem 0 0.55rem 0.9rem;
+  border-left: 5px solid var(--accent-amber-deep);
+  border-bottom: 2px solid var(--panel-border);
+  background: linear-gradient(
+    90deg,
+    var(--accent-amber-soft) 0%,
+    transparent 75%
+  );
 }
 
 .gongshare-prose h3 {
   font-family: var(--font-display);
   font-size: clamp(1.12rem, 1.02rem + 0.35vw, 1.32rem);
   line-height: 1.48;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-primary);
-  margin: 1.75rem 0 0.7rem 0;
+  margin: 1.8rem 0 0.75rem 0;
   scroll-margin-top: 6rem;
 }
 
 .gongshare-prose ul,
 .gongshare-prose ol {
-  margin: 0 0 1.45em 0;
-  padding-left: 1.45rem;
+  margin: 0 0 1.5em 0;
+  padding-left: 1.5rem;
 }
 
 .gongshare-prose ul {
@@ -297,70 +359,152 @@ body {
 }
 
 .gongshare-prose li {
-  margin-bottom: 0.75em;
+  margin-bottom: 0.78em;
   padding-left: 0.25rem;
   text-wrap: pretty;
 }
 
 .gongshare-prose li::marker {
-  color: var(--accent-amber);
-  font-weight: 600;
+  color: var(--accent-amber-deep);
+  font-weight: 700;
 }
 
 .gongshare-prose strong {
   color: var(--ink-primary);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .gongshare-prose a {
   color: var(--accent-cobalt-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 2px;
 }
 
 .gongshare-prose a:hover {
   color: var(--accent-amber-ink);
 }
 
-.gongshare-prose blockquote {
-  margin: 1.6rem 0;
-  padding: 1rem 1.25rem;
-  border-left: 4px solid var(--accent-amber);
-  background-color: var(--accent-amber-soft);
-  border-radius: 0 0.85rem 0.85rem 0;
-  color: var(--ink-primary);
-}
-
-/* Character Dialogue Callout Boxes (Ah-Gong / Pheem / Munich) */
+/* ==========================================================================
+   Authentic Manga Speech Bubble Callout (70% Manga フキダシ × 30% Comic Tint)
+   ========================================================================== */
 .dialogue-callout {
   display: flex;
-  gap: 0.95rem;
+  gap: 1rem;
   align-items: flex-start;
-  margin: 1.5rem 0;
-  padding: 1.05rem 1.2rem;
-  border-radius: 0.95rem;
-  border: 1px solid var(--border-subtle);
-  border-left-width: 4px;
-  box-shadow: 0 2px 10px -6px rgba(28, 25, 23, 0.12);
+  margin: 1.65rem 0;
+}
+
+.dialogue-avatar-frame {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 0.85rem;
+  border: 2px solid var(--panel-border);
+  box-shadow: 3px 3px 0 var(--ink-shadow-color);
+  overflow: hidden;
+  background-color: var(--bg-surface-soft);
+}
+
+.dialogue-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0.95rem 1.2rem;
+  border-radius: 1rem;
+  border: 2px solid var(--panel-border);
+  box-shadow: 3px 3px 0 var(--ink-shadow-color);
+}
+
+/* Speech bubble tail pointing left toward character portrait */
+.dialogue-bubble::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: -11px;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-right: 11px solid var(--panel-border);
+}
+
+.dialogue-bubble::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right: 9px solid var(--bubble-bg, var(--bg-surface));
 }
 
 .dialogue-callout--ahgong {
-  border-left-color: var(--accent-amber);
+  --bubble-bg: var(--accent-amber-soft);
+}
+.dialogue-callout--ahgong .dialogue-bubble {
   background-color: var(--accent-amber-soft);
+  border-left: 5px solid var(--accent-amber-deep);
+}
+.dialogue-callout--ahgong .dialogue-bubble::before {
+  border-right-color: var(--accent-amber-deep);
 }
 
 .dialogue-callout--pheem {
-  border-left-color: var(--accent-sky);
+  --bubble-bg: var(--accent-sky-soft);
+}
+.dialogue-callout--pheem .dialogue-bubble {
   background-color: var(--accent-sky-soft);
+  border-left: 5px solid var(--accent-sky);
+}
+.dialogue-callout--pheem .dialogue-bubble::before {
+  border-right-color: var(--accent-sky);
 }
 
 .dialogue-callout--munich {
-  border-left-color: var(--accent-coral);
+  --bubble-bg: var(--accent-coral-soft);
+}
+.dialogue-callout--munich .dialogue-bubble {
   background-color: var(--accent-coral-soft);
+  border-left: 5px solid var(--accent-coral);
+}
+.dialogue-callout--munich .dialogue-bubble::before {
+  border-right-color: var(--accent-coral);
 }
 
-/* Hide scrollbars cleanly for horizontal strips */
+/* Character Spotlight Speech Bubble (pointing up to portrait) */
+.cast-speech-bubble {
+  position: relative;
+  border: 2px solid var(--panel-border);
+  border-radius: 0.9rem;
+  box-shadow: 2px 2px 0 var(--ink-shadow-color);
+}
+
+.cast-speech-bubble::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 10px solid var(--panel-border);
+}
+
+.cast-speech-bubble::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 26px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 8px solid var(--cast-bubble-bg, var(--bg-surface));
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }

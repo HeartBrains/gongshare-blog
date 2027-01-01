@@ -11,6 +11,7 @@ import {
   X,
   Youtube,
   Clock,
+  BookOpen,
 } from 'lucide-react';
 import type { BlogsDataset, GongsharePost } from '../types';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl, runViewTransition } from '../lib/format';
@@ -40,7 +41,6 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
   const featuredRailRef = useRef<HTMLDivElement>(null);
   const archiveSectionRef = useRef<HTMLElement>(null);
 
-  // Keyboard shortcuts: "/" focuses search, "Escape" clears search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -126,34 +126,43 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
 
   return (
     <main>
-      {/* 1. EDITORIAL HERO SPLIT (mirrors blog.asoulo.com Hero + 3D Character Showcase) */}
-      <section className="gongshare-hero-backdrop border-b border-[var(--border-subtle)]">
+      {/* 1. MANGA × COMIC HERO SPREAD (70% Manga Editorial Layout × 30% Comic Panel Pop) */}
+      <section className="gongshare-hero-backdrop border-b-2 border-[var(--panel-border)]">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-14">
-          {/* Left Copy & Quick Channel Filters */}
-          <div className="lg:col-span-7">
-            <p className="font-mono-label mb-3 text-xs font-medium tracking-wider text-[var(--ink-muted)] uppercase">
-              // STORYTELLING KNOWLEDGE HUB · GOOGLE SHEETS · {dataset.totalPublished} STORIES
-            </p>
+          {/* Left Editorial Masthead & Comic Filter Pills */}
+          <div className="lg:col-span-6">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className="comic-caption rounded-md px-3 py-1 font-mono-label text-[11px] uppercase">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>VOL.01 · GONGSHARE STORY STREAM</span>
+              </span>
+              <span className="font-mono-label rounded-md border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)]">
+                {dataset.totalPublished} ตอน
+              </span>
+            </div>
+
             <h1 className="headline-hero text-[var(--ink-primary)]">
-              อากงเล่าเรื่องโลกและอนาคตไทย
+              อากงเล่าเรื่องโลกและ{' '}
+              <span className="comic-marker-highlight">อนาคตไทย</span>
               <br />
               ให้หลาน 5 ขวบฟัง
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-[1.8] text-[var(--ink-secondary)] sm:text-[1.08rem]">
-              รวมบทความเล่าเรื่องจากสารคดี YouTube เทรนด์โลก วิทยาศาสตร์ สุขภาพ และเทคโนโลยีอนาคต
-              ถ่ายทอดผ่านบทสนทนาอบอุ่นระหว่าง <strong>อากงชัย (70 ปี)</strong> กับ{' '}
-              <strong>น้องภีม &amp; น้องมิวนิค (5 ขวบ)</strong> — อ่านสบายตา เข้าใจเรื่องยากใน 5 นาที
+
+            <p className="mt-4 max-w-xl text-base leading-[1.82] text-[var(--ink-secondary)] sm:text-[1.06rem]">
+              รวมเรื่องเล่าจากสารคดี YouTube วิทยาศาสตร์ สุขภาพ และเทคโนโลยีอนาคต
+              ถ่ายทอดผ่านบทสนทนาอบอุ่นสไตล์การ์ตูนระหว่าง <strong>อากงชัย (70 ปี)</strong> กับ{' '}
+              <strong>น้องภีม &amp; น้องมิวนิค (5 ขวบ)</strong> — อ่านง่าย สนุก จบใน 5 นาที
             </p>
 
-            {/* Quick Pillar Pills (exact blog.asoulo.com pattern) */}
+            {/* Comic Channel Filter Rail */}
             <div className="mt-6 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleChannelChange('all')}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-[var(--panel-border)] px-4 py-2 text-sm font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
                   selectedChannel === 'all' && !selectedCharacter
-                    ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-sm'
-                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                    ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-[3px_3px_0_var(--accent-amber)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[2px_2px_0_var(--ink-shadow-color)]'
                 }`}
               >
                 <span>ทุกช่อง</span>
@@ -168,44 +177,79 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                     key={src.id}
                     type="button"
                     onClick={() => handleChannelChange(src.id)}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all ${
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-[var(--panel-border)] px-3 py-1.5 text-sm font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
                       active
-                        ? `${accent.pillBg} shadow-xs`
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                        ? `${accent.pillBg} shadow-[3px_3px_0_var(--ink-shadow-color)]`
+                        : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] shadow-[2px_2px_0_var(--ink-shadow-color)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
-                    <span className={`h-2 w-2 rounded-full ${accent.dot}`} aria-hidden="true" />
+                    <span className={`h-2 w-2 rounded-full border border-black/25 ${accent.dot}`} aria-hidden="true" />
                     <span>{src.shortLabel}</span>
-                    <span className="font-mono-label text-xs opacity-70">{src.postCount}</span>
+                    <span className="font-mono-label text-xs opacity-75">{src.postCount}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Right 3D Character Visual Card (Gongshare signature identity) */}
-          <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg-surface-warm)]">
+          {/* Right Multi-Panel Manga/Comic Page Spread (3 authentic inked panels!) */}
+          <div className="lg:col-span-6">
+            <div className="manga-panel rounded-2xl bg-[var(--bg-surface)] p-3">
+              {/* Main Top Manga Panel with dedicated Comic Narrator Header Strip */}
+              <div className="overflow-hidden rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-surface-warm)]">
+                <div className="border-b-2 border-[var(--panel-border)] bg-amber-300 px-3 py-1.5 text-[11px] font-bold text-stone-950 sm:text-xs">
+                  ฉากที่ 01 · “ดูสิหลานเอ๊ย เมืองไทยในอนาคตกำลังจะล้ำแค่ไหน!”
+                </div>
                 <img
                   src="/brand/gongshare-hero-bangkok.webp"
-                  alt="อากงชัย น้องภีม และน้องมิวนิค ดูภาพโฮโลแกรมเมืองไทยแห่งอนาคต"
+                  alt="อากงชัย น้องภีม และน้องมิวนิค ดูโฮโลแกรมเมืองไทยแห่งอนาคต"
                   width={1344}
                   height={756}
-                  className="h-full w-full object-cover"
+                  className="aspect-[16/9] w-full object-cover"
                 />
               </div>
-              <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-5 py-3.5">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-sky-500" aria-hidden="true" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" aria-hidden="true" />
-                  <span className="font-mono-label ml-1 text-xs font-medium text-[var(--ink-muted)] uppercase">
-                    GONGSHARE HUB
+
+              {/* Bottom Two Side-by-Side Manga Sub-Panels */}
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                <div className="relative overflow-hidden rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-surface-soft)]">
+                  <img
+                    src="/brand/gongshare-hero-sofa.webp"
+                    alt="มุมโซฟาเล่าเรื่องบ้านอากง"
+                    width={672}
+                    height={378}
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                  <span className="absolute bottom-1.5 left-1.5 rounded border border-stone-950 bg-white/95 px-2 py-0.5 text-[10px] font-bold text-stone-950">
+                    มุมโซฟาเล่าเรื่อง
                   </span>
                 </div>
-                <span className="font-mono-label text-xs font-semibold text-[var(--ink-primary)]">
-                  {dataset.totalPublished} ARTICLES
+
+                <div className="relative overflow-hidden rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-surface-soft)]">
+                  <img
+                    src="/brand/gongshare-cast-lineup.webp"
+                    alt="ตัวละครหลัก อากงชัย น้องภีม น้องมิวนิค"
+                    width={672}
+                    height={378}
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                  <span className="absolute bottom-1.5 left-1.5 rounded border border-stone-950 bg-sky-300/95 px-2 py-0.5 text-[10px] font-bold text-stone-950">
+                    3 ตัวละครหลัก!
+                  </span>
+                </div>
+              </div>
+
+              {/* Bottom Manga Issue Footer Strip */}
+              <div className="mt-2.5 flex items-center justify-between gap-2 border-t-2 border-[var(--panel-border)] pt-2.5 px-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full border border-stone-950 bg-amber-400" />
+                  <span className="h-2.5 w-2.5 rounded-full border border-stone-950 bg-sky-400" />
+                  <span className="h-2.5 w-2.5 rounded-full border border-stone-950 bg-rose-500" />
+                  <span className="font-mono-label ml-1 text-[11px] font-bold text-[var(--ink-muted)] uppercase">
+                    MANGA × COMIC EDITION
+                  </span>
+                </div>
+                <span className="font-mono-label text-xs font-bold text-[var(--ink-primary)]">
+                  {dataset.totalPublished} CHAPTERS
                 </span>
               </div>
             </div>
@@ -213,19 +257,19 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. FEATURED SPOTLIGHT STRIP (mirrors blog.asoulo.com top horizontal card strip) */}
+      {/* 2. FEATURED TANKOBON SPOTLIGHT STRIP */}
       {!isFiltering && featuredPosts.length > 0 && (
         <section aria-labelledby="featured-heading" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-[var(--accent-amber-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-amber-ink)]">
+              <span className="comic-caption rounded-md px-3 py-1 font-mono-label text-[11px] uppercase">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>FEATURED</span>
+                <span>FEATURED PICKS</span>
               </span>
               <h2 id="featured-heading" className="font-display text-lg font-bold text-[var(--ink-primary)] sm:text-xl">
-                เรื่องเด่นอากงแนะนำ
+                ตอนเด่นอากงแนะนำ
               </h2>
-              <span className="font-mono-label text-sm text-[var(--ink-muted)]">
+              <span className="font-mono-label text-sm font-semibold text-[var(--ink-muted)]">
                 ({featuredPosts.length})
               </span>
             </div>
@@ -235,7 +279,7 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                 type="button"
                 onClick={() => scrollFeatured(-1)}
                 aria-label="เลื่อนดูเรื่องเด่นก่อนหน้า"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-amber-500 hover:text-[var(--ink-primary)]"
+                className="comic-badge-ink inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--accent-amber-soft)]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -243,7 +287,7 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                 type="button"
                 onClick={() => scrollFeatured(1)}
                 aria-label="เลื่อนดูเรื่องเด่นถัดไป"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-amber-500 hover:text-[var(--ink-primary)]"
+                className="comic-badge-ink inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--accent-amber-soft)]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -252,14 +296,15 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
 
           <div
             ref={featuredRailRef}
-            className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+            className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pt-1"
           >
             {featuredPosts.map((post) => {
               const accent = getAccentClasses(post.Source_Accent);
+              const chCode = post.Post_ID.replace(/^GNG-/, 'CH.');
               return (
                 <article
                   key={post.Post_ID}
-                  className="story-card group relative w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[360px]"
+                  className="story-card group relative w-[300px] shrink-0 snap-start overflow-hidden rounded-xl sm:w-[360px]"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-[var(--bg-surface-soft)]">
                     <img
@@ -277,24 +322,24 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                       }}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/30 to-transparent" />
+                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                      <span className="font-mono-label rounded border-2 border-stone-950 bg-amber-300 px-2 py-0.5 text-[10px] font-bold text-stone-950 shadow-[2px_2px_0_#181411]">
+                        {chCode}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded border-2 border-stone-950 bg-white/95 px-2 py-0.5 text-[10px] font-bold text-stone-950 shadow-[2px_2px_0_#181411]">
                         <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} />
                         {post.Source_Short}
                       </span>
-                      <span className="font-mono-label rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white/90 backdrop-blur-xs">
-                        {post.Read_Time}
-                      </span>
                     </div>
                     <div className="absolute right-3 bottom-3 left-3">
-                      <h3 className="font-display line-clamp-2 text-[0.98rem] leading-[1.42] font-bold text-white drop-shadow-xs">
+                      <h3 className="font-display line-clamp-2 text-[0.98rem] leading-[1.44] font-bold text-white drop-shadow-xs">
                         <Link to={`/blog/${post.Source_ID}/${post.Slug}`} className="card-link">
                           {post.Title_TH}
                         </Link>
                       </h3>
-                      <p className="mt-1 text-[11px] text-white/80">
-                        {formatThaiDate(post.Published_Date)} · {post.Post_ID}
+                      <p className="mt-1 font-mono-label text-[11px] font-medium text-amber-200">
+                        {formatThaiDate(post.Published_Date)} · {post.Read_Time}
                       </p>
                     </div>
                   </div>
@@ -305,7 +350,7 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
         </section>
       )}
 
-      {/* 3. MEET THE 3D CHARACTERS (Ah-Gong Chai + Pheem + Munich) */}
+      {/* 3. MEET THE 3D CAST (Manga 3-Panel Profile Strip with Speech Bubbles) */}
       <CharacterSpotlight
         characters={dataset.characters}
         sources={dataset.sources}
@@ -313,24 +358,24 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
         onSelectCharacter={handleCharacterSelect}
       />
 
-      {/* 4. LATEST EDITION 3-COLUMN GRID (exact blog.asoulo.com LATEST EDITION) */}
+      {/* 4. LATEST EDITION 3-COLUMN COMIC PANEL GRID */}
       {!isFiltering && (
         <section aria-labelledby="latest-heading" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="font-mono-label mb-1 text-xs font-semibold tracking-wider text-[var(--accent-amber-ink)] uppercase">
-                LATEST EDITION · อัปเดต {formatThaiDate(latestDate)}
-              </p>
+              <span className="comic-caption mb-2 rounded-md px-3 py-1 font-mono-label text-[11px] uppercase">
+                LATEST ISSUE · อัปเดต {formatThaiDate(latestDate)}
+              </span>
               <h2 id="latest-heading" className="headline-section text-[var(--ink-primary)]">
-                เรื่องเล่าอัปเดตล่าสุดจากบ้านอากง ({latestPosts.length} เรื่อง)
+                ตอนใหม่ล่าสุดจากบ้านอากง ({latestPosts.length} เรื่อง)
               </h2>
             </div>
 
             <a
               href="#archive"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-amber-500"
+              className="comic-badge-ink inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]"
             >
-              ดูคลังทั้งหมด {dataset.totalPublished} เรื่อง ↓
+              เปิดสารบัญครบ {dataset.totalPublished} ตอน ↓
             </a>
           </div>
 
@@ -342,17 +387,16 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
         </section>
       )}
 
-      {/* 5. FULL INTERACTIVE ARCHIVE (mirrors blog.asoulo.com Search + Sort + Numbered Archive) */}
+      {/* 5. FULL MANGA CHAPTER INDEX & SEARCH ARCHIVE */}
       <section
         id="archive"
         ref={archiveSectionRef}
         aria-labelledby="archive-heading"
         className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10 sm:px-6"
       >
-        {/* Filter & Search Toolbar */}
-        <div className="mb-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
+        {/* Ink-Framed Search & Filter Bar */}
+        <div className="manga-panel mb-6 rounded-xl p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            {/* Search input with / shortcut */}
             <div className="relative flex-1">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
@@ -366,9 +410,9 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                   setQuery(e.target.value);
                   setVisibleCount(INITIAL_ARCHIVE_COUNT);
                 }}
-                placeholder="ค้นหาเรื่องเล่า เช่น SpaceX, สุขภาพ, เศรษฐกิจไทย, ปิงปอง... (กด /)"
+                placeholder="ค้นหาตอนที่อยากอ่าน เช่น SpaceX, สุขภาพ, เศรษฐกิจไทย, ปิงปอง... (กด /)"
                 aria-label="ค้นหาบทความในอากงแชร์"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2.5 pr-10 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-canvas)] py-2.5 pr-10 pl-10 text-sm font-medium text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-amber-500 focus:outline-none"
               />
               {query && (
                 <button
@@ -382,12 +426,11 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
               )}
             </div>
 
-            {/* Sort, View Mode & Sync */}
             <div className="flex flex-wrap items-center gap-2">
               <div
                 role="group"
                 aria-label="เรียงลำดับบทความ"
-                className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 text-xs font-medium"
+                className="inline-flex rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-canvas)] p-1 text-xs font-bold"
               >
                 {(
                   [
@@ -400,10 +443,10 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                     key={mode}
                     type="button"
                     onClick={() => runViewTransition(() => setSortMode(mode))}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 transition-colors ${
+                    className={`cursor-pointer rounded-md px-3 py-1.5 transition-colors ${
                       sortMode === mode
-                        ? 'bg-[var(--bg-surface)] font-semibold text-[var(--ink-primary)] shadow-xs'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                        ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {label}
@@ -414,17 +457,17 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
               <div
                 role="group"
                 aria-label="รูปแบบการแสดงผล"
-                className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1"
+                className="inline-flex rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-canvas)] p-1"
               >
                 <button
                   type="button"
                   onClick={() => setArchiveView('list')}
-                  aria-label="แสดงแบบรายการอ่านง่าย"
-                  title="แบบรายการ (สไตล์คลังบทความ)"
-                  className={`cursor-pointer rounded-lg p-1.5 ${
+                  aria-label="แสดงแบบสารบัญตอน"
+                  title="แบบสารบัญตอน (Manga Chapter List)"
+                  className={`cursor-pointer rounded-md p-1.5 ${
                     archiveView === 'list'
-                      ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   <List className="h-4 w-4" />
@@ -432,12 +475,12 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                 <button
                   type="button"
                   onClick={() => setArchiveView('grid')}
-                  aria-label="แสดงแบบการ์ด"
+                  aria-label="แสดงแบบการ์ดคอมิก"
                   title="แบบการ์ด 3 คอลัมน์"
-                  className={`cursor-pointer rounded-lg p-1.5 ${
+                  className={`cursor-pointer rounded-md p-1.5 ${
                     archiveView === 'grid'
-                      ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   <LayoutGrid className="h-4 w-4" />
@@ -448,7 +491,7 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                 type="button"
                 onClick={onSync}
                 disabled={syncing}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-amber-500 hover:text-[var(--ink-primary)] disabled:opacity-60"
+                className="comic-badge-ink inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)] disabled:opacity-60"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 <span>Sync</span>
@@ -456,11 +499,10 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
             </div>
           </div>
 
-          {/* Active filter indicator */}
           {isFiltering && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
-              <p className="text-[var(--ink-secondary)]">
-                พบ <strong className="text-[var(--ink-primary)]">{filteredPosts.length}</strong> บทความที่ตรงเงื่อนไข
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[var(--border-subtle)] pt-3 text-xs">
+              <p className="font-medium text-[var(--ink-secondary)]">
+                พบ <strong className="text-[var(--ink-primary)]">{filteredPosts.length}</strong> ตอนที่ตรงเงื่อนไข
               </p>
               <button
                 type="button"
@@ -471,7 +513,7 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
                     setQuery('');
                   })
                 }
-                className="cursor-pointer font-semibold text-[var(--accent-amber-ink)] hover:underline"
+                className="cursor-pointer font-bold text-[var(--accent-amber-ink)] underline underline-offset-2"
               >
                 ล้างตัวกรองทั้งหมด
               </button>
@@ -482,30 +524,30 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
         {/* Archive Header */}
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="font-mono-label text-xs text-[var(--ink-muted)] uppercase">
-              // ARTICLE ARCHIVE
+            <p className="font-mono-label text-xs font-bold text-[var(--accent-amber-ink)] uppercase">
+              // CHAPTER INDEX · สารบัญเรื่องเล่าทั้งหมด
             </p>
             <h2 id="archive-heading" className="headline-section text-[var(--ink-primary)]">
-              คลังบทความทั้งหมด
+              คลังบทความอากงแชร์ครบทุกตอน
             </h2>
           </div>
-          <p className="font-mono-label text-xs text-[var(--ink-muted)]">
-            แสดง {Math.min(visibleCount, filteredPosts.length)} / {filteredPosts.length} บทความ
+          <p className="font-mono-label rounded border border-[var(--panel-border)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold text-[var(--ink-primary)]">
+            แสดง {Math.min(visibleCount, filteredPosts.length)} / {filteredPosts.length} ตอน
           </p>
         </div>
 
         {/* Empty State */}
         {filteredPosts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-14 text-center">
+          <div className="manga-panel rounded-2xl px-6 py-14 text-center">
             <img
               src="/brand/avatar-ahgong.webp"
               alt="อากงชัย"
-              width={64}
-              height={64}
-              className="mx-auto mb-3 h-16 w-16 rounded-full border-2 border-amber-500/40 object-cover"
+              width={68}
+              height={68}
+              className="comic-badge-ink mx-auto mb-3 h-17 w-17 rounded-xl object-cover"
             />
             <p className="font-display text-lg font-bold text-[var(--ink-primary)]">
-              ไม่พบบทความที่ตรงกับคำค้นหานี้ครับหลานเอ๊ย
+              ไม่พบตอนที่ตรงกับคำค้นหานี้ครับหลานเอ๊ย
             </p>
             <p className="mt-1 text-sm text-[var(--ink-muted)]">
               ลองค้นด้วยคำสั้นๆ เช่น “สุขภาพ”, “ปิงปอง”, “เศรษฐกิจ”, หรือ “AI” ดูนะครับ
@@ -518,25 +560,23 @@ export function HomePage({ dataset, onSync, syncing }: HomePageProps) {
             ))}
           </div>
         ) : (
-          /* Numbered Editorial List (mirrors blog.asoulo.com 01 / 02 / 03 clean scannable archive!) */
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {filteredPosts.slice(0, visibleCount).map((post, idx) => (
               <ArchiveRow key={post.Post_ID} post={post} index={idx + 1} />
             ))}
           </div>
         )}
 
-        {/* Load more button */}
         {visibleCount < filteredPosts.length && (
           <div className="mt-8 text-center">
             <button
               type="button"
               onClick={() => setVisibleCount((n) => n + 18)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-3 text-sm font-semibold text-[var(--ink-primary)] shadow-xs transition-all hover:border-amber-500 hover:bg-[var(--accent-amber-soft)] hover:text-[var(--accent-amber-ink)]"
+              className="manga-panel-sm inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--bg-surface)] px-6 py-3 text-sm font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]"
             >
               <span>
-                โหลดเรื่องเล่าเพิ่มอีก ({Math.min(18, filteredPosts.length - visibleCount)} จาก{' '}
-                {filteredPosts.length - visibleCount} เรื่องที่เหลือ)
+                เปิดหน้าถัดไป (+{Math.min(18, filteredPosts.length - visibleCount)} จาก{' '}
+                {filteredPosts.length - visibleCount} ตอนที่เหลือ)
               </span>
             </button>
           </div>
@@ -553,18 +593,21 @@ function ArchiveRow({ post, index }: { post: GongsharePost; index: number }) {
 
   return (
     <article
-      className="story-card group flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:p-5"
+      className="story-card group flex flex-col gap-4 rounded-xl p-4 sm:flex-row sm:items-center sm:p-5"
       style={{ viewTransitionName: `row-${post.Post_ID.toLowerCase()}` }}
     >
-      {/* Index number */}
-      <div className="hidden w-9 shrink-0 text-center sm:block">
-        <span className="font-mono-label text-lg font-semibold text-[var(--ink-muted)]/70">
+      {/* Manga Chapter Number Stamp */}
+      <div className="hidden w-12 shrink-0 flex-col items-center justify-center rounded-lg border-2 border-[var(--panel-border)] bg-[var(--accent-amber-soft)] py-2 text-center sm:flex">
+        <span className="font-mono-label text-[9px] font-bold tracking-wider text-[var(--accent-amber-ink)] uppercase">
+          EP
+        </span>
+        <span className="font-mono-label text-lg leading-none font-bold text-[var(--ink-primary)]">
           {num}
         </span>
       </div>
 
-      {/* Compact 16:9 Thumbnail */}
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-[var(--bg-surface-soft)] sm:w-44">
+      {/* Crisp Ink-Bordered 16:9 Thumbnail Panel */}
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-surface-soft)] sm:w-44">
         <img
           src={getCoverImageUrl(post.Cover_Image_Url, 520)}
           alt={post.Title_TH}
@@ -582,55 +625,56 @@ function ArchiveRow({ post, index }: { post: GongsharePost; index: number }) {
         />
       </div>
 
-      {/* Text Content */}
+      {/* Editorial Text */}
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-mono-label font-semibold text-[var(--ink-muted)]">
+          <span className="font-mono-label rounded border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--ink-primary)]">
             {post.Post_ID}
           </span>
           <Link
             to={`/channel/${post.Source_ID}`}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium ${accent.pillBg}`}
+            className={`inline-flex items-center gap-1.5 rounded-md border border-[var(--panel-border)] px-2 py-0.5 font-bold ${accent.pillBg}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} />
             {post.Source_Short}
           </Link>
           {post.Featured && (
-            <span className="rounded-full bg-[var(--accent-amber-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-amber-ink)]">
-              ★ แนะนำ
+            <span className="rounded border border-stone-950 bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              ★ PICK
             </span>
           )}
-          <span className="inline-flex items-center gap-1 text-[var(--ink-muted)]">
+          <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-muted)]">
             <Clock className="h-3 w-3" />
             {post.Read_Time}
           </span>
-          <span className="text-[var(--ink-muted)]">{formatThaiDate(post.Published_Date)}</span>
+          <span className="font-medium text-[var(--ink-muted)]">
+            {formatThaiDate(post.Published_Date)}
+          </span>
           {post.YouTube_Source_URL && (
-            <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
+            <span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400">
               <Youtube className="h-3.5 w-3.5" />
               <span>YouTube</span>
             </span>
           )}
         </div>
 
-        <h3 className="font-display text-base leading-[1.45] font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-amber-ink)] sm:text-lg">
+        <h3 className="font-display text-base leading-[1.46] font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-amber-ink)] sm:text-lg">
           <Link to={href} className="card-link">
             {post.Title_TH}
           </Link>
         </h3>
 
-        <p className="mt-1.5 line-clamp-2 text-sm leading-[1.7] text-[var(--ink-secondary)]">
+        <p className="mt-1.5 line-clamp-2 text-sm leading-[1.72] text-[var(--ink-secondary)]">
           {post.Excerpt}
         </p>
 
-        {/* Independent clickable tags */}
         {post.Tags.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {post.Tags.slice(0, 5).map((tag) => (
               <Link
                 key={tag}
                 to={`/tag/${encodeURIComponent(tag)}`}
-                className="rounded-md bg-[var(--bg-surface-soft)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)] transition-colors hover:bg-amber-500/15 hover:text-[var(--accent-amber-ink)]"
+                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--panel-border)] hover:bg-[var(--accent-amber-soft)] hover:text-[var(--accent-amber-ink)]"
               >
                 #{tag}
               </Link>
