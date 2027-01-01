@@ -145,20 +145,20 @@ export function MangaBubble({ speaker, mood = 'warm', text, compact = false }: M
         {speaker === 'pheem' && (
           <svg
             aria-hidden="true"
-            viewBox="0 0 32 28"
-            className={`pointer-events-none absolute top-6 z-10 h-6 w-7 overflow-visible ${
-              isRight ? '-right-[22px]' : '-left-[22px] -scale-x-100'
+            viewBox="0 0 24 24"
+            className={`pointer-events-none absolute top-6 z-10 h-5 w-5 overflow-visible ${
+              isRight ? '-right-[17px]' : '-left-[17px] -scale-x-100'
             }`}
           >
-            {/* Dynamic comic zig-zag lightning shout tail pointing right */}
+            {/* Crisp comic pointer tail pointing cleanly toward Pheem */}
             <path
-              d="M 2 4 L 16 7 L 13 12 L 30 16 L 11 18 L 14 13 L 2 19 Z"
+              d="M 1 4 L 20 11 L 1 18 Z"
               fill="var(--accent-sky-soft)"
               stroke="var(--panel-border)"
-              strokeWidth="2.4"
-              strokeLinejoin="miter"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
             />
-            <path d="M 2.5 5.5 L 2.5 17.5" stroke="var(--accent-sky-soft)" strokeWidth="3.5" />
+            <path d="M 1.3 5.6 L 1.3 16.4" stroke="var(--accent-sky-soft)" strokeWidth="3.8" />
           </svg>
         )}
 

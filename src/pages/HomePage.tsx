@@ -18,7 +18,6 @@ import { formatThaiDate, getAccentClasses, getCoverImageUrl, runViewTransition }
 import { StoryCard } from '../components/StoryCard';
 import { PodcastCarousel } from '../components/PodcastCarousel';
 import { HeroGalleryCarousel } from '../components/HeroGalleryCarousel';
-import { CharacterSpotlight } from '../components/CharacterSpotlight';
 
 interface HomePageProps {
   dataset: BlogsDataset;
@@ -35,7 +34,6 @@ const INITIAL_ARCHIVE_COUNT = 18;
 
 export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePageProps) {
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
-  const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [sortMode, setSortMode] = useState<SortMode>('latest');
   const [archiveView, setArchiveView] = useState<ArchiveView>('list');
@@ -73,13 +71,9 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
 
   const filteredPosts = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const activeChar = selectedCharacter
-      ? dataset.characters.find((c) => c.id === selectedCharacter)
-      : null;
 
     let list = dataset.data.filter((p) => {
       if (selectedChannel !== 'all' && p.Source_ID !== selectedChannel) return false;
-      if (activeChar && !activeChar.pillars.includes(p.Source_ID)) return false;
       if (q) {
         const hay = `${p.Post_ID} ${p.Title_TH} ${p.Excerpt} ${p.Category} ${p.Tags.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -98,25 +92,13 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
       });
     }
     return list;
-  }, [dataset.data, dataset.characters, selectedChannel, selectedCharacter, query, sortMode]);
+  }, [dataset.data, selectedChannel, query, sortMode]);
 
   const handleChannelChange = (id: string) => {
     runViewTransition(() => {
       setSelectedChannel(id);
-      setSelectedCharacter(null);
       setVisibleCount(INITIAL_ARCHIVE_COUNT);
     });
-  };
-
-  const handleCharacterSelect = (charId: string | null) => {
-    runViewTransition(() => {
-      setSelectedCharacter(charId);
-      setSelectedChannel('all');
-      setVisibleCount(INITIAL_ARCHIVE_COUNT);
-    });
-    if (charId) {
-      archiveSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   };
 
   const scrollFeatured = (dir: -1 | 1) => {
@@ -125,8 +107,7 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
     el.scrollBy({ left: dir * 380, behavior: 'smooth' });
   };
 
-  const isFiltering =
-    selectedChannel !== 'all' || selectedCharacter !== null || query.trim().length > 0;
+  const isFiltering = selectedChannel !== 'all' || query.trim().length > 0;
 
   const homePodcastCarousel = useMemo(() => {
     const all = podcasts?.data || [];
@@ -143,24 +124,12 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
       };
     }
 
-    if (selectedCharacter) {
-      const ch = dataset.characters.find((c) => c.id === selectedCharacter);
-      if (!ch) return null;
-      const eps = all.filter((ep) => ch.pillars.includes(ep.Source_ID));
-      if (!eps.length) return null;
-      return {
-        episodes: eps,
-        title: `Podcast แนะนำโดย ${ch.shortName}`,
-        viewAllHref: '/podcast',
-      };
-    }
-
     return {
       episodes: all,
       title: 'Blog เสียง Gongshare',
       viewAllHref: '/podcast',
     };
-  }, [podcasts, query, selectedChannel, selectedCharacter, dataset.sources, dataset.characters]);
+  }, [podcasts, query, selectedChannel, dataset.sources]);
 
   return (
     <main>
@@ -198,7 +167,7 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
                 type="button"
                 onClick={() => handleChannelChange('all')}
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-[3px] border-2 border-[var(--panel-border)] px-4 py-2 text-sm font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
-                  selectedChannel === 'all' && !selectedCharacter
+                  selectedChannel === 'all'
                     ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-[3px_3px_0_var(--accent-amber)]'
                     : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[2px_2px_0_var(--ink-shadow-color)]'
                 }`}
@@ -339,17 +308,7 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
         </section>
       )}
 
-      {/* 3. MEET THE 3D CAST (Shown only on Home overview page) */}
-      {selectedChannel === 'all' && query.trim().length === 0 && (
-        <CharacterSpotlight
-          characters={dataset.characters}
-          sources={dataset.sources}
-          activeCharacterId={selectedCharacter}
-          onSelectCharacter={handleCharacterSelect}
-        />
-      )}
-
-      {/* 4. LATEST EDITION 3-COLUMN MANGA KOMA GRID */}
+      {/* 3. LATEST EDITION 3-COLUMN MANGA KOMA GRID */}
       {!isFiltering && (
         <section aria-labelledby="latest-heading" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -378,7 +337,7 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
         </section>
       )}
 
-      {/* 5. FULL MANGA CHAPTER INDEX & SEARCH ARCHIVE */}
+      {/* 4. FULL MANGA CHAPTER INDEX & SEARCH ARCHIVE */}
       <section
         id="archive"
         ref={archiveSectionRef}
@@ -499,7 +458,6 @@ export function HomePage({ dataset, podcasts, gallery, onSync, syncing }: HomePa
                 onClick={() =>
                   runViewTransition(() => {
                     setSelectedChannel('all');
-                    setSelectedCharacter(null);
                     setQuery('');
                   })
                 }

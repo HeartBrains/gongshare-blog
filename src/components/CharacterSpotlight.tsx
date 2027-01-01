@@ -146,16 +146,17 @@ export function CharacterSpotlight({
                   {ch.id === 'pheem' && (
                     <svg
                       aria-hidden="true"
-                      viewBox="0 0 32 22"
-                      className="pointer-events-none absolute -top-[17px] left-7 z-10 h-4.5 w-7 overflow-visible"
+                      viewBox="0 0 26 18"
+                      className="pointer-events-none absolute -top-[14px] left-7 z-10 h-4 w-6 overflow-visible"
                     >
                       <path
-                        d="M 4 20 L 10 9 L 15 12 L 18 1 L 21 13 L 16 10 L 24 20 Z"
+                        d="M 4 16 L 13 2 L 22 16 Z"
                         fill="var(--accent-sky-soft)"
                         stroke="var(--panel-border)"
-                        strokeWidth="2.3"
+                        strokeWidth="2.4"
+                        strokeLinejoin="round"
                       />
-                      <path d="M 5 20 L 23 20" stroke="var(--accent-sky-soft)" strokeWidth="3.5" />
+                      <path d="M 5.5 16 L 20.5 16" stroke="var(--accent-sky-soft)" strokeWidth="3.6" />
                     </svg>
                   )}
 
