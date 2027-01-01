@@ -1,5 +1,4 @@
-// Shared helpers for Gongshare Cloudflare Pages Functions
-// Mirrors blog.asoulo.com Worker architecture: live Google Sheets/Docs + SWR cache + verified snapshot fallback
+// Gongshare Multi-Channel Sources & Sheet Registry (mirrors blog.asoulo.com worker/sources.js)
 
 export const DEFAULT_SHEET_ID = '1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk';
 export const DEFAULT_SHEET_NAME = 'Blog_Posts_Master';
@@ -14,7 +13,8 @@ export const CHANNEL_MAP = {
     accent: 'amber',
     badge: 'WLD',
     leadCharacter: 'munich',
-    description: 'สารคดี YouTube ระดับโลก เศรษฐกิจ และเมกะเทรนด์ที่ส่งผลต่อชีวิตคนไทยในอีก 3–5 ปีข้างหน้า',
+    description:
+      'สารคดี YouTube ระดับโลก เศรษฐกิจ และเมกะเทรนด์ที่ส่งผลต่อชีวิตคนไทยในอีก 3–5 ปีข้างหน้า',
   },
   'เทคโนโลยีไทยแห่งอนาคต': {
     id: 'thailand-future',
@@ -24,7 +24,8 @@ export const CHANNEL_MAP = {
     accent: 'cobalt',
     badge: 'TH',
     leadCharacter: 'ahgong',
-    description: 'AI, Data Center, EV, Smart Farming, MedTech และนวัตกรรมที่กำลังผลักดันประเทศไทยสู่อนาคต',
+    description:
+      'AI, Data Center, EV, Smart Farming, MedTech และนวัตกรรมที่กำลังผลักดันประเทศไทยสู่อนาคต',
   },
   'วิทยาศาสตร์และสิ่งประดิษฐ์ใกล้ตัว': {
     id: 'everyday-science',
@@ -34,7 +35,8 @@ export const CHANNEL_MAP = {
     accent: 'sky',
     badge: 'SCI',
     leadCharacter: 'pheem',
-    description: 'ย่อยวิทยาศาสตร์ สุขภาพ และสิ่งประดิษฐ์ซับซ้อนให้เด็ก 5 ขวบและทุกคนในบ้านเข้าใจง่ายใน 5 นาที',
+    description:
+      'ย่อยวิทยาศาสตร์ สุขภาพ และสิ่งประดิษฐ์ซับซ้อนให้เด็ก 5 ขวบและทุกคนในบ้านเข้าใจง่ายใน 5 นาที',
   },
   'ภูมิปัญญาและบทเรียนชีวิตสู่อนาคต': {
     id: 'wisdom-life',
@@ -44,7 +46,8 @@ export const CHANNEL_MAP = {
     accent: 'rose',
     badge: 'WIS',
     leadCharacter: 'ahgong',
-    description: 'ข้อคิดอบอุ่นจากอากงวัย 70 ปี เชื่อมประสบการณ์ชีวิตเข้ากับโลกยุคใหม่เพื่อส่งต่อให้ลูกหลาน',
+    description:
+      'ข้อคิดอบอุ่นจากอากงวัย 70 ปี เชื่อมประสบการณ์ชีวิตเข้ากับโลกยุคใหม่เพื่อส่งต่อให้ลูกหลาน',
   },
   'พลังงานสะอาดและเมืองอัจฉริยะ': {
     id: 'clean-energy',
@@ -54,7 +57,8 @@ export const CHANNEL_MAP = {
     accent: 'emerald',
     badge: 'ECO',
     leadCharacter: 'munich',
-    description: 'โซลาร์รูฟท็อป รถไฟฟ้า ระบบราง และโครงสร้างพื้นฐานเมืองสีเขียวที่ยั่งยืน',
+    description:
+      'โซลาร์รูฟท็อป รถไฟฟ้า ระบบราง และโครงสร้างพื้นฐานเมืองสีเขียวที่ยั่งยืน',
   },
   'อื่นๆ / ทั่วไป': {
     id: 'family-stories',
@@ -64,7 +68,8 @@ export const CHANNEL_MAP = {
     accent: 'coral',
     badge: 'FUN',
     leadCharacter: 'pheem',
-    description: 'เรื่องราวไวรัลอบอุ่นหัวใจ ข่าวดีเมืองไทย กีฬา และเรื่องเล่าชวนยิ้มรอบโต๊ะบ้านอากง',
+    description:
+      'เรื่องราวไวรัลอบอุ่นหัวใจ ข่าวดีเมืองไทย กีฬา และเรื่องเล่าชวนยิ้มรอบโต๊ะบ้านอากง',
   },
 };
 
@@ -73,6 +78,7 @@ export function parseCsv(text) {
   let row = [];
   let cell = '';
   let inQuotes = false;
+
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (inQuotes) {
@@ -100,11 +106,13 @@ export function parseCsv(text) {
       cell += ch;
     }
   }
+
   if (cell.length > 0 || row.length > 0) {
     row.push(cell);
     rows.push(row);
   }
   if (rows.length < 2) return [];
+
   const headers = rows[0].map((h) => h.trim());
   return rows.slice(1).map((r) => {
     const obj = {};
@@ -129,20 +137,7 @@ function extractYtId(url) {
   return m ? m[1] : '';
 }
 
-export function isNocacheAllowed(request, env) {
-  const url = new URL(request.url);
-  if (url.searchParams.get('nocache') !== 'true') return false;
-  const requiredToken = env?.CACHE_PURGE_TOKEN;
-  if (!requiredToken) return false;
-  const supplied =
-    url.searchParams.get('token') ||
-    request.headers.get('x-cache-token') ||
-    '';
-  return supplied === requiredToken;
-}
-
-export async function loadPostsDataset(context) {
-  const { request, env } = context;
+export async function loadPostsDataset(request, env, { bypassCache = false } = {}) {
   const sheetId = env?.SHEET_ID || DEFAULT_SHEET_ID;
   const sheetName = env?.SHEET_NAME || DEFAULT_SHEET_NAME;
   const url = new URL(request.url);
@@ -152,8 +147,9 @@ export async function loadPostsDataset(context) {
     const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
     const liveRes = await fetch(gvizUrl, {
       redirect: 'manual',
-      cf: { cacheTtl: 120, cacheEverything: true },
+      cf: bypassCache ? { cacheTtl: 0 } : { cacheTtl: 120, cacheEverything: true },
     });
+
     if (liveRes.status === 200) {
       const csvText = await liveRes.text();
       if (csvText.includes('Post_ID') && csvText.includes('Title_TH')) {
@@ -174,7 +170,10 @@ export async function loadPostsDataset(context) {
               Author: r.Author || 'อากงชัย (Gongshare)',
               Excerpt: r.Excerpt,
               Cover_Image_Url: r.Cover_Image_Url,
-              Tags: (r.Tags || '').split(',').map((t) => t.trim()).filter(Boolean),
+              Tags: (r.Tags || '')
+                .split(',')
+                .map((t) => t.trim())
+                .filter(Boolean),
               Doc_URL: r.Doc_URL,
               Doc_ID: extractDocId(r.Doc_URL),
               Read_Time: rt,
@@ -200,7 +199,6 @@ export async function loadPostsDataset(context) {
           );
 
         if (posts.length > 0) {
-          // Load bundled characters metadata for consistency
           let characters = [];
           try {
             const snapRes = await env.ASSETS.fetch(new URL('/data/posts.json', url.origin));
@@ -211,6 +209,7 @@ export async function loadPostsDataset(context) {
           } catch {
             // ignore
           }
+
           const sources = Object.entries(CHANNEL_MAP).map(([catTh, ch]) => {
             const chPosts = posts.filter((p) => p.Source_ID === ch.id);
             return {
@@ -227,9 +226,10 @@ export async function loadPostsDataset(context) {
               error: null,
             };
           });
+
           return {
             success: true,
-            service: 'Gongshare Storytelling Knowledge Hub',
+            service: 'Gongshare Multi-Sheet Blog Engine',
             syncMode: 'live-sheet',
             syncedAt: new Date().toISOString(),
             count: posts.length,
@@ -243,10 +243,10 @@ export async function loadPostsDataset(context) {
       }
     }
   } catch {
-    // Fall through cleanly to bundled snapshot
+    // Fall back cleanly to bundled verified snapshot
   }
 
-  // 2. Fallback to verified static snapshot bundled from Gongshare_Blog_Master
+  // 2. Fallback to verified snapshot bundled in Workers Static Assets
   const snapRes = await env.ASSETS.fetch(new URL('/data/posts.json', url.origin));
   const snap = await snapRes.json();
   return {

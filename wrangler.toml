@@ -1,8 +1,0 @@
-name = "gongshare-blog"
-compatibility_date = "2026-12-01"
-pages_build_output_dir = "dist"
-
-[vars]
-SITE_URL = "https://gongshare.asoulo.com"
-SHEET_ID = "1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk"
-SHEET_NAME = "Blog_Posts_Master"
