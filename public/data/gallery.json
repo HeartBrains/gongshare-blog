@@ -1,26 +1,43 @@
 {
   "success": true,
-  "service": "Gongshare Gallery Live Feed",
+  "service": "Gongshare Monthly Events Gallery",
   "folderId": "1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
   "folderUrl": "https://drive.google.com/drive/folders/1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
   "dateFolder": "2027-01-01",
   "dateFolderId": "1XykioWwkE6btHYqOB7TwvcJ8IYZp-a4H",
-  "syncedAt": "2027-01-01T11:09:00.000Z",
-  "count": 5,
+  "syncedAt": "2027-01-01T15:00:00.000Z",
+  "count": 10,
+  "total": 10,
+  "months": [
+    {
+      "monthKey": "2027-01",
+      "count": 10,
+      "latestDate": "2027-01-01",
+      "dates": ["2027-01-01"]
+    }
+  ],
   "data": [
     {
       "id": "1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I",
       "name": "01_H_WatArun_Drone_LightShow_2027.jpg",
-      "caption": "โดรนแปรอักษรและแสงสีวัดอรุณ 2027",
+      "caption": "โดรนแปรอักษรและแสงสีวัดอรุณ ต้อนรับปีใหม่ 2027",
+      "summary": "การแสดงโดรนแปรอักษรและแสงสีริมแม่น้ำเจ้าพระยาหน้าวัดอรุณฯ ต้อนรับศักราชใหม่ปี 2027",
       "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
       "url": "https://lh3.googleusercontent.com/d/1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I",
       "driveUrl": "https://drive.google.com/file/d/1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I/view"
     },
     {
       "id": "1Q028nMeiWWwgXQ3Mk4G1IZuLZorvOaPn",
       "name": "02_H_EGAT_FloatingSolar_CleanEnergy_2027.jpg",
-      "caption": "โซลาร์ลอยน้ำ กฟผ. พลังงานสะอาด 2027",
+      "caption": "โซลาร์ลอยน้ำ กฟผ. พลังงานสะอาดแห่งอนาคต 2027",
+      "summary": "ขยายกำลังผลิตโซลาร์เซลล์ลอยน้ำไฮบริดบนเขื่อน กฟผ. เดินหน้าโครงข่ายไฟฟ้าพลังงานสะอาดของไทย",
       "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
       "url": "https://lh3.googleusercontent.com/d/1Q028nMeiWWwgXQ3Mk4G1IZuLZorvOaPn",
       "driveUrl": "https://drive.google.com/file/d/1Q028nMeiWWwgXQ3Mk4G1IZuLZorvOaPn/view"
     },
@@ -28,15 +45,23 @@
       "id": "1juSqoOT53aRwm17Qj7ctuWmyLTYC943h",
       "name": "03_H_Thailand_EV_MadeInThailand_2027.jpg",
       "caption": "รถยนต์ไฟฟ้า Made in Thailand 2027",
+      "summary": "อุตสาหกรรมยานยนต์ไฟฟ้าและสถานีชาร์จในประเทศไทยเดินเครื่องผลิตในประเทศเต็มรูปแบบรับปี 2027",
       "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
       "url": "https://lh3.googleusercontent.com/d/1juSqoOT53aRwm17Qj7ctuWmyLTYC943h",
       "driveUrl": "https://drive.google.com/file/d/1juSqoOT53aRwm17Qj7ctuWmyLTYC943h/view"
     },
     {
       "id": "1v9Gjx3ulQANeovMElgzoLBTHiKMErJLx",
       "name": "04_H_Quadrantids_MeteorShower_2027.jpg",
-      "caption": "ฝนดาวตกควอดแรนติดส์ 2027",
+      "caption": "ปรากฏการณ์ฝนดาวตกควอดแรนติดส์ มกราคม 2027",
+      "summary": "ชวนชมปรากฏการณ์ดาราศาสตร์แรกแห่งปี ฝนดาวตกควอดแรนติดส์ (Quadrantids) บนท้องฟ้ายามค่ำคืนต้นเดือนมกราคม",
       "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
       "url": "https://lh3.googleusercontent.com/d/1v9Gjx3ulQANeovMElgzoLBTHiKMErJLx",
       "driveUrl": "https://drive.google.com/file/d/1v9Gjx3ulQANeovMElgzoLBTHiKMErJLx/view"
     },
@@ -44,9 +69,73 @@
       "id": "1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj",
       "name": "05_H_AI_DataCenter_GreenGrid_2027.jpg",
       "caption": "AI Data Center & โครงข่ายไฟฟ้าสีเขียว 2027",
+      "summary": "การลงทุนโครงสร้างพื้นฐาน AI Data Center ควบคู่ระบบพลังงานสีเขียวผลักดันไทยสู่ฮับดิจิทัลอาเซียน",
       "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
       "url": "https://lh3.googleusercontent.com/d/1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj",
       "driveUrl": "https://drive.google.com/file/d/1_2H1kEgM_NqCqPfuCHg7Ec_HBYG8KPAj/view"
+    },
+    {
+      "id": "12TLr-OC_la-OBz9BU80pERlGQTF2brC5",
+      "name": "06_V_HighwayPolice_TrafficDrone_NewYear2027.jpg",
+      "caption": "โดรนจราจรตำรวจทางหลวง ดูแลเดินทางปีใหม่ 2027",
+      "summary": "นำเทคโนโลยีโดรนตรวจการณ์ทางอากาศช่วยวิเคราะห์และคลี่คลายการจราจรบนทางหลวงช่วงเทศกาลปีใหม่ 2027",
+      "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "portrait",
+      "url": "https://lh3.googleusercontent.com/d/12TLr-OC_la-OBz9BU80pERlGQTF2brC5",
+      "driveUrl": "https://drive.google.com/file/d/12TLr-OC_la-OBz9BU80pERlGQTF2brC5/view"
+    },
+    {
+      "id": "1x8rzw4Dz-qeuz9eDakirfjaIvOay-xQl",
+      "name": "07_V_Personal_AI_Agent_2027.jpg",
+      "caption": "ยุคผู้ช่วยส่วนตัว Personal AI Agent 2027",
+      "summary": "ผู้ช่วย AI อัจฉริยะก้าวสู่ชีวิตประจำวัน ช่วยวางแผนการเรียนรู้ การทำงาน และการดูแลสุขภาพของคนในครอบครัว",
+      "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "portrait",
+      "url": "https://lh3.googleusercontent.com/d/1x8rzw4Dz-qeuz9eDakirfjaIvOay-xQl",
+      "driveUrl": "https://drive.google.com/file/d/1x8rzw4Dz-qeuz9eDakirfjaIvOay-xQl/view"
+    },
+    {
+      "id": "1SPGQ5IIUz4-o6SESpE4xfxp2BSWPU-F5",
+      "name": "08_V_Lunar_SpaceRace_Artemis_Lunarlink_2027.jpg",
+      "caption": "ศึกอวกาศดวงจันทร์ Artemis & Lunarlink 2027",
+      "summary": "ความคืบหน้าโครงการสำรวจดวงจันทร์ยุคใหม่และการวางโครงข่ายสื่อสารอวกาศรับยุคตั้งฐานดวงจันทร์",
+      "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "portrait",
+      "url": "https://lh3.googleusercontent.com/d/1SPGQ5IIUz4-o6SESpE4xfxp2BSWPU-F5",
+      "driveUrl": "https://drive.google.com/file/d/1SPGQ5IIUz4-o6SESpE4xfxp2BSWPU-F5/view"
+    },
+    {
+      "id": "1b3pf4OdfH_TOoPeqs7a977M7tYSxblgD",
+      "name": "09_V_WasteToEnergy_CircularEconomy_2027.jpg",
+      "caption": "เปลี่ยนขยะเป็นพลังงานสะอาด & เศรษฐกิจหมุนเวียน 2027",
+      "summary": "นวัตกรรมโรงไฟฟ้าพลังงานจากขยะและแนวคิดเศรษฐกิจหมุนเวียนที่ช่วยลดมลพิษและสร้างพลังงานให้ชุมชน",
+      "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "portrait",
+      "url": "https://lh3.googleusercontent.com/d/1b3pf4OdfH_TOoPeqs7a977M7tYSxblgD",
+      "driveUrl": "https://drive.google.com/file/d/1b3pf4OdfH_TOoPeqs7a977M7tYSxblgD/view"
+    },
+    {
+      "id": "1R7PhpGymjA5XtschrD52k2K_oFPgGMgo",
+      "name": "10_V_Thailand_2027_Economy_SME_AI.jpg",
+      "caption": "เศรษฐกิจไทย 2027 & SME ปรับตัวด้วยพลัง AI",
+      "summary": "ภาพรวมโอกาสใหม่ของธุรกิจ SME ไทยที่นำเครื่องมือ AI และระบบดิจิทัลมายกระดับประสิทธิภาพในปี 2027",
+      "dateFolder": "2027-01-01",
+      "eventDate": "2027-01-01",
+      "monthKey": "2027-01",
+      "orientation": "portrait",
+      "url": "https://lh3.googleusercontent.com/d/1R7PhpGymjA5XtschrD52k2K_oFPgGMgo",
+      "driveUrl": "https://drive.google.com/file/d/1R7PhpGymjA5XtschrD52k2K_oFPgGMgo/view"
     }
   ]
 }

@@ -155,9 +155,13 @@ async function handleApiGallery(request, env) {
       { status: 403, cacheControl: 'no-store' }
     );
   }
-  const limit = parseInt(url.searchParams.get('limit') || '5', 10);
+  const limit = parseInt(url.searchParams.get('limit') || '0', 10);
+  const orientation = url.searchParams.get('orientation') || 'all';
+  const month = url.searchParams.get('month') || '';
   const dataset = await loadGalleryDataset(request, env, {
     limit,
+    orientation,
+    month,
     bypassCache: nocacheRequested,
   });
   return jsonResponse(dataset, {
@@ -344,8 +348,16 @@ async function handleDynamicSeoPage(request, env) {
   const podcastIndexMatch = url.pathname.match(/^\/podcast\/?$/);
   const podcastDetailMatch = url.pathname.match(/^\/podcast\/([^/]+)\/?$/);
   const feedMatch = url.pathname.match(/^\/feed\/?$/);
+  const galleryMatch = url.pathname.match(/^\/gallery\/?$/);
 
-  if (!blogMatch && !channelMatch && !podcastIndexMatch && !podcastDetailMatch && !feedMatch) {
+  if (
+    !blogMatch &&
+    !channelMatch &&
+    !podcastIndexMatch &&
+    !podcastDetailMatch &&
+    !feedMatch &&
+    !galleryMatch
+  ) {
     const out = new Response(indexRes.body, indexRes);
     out.headers.set('x-gongshare-seo', 'home:static');
     out.headers.set('cache-control', 'public, max-age=120, s-maxage=300');
@@ -364,7 +376,17 @@ async function handleDynamicSeoPage(request, env) {
     let seoType = 'website';
     let seoTag = 'spa:fallback';
 
-    if (feedMatch) {
+    if (galleryMatch) {
+      const galleryDataset = await loadGalleryDataset(request, env, { limit: 1 });
+      const latestImg = (galleryDataset.data || [])[0];
+      seoTitle = 'แกลเลอรีภาพเหตุการณ์สำคัญประจำเดือน — อากงแชร์ (Gongshare)';
+      seoDesc =
+        'รวบรวมภาพเหตุการณ์สำคัญที่เกิดขึ้นในแต่ละเดือนพร้อมวันที่ ทั้งเทคโนโลยีไทย พลังงานสะอาด วิทยาศาสตร์ และปรากฏการณ์สำคัญระดับโลก โดยอากงแชร์';
+      seoImg = latestImg?.url ? `${latestImg.url}=w1200` : seoImg;
+      seoUrl = `${siteUrl}/gallery`;
+      seoType = 'website';
+      seoTag = 'gallery:dynamic';
+    } else if (feedMatch) {
       const feedDataset = await loadSocialFeedDataset(request, env);
       const latestCard = (feedDataset.data || [])[0];
       seoTitle =
@@ -548,11 +570,13 @@ export default {
       return handleApiDoc(docMatch[1], request, env);
     }
 
-    // Dynamic OG/SEO injection for blog, podcast, feed & channel routes; static asset serving for everything else
+    // Dynamic OG/SEO injection for blog, podcast, feed, gallery & channel routes; static asset serving for everything else
     if (
       pathname === '/' ||
       pathname === '/feed' ||
       pathname.startsWith('/feed/') ||
+      pathname === '/gallery' ||
+      pathname.startsWith('/gallery/') ||
       pathname === '/podcast' ||
       pathname.startsWith('/podcast/') ||
       pathname.startsWith('/blog/') ||

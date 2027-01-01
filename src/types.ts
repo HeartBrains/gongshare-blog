@@ -162,9 +162,20 @@ export interface GalleryImage {
   id: string;
   name: string;
   caption: string;
+  summary?: string;
   dateFolder: string;
+  eventDate?: string;
+  monthKey?: string;
+  orientation?: 'landscape' | 'portrait';
   url: string;
   driveUrl: string;
+}
+
+export interface GalleryMonthSummary {
+  monthKey: string;
+  count: number;
+  latestDate: string;
+  dates: string[];
 }
 
 export interface GalleryDataset {
@@ -177,6 +188,8 @@ export interface GalleryDataset {
   syncMode?: string;
   syncedAt: string;
   count: number;
+  total?: number;
+  months?: GalleryMonthSummary[];
   data: GalleryImage[];
 }
 
