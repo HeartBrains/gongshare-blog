@@ -77,12 +77,15 @@ export interface BlogsDataset {
   data: GongsharePost[];
 }
 
+export type DialogueMood = 'warm' | 'shout' | 'question' | 'dreamy';
+
 export interface ArticleBlock {
   type: 'heading' | 'paragraph' | 'dialogue' | 'list' | 'note' | 'references';
   level?: 2 | 3;
   id?: string;
   text?: string;
   speaker?: 'ahgong' | 'pheem' | 'munich';
+  mood?: DialogueMood;
   ordered?: boolean;
   items?: string[];
 }

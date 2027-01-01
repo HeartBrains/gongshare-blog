@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, Youtube, ArrowRight } from 'lucide-react';
+import { Clock, Youtube } from 'lucide-react';
 import type { GongsharePost } from '../types';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl } from '../lib/format';
 
@@ -11,15 +11,15 @@ interface StoryCardProps {
 export function StoryCard({ post, priority = false }: StoryCardProps) {
   const accent = getAccentClasses(post.Source_Accent);
   const articleHref = `/blog/${post.Source_ID}/${post.Slug}`;
-  const epNum = post.Post_ID.replace(/^GNG-/, 'CH.');
+  const epNum = post.Post_ID.replace(/^GNG-/, 'ตอน ');
 
   return (
     <article
-      className="story-card group flex flex-col overflow-hidden rounded-xl"
+      className="story-card group flex flex-col overflow-hidden"
       style={{ viewTransitionName: `story-${post.Post_ID.toLowerCase()}` }}
     >
-      {/* 16:9 Manga Panel Cover with crisp bottom ink gutter line */}
-      <div className="relative aspect-video w-full overflow-hidden border-b-2 border-[var(--panel-border)] bg-[var(--bg-surface-soft)]">
+      {/* 16:9 Manga Koma Panel Cover with sharp ink gutter */}
+      <div className="relative aspect-video w-full overflow-hidden border-b-[2.5px] border-[var(--panel-border)] bg-[var(--bg-surface-soft)]">
         <img
           src={getCoverImageUrl(post.Cover_Image_Url, 800)}
           alt={post.Title_TH}
@@ -36,60 +36,73 @@ export function StoryCard({ post, priority = false }: StoryCardProps) {
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
 
-        {/* Top-left Comic Issue Corner Stamp (30% Comic energy) */}
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-          <span className="font-mono-label inline-flex items-center rounded border-2 border-stone-950 bg-amber-300 px-2 py-0.5 text-[11px] font-bold tracking-tight text-stone-950 shadow-[2px_2px_0_#181411]">
-            {epNum}
+        {/* Subtle Manga Radial Speedlines on Hover */}
+        <div
+          aria-hidden="true"
+          className="manga-speedlines pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
+
+        {/* Top-left Slanted Manga Chapter Slash Stamp */}
+        <div className="absolute top-2.5 left-3 flex items-center gap-2">
+          <span className="manga-slash-badge bg-amber-300 px-2.5 py-0.5 font-mono-label text-[11px] font-black text-stone-950">
+            <span>{epNum}</span>
           </span>
           {post.Featured && (
-            <span className="inline-flex items-center rounded border-2 border-stone-950 bg-rose-500 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-[2px_2px_0_#181411]">
-              ★ PICK!
+            <span className="manga-slash-badge bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white">
+              <span>★ แนะนำ!</span>
             </span>
           )}
         </div>
 
-        {/* Bottom-right YouTube Comic Tag */}
+        {/* Bottom-right Comic TV/YouTube Stamp */}
         {post.YouTube_Source_URL && (
           <div className="absolute right-2.5 bottom-2.5">
-            <span className="inline-flex items-center gap-1 rounded border-2 border-stone-950 bg-white/95 px-2 py-0.5 text-[10px] font-bold text-stone-950 shadow-[2px_2px_0_#181411]">
+            <span className="inline-flex items-center gap-1 border-2 border-stone-950 bg-white px-2 py-0.5 text-[10px] font-extrabold text-stone-950 shadow-[2px_2px_0_#15120f]">
               <Youtube className="h-3 w-3 text-rose-600" aria-hidden="true" />
-              <span>STORY</span>
+              <span>YOUTUBE</span>
             </span>
           </div>
         )}
       </div>
 
-      {/* Editorial Body on Clean Warm Paper */}
-      <div className="flex flex-1 flex-col p-5">
+      {/* Koma Narrative Body with subtle corner screentone */}
+      <div className=" relative flex flex-1 flex-col p-5">
+        <div
+          aria-hidden="true"
+          className="manga-halftone-fade pointer-events-none absolute top-0 right-0 h-16 w-24 rotate-90 opacity-45"
+        />
+
         {/* Category Caption Pill */}
-        <div className="mb-2.5 flex flex-wrap items-center gap-2">
+        <div className="relative z-1 mb-2.5 flex flex-wrap items-center gap-2">
           <Link
             to={`/channel/${post.Source_ID}`}
-            className={`inline-flex items-center gap-1.5 rounded-md border-2 border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold shadow-[2px_2px_0_var(--ink-shadow-color)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${accent.pillBg}`}
+            className={`inline-flex items-center gap-1.5 rounded-[3px] border-2 border-[var(--panel-border)] px-2.5 py-0.5 text-xs font-bold shadow-[2px_2px_0_var(--ink-shadow-color)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${accent.pillBg}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} aria-hidden="true" />
             <span>{post.Source_Short}</span>
           </Link>
-          <span className="font-mono-label text-[11px] font-semibold text-[var(--ink-muted)]">
-            {post.Post_ID}
+          <span className="font-mono-label text-[11px] font-bold text-[var(--ink-muted)]">
+            #{post.Post_ID}
           </span>
         </div>
 
         {/* Thai Serif Headline */}
-        <h3 className="font-display mb-2.5 line-clamp-2 text-[1.15rem] leading-[1.48] font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-amber-ink)]">
+        <h3 className="font-display relative z-1 mb-2.5 line-clamp-2 text-[1.15rem] leading-[1.46] font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-amber-ink)]">
           <Link to={articleHref} className="card-link">
             {post.Title_TH}
           </Link>
         </h3>
 
-        {/* Readable Thai Excerpt */}
-        <p className="mb-4 line-clamp-3 flex-1 text-[0.94rem] leading-[1.74] text-[var(--ink-secondary)]">
-          {post.Excerpt}
-        </p>
+        {/* Mini Manga Speech-Balloon Excerpt Box */}
+        <div className="relative z-1 mb-4 flex-1 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface-soft)]/55 px-3 py-2.5">
+          <p className="line-clamp-3 text-[0.92rem] leading-[1.7] text-[var(--ink-secondary)]">
+            {post.Excerpt}
+          </p>
+        </div>
 
-        {/* Footer: Ink-Framed Cast Avatars + Date + Read CTA */}
-        <footer className="mt-auto flex items-center justify-between gap-2 border-t-2 border-dashed border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--ink-muted)]">
-          <div className="flex items-center gap-2.5">
+        {/* Footer: Ink-Framed Cast Avatars + Date + Comic Page-Turn CTA */}
+        <footer className="relative z-1 mt-auto flex items-center justify-between gap-2 border-t-2 border-[var(--panel-border)] pt-3 text-xs text-[var(--ink-muted)]">
+          <div className="flex items-center gap-2">
             <div className="flex -space-x-2" aria-label="ตัวละครร่วมเล่าเรื่อง: อากงชัย น้องภีม น้องมิวนิค">
               <img
                 src="/brand/avatar-ahgong.webp"
@@ -117,8 +130,8 @@ export function StoryCard({ post, priority = false }: StoryCardProps) {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium">
-              <span>{formatThaiDate(post.Published_Date)}</span>
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold">
+              <span>{formatThaiDate(post.Published_Date, true)}</span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3 w-3" aria-hidden="true" />
@@ -128,11 +141,10 @@ export function StoryCard({ post, priority = false }: StoryCardProps) {
           </div>
 
           <span
-            className="inline-flex shrink-0 items-center gap-1 font-bold text-[var(--ink-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--accent-amber-ink)]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-[3px] border border-[var(--panel-border)] bg-[var(--accent-amber-soft)] px-2 py-0.5 font-extrabold text-[var(--ink-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-amber-300 group-hover:text-stone-950"
             aria-hidden="true"
           >
-            <span>เปิดอ่าน</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <span>เปิดอ่าน ▸</span>
           </span>
         </footer>
       </div>

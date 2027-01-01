@@ -1,23 +1,35 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
-const STORAGE_KEY = 'gongshare-color-scheme';
+const STORAGE_KEY = 'gongshare-theme-v2';
 
-function getSystemScheme(): 'light' | 'dark' {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+function readTheme(): 'light' | 'dark' {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
 }
 
-function applyScheme(stored: string | null) {
+function applyScheme(theme: 'light' | 'dark') {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (!meta) return;
-  meta.content = stored === 'light' || stored === 'dark' ? stored : 'light dark';
+  if (meta) meta.content = theme;
+  document.documentElement.dataset.theme = theme;
 }
 
 export function ThemeToggle() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => readTheme());
+
+  useEffect(() => {
+    applyScheme(theme);
+  }, [theme]);
+
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) {
-        applyScheme(e.newValue);
+        const next = e.newValue === 'dark' ? 'dark' : 'light';
+        setTheme(next);
+        applyScheme(next);
       }
     };
     window.addEventListener('storage', onStorage);
@@ -25,45 +37,33 @@ export function ThemeToggle() {
   }, []);
 
   const handleToggle = () => {
-    let currentStored: string | null = null;
+    const next: 'light' | 'dark' = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
     try {
-      currentStored = localStorage.getItem(STORAGE_KEY);
-    } catch {
-      currentStored = null;
-    }
-
-    const system = getSystemScheme();
-    const currentlyRendered =
-      currentStored === 'light' || currentStored === 'dark' ? currentStored : system;
-    const target: 'light' | 'dark' = currentlyRendered === 'dark' ? 'light' : 'dark';
-
-    const nextStored = target === system ? null : target;
-    try {
-      if (nextStored) {
-        localStorage.setItem(STORAGE_KEY, nextStored);
+      if (next === 'dark') {
+        localStorage.setItem(STORAGE_KEY, 'dark');
       } else {
         localStorage.removeItem(STORAGE_KEY);
       }
     } catch {
       // Ignore storage errors
     }
-    applyScheme(nextStored);
+    applyScheme(next);
   };
 
   return (
     <button
       type="button"
       onClick={handleToggle}
-      aria-label="สลับโหมดสว่างหรือโหมดมืด"
-      title="สลับโหมดสว่าง / โหมดมืด"
-      className="comic-badge-ink inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+      aria-label={theme === 'dark' ? 'สลับเป็นโหมดสว่าง (กระดาษมังงะ)' : 'สลับเป็นโหมดมืด'}
+      title={theme === 'dark' ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด'}
+      className="comic-badge-ink inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[4px] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
     >
-      <span className="theme-icon-sun" aria-hidden="true">
-        <Sun className="h-4 w-4" />
-      </span>
-      <span className="theme-icon-moon" aria-hidden="true">
-        <Moon className="h-4 w-4" />
-      </span>
+      {theme === 'dark' ? (
+        <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+      ) : (
+        <Moon className="h-4 w-4" aria-hidden="true" />
+      )}
     </button>
   );
 }

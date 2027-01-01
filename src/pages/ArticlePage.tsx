@@ -17,6 +17,7 @@ import { fetchArticleContent } from '../lib/data';
 import { htmlToSimpleMarkdown, parseGongshareMarkdown } from '../lib/articleParser';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl } from '../lib/format';
 import { InlineRichText } from '../components/InlineRichText';
+import { MangaBubble } from '../components/MangaBubble';
 import { StoryCard } from '../components/StoryCard';
 
 interface ArticlePageProps {
@@ -456,41 +457,15 @@ export function ArticlePage({ dataset }: ArticlePageProps) {
                       );
                     }
 
-                    /* Authentic Manga Speech Bubble Dialogue Callout! */
+                    /* Authentic Creative Manga Speech Bubble Dialogue Callout! */
                     if (block.type === 'dialogue' && block.speaker) {
-                      const sp = SPEAKER_META[block.speaker];
                       return (
-                        <aside
+                        <MangaBubble
                           key={idx}
-                          aria-label={`บทสนทนาของ ${sp.name}`}
-                          className={`dialogue-callout ${sp.className}`}
-                        >
-                          <div className="dialogue-avatar-frame h-14 w-14">
-                            <img
-                              src={sp.avatar}
-                              alt={sp.name}
-                              width={56}
-                              height={56}
-                              loading="lazy"
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <div className="dialogue-bubble">
-                            <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                              <span
-                                className={`rounded border px-2 py-0.5 text-[11px] font-bold ${sp.badgeClass}`}
-                              >
-                                {sp.name}
-                              </span>
-                              <span className="text-xs font-medium text-[var(--ink-muted)]">
-                                {sp.role}
-                              </span>
-                            </div>
-                            <p className="!mb-0 text-[0.98em] leading-[1.82] text-[var(--ink-primary)]">
-                              <InlineRichText text={block.text || ''} />
-                            </p>
-                          </div>
-                        </aside>
+                          speaker={block.speaker}
+                          mood={block.mood}
+                          text={block.text || ''}
+                        />
                       );
                     }
 

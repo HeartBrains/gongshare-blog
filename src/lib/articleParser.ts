@@ -1,4 +1,4 @@
-import type { ArticleBlock, ParsedArticle } from '../types';
+import type { ArticleBlock, DialogueMood, ParsedArticle } from '../types';
 
 function slugifyHeading(text: string, idx: number): string {
   const clean = text
@@ -15,48 +15,63 @@ function stripOuterBold(text: string): string {
   return text.replace(/^\*\*(.+)\*\*$/, '$1').trim();
 }
 
-function detectSpeaker(paragraph: string): 'ahgong' | 'pheem' | 'munich' | null {
-  const hasQuote = /["“”«»]/.test(paragraph) || /ครับ|ลูก|หลาน/.test(paragraph);
-  if (!hasQuote) return null;
-
-  // Explicit speaker lead or primary quoted dialogue
+function detectDialogue(
+  paragraph: string
+): { speaker: 'ahgong' | 'pheem' | 'munich'; mood: DialogueMood } | null {
   const p = paragraph.trim();
-  // Short or direct spoken exchange where character is clearly speaking
-  if (p.length > 520) return null;
+  if (p.length > 560) return null;
 
-  const isPheem =
-    /(?:^["“]|น้องภีม|ภีม\s*(?:ถาม|ร้อง|พูด|เอ่ย|ตาโต|หัวเราะ|กระโดด|สงสัย|พูดขึ้น|รีบถาม))/.test(p) &&
-    /(?:น้องภีม|ภีม)/.test(p);
-  const isMunich =
-    /(?:^["“]|น้องมิวนิค|มิวนิค\s*(?:ถาม|ร้อง|พูด|เอ่ย|ตาโต|หัวเราะ|พยักหน้า|สงสัย|เอียงคอ|หันมา))/.test(p) &&
-    /(?:น้องมิวนิค|มิวนิค)/.test(p);
-  const isAhGong =
-    /(?:อากง(?:ชัย)?\s*(?:ยิ้ม|หัวเราะ|ตอบ|อธิบาย|เล่า|เฉลย|พูด|เสริม|พยักหน้า|หยิบ|หันมา|ฝาก|ชี้)|["“][^"”]*(?:หลาน|ลูกเอ๊ย|อากง)[^"”]*["”])/.test(
-      p
-    );
+  const hasQuote = /["“”«»]/.test(p);
+  const hasConversationalCue = /ครับ|ลูกเอ๊ย|หลานรัก|หลานๆ|โอ้โห|ว้าว/.test(p);
+  if (!hasQuote && !hasConversationalCue) return null;
 
-  // If paragraph opens directly with a child quote mentioning "อากง"
-  if (/^["“]/.test(p)) {
-    if (/(?:น้องภีม|ภีม)/.test(p)) return 'pheem';
-    if (/(?:น้องมิวนิค|มิวนิค)/.test(p)) return 'munich';
-    if (/อากงครับ|อากงๆ|อากงขา/.test(p)) return 'pheem';
-    if (/(?:อากง|หลาน|ลูก)/.test(p)) return 'ahgong';
+  let speaker: 'ahgong' | 'pheem' | 'munich' | null = null;
+
+  // Check if paragraph opens directly with a quote (or italic quote *"..."*)
+  if (/^\*?["“]/.test(p)) {
+    if (/(?:น้องภีม|ภีม)/.test(p)) speaker = 'pheem';
+    else if (/(?:น้องมิวนิค|มิวนิค)/.test(p)) speaker = 'munich';
+    else if (/อากงครับ|อากงๆ|อากงขา/.test(p)) speaker = 'pheem';
+    else if (/(?:อากง|หลาน|ลูก)/.test(p)) speaker = 'ahgong';
   }
 
-  // Prioritize the character who starts the sentence
-  const first30 = p.slice(0, 40);
-  if (/น้องภีม|ภีม/.test(first30) && /["“]/.test(p)) return 'pheem';
-  if (/น้องมิวนิค|มิวนิค/.test(first30) && /["“]/.test(p)) return 'munich';
-  if (/อากง/.test(first30) && /["“]/.test(p)) return 'ahgong';
-
-  // Fallback for single-character dialogue paragraphs
-  const mentions = [isAhGong, isPheem, isMunich].filter(Boolean).length;
-  if (mentions === 1) {
-    if (isPheem && /["“]/.test(p)) return 'pheem';
-    if (isMunich && /["“]/.test(p)) return 'munich';
-    if (isAhGong && /["“]/.test(p)) return 'ahgong';
+  // Check leading character subject within first 48 chars
+  if (!speaker && hasQuote) {
+    const lead = p.slice(0, 48);
+    if (/น้องภีม|ภีม/.test(lead)) speaker = 'pheem';
+    else if (/น้องมิวนิค|มิวนิค/.test(lead)) speaker = 'munich';
+    else if (/อากง/.test(lead)) speaker = 'ahgong';
   }
-  return null;
+
+  // Fallback for single-character quoted speech
+  if (!speaker && hasQuote) {
+    const hasPheem = /น้องภีม|ภีม/.test(p);
+    const hasMunich = /น้องมิวนิค|มิวนิค/.test(p);
+    const hasAhGong = /อากง/.test(p);
+    if (hasPheem && !hasMunich && /ถาม|ร้อง|พูด|ตาโต|หัวเราะ|กระโดด|สงสัย/.test(p)) {
+      speaker = 'pheem';
+    } else if (hasMunich && !hasPheem && /ถาม|ร้อง|พูด|ตาโต|หัวเราะ|พยักหน้า|สงสัย|เอียงคอ|หันมา/.test(p)) {
+      speaker = 'munich';
+    } else if (hasAhGong && /ยิ้ม|หัวเราะ|ตอบ|อธิบาย|เล่า|เฉลย|พูด|เสริม|ฝากข้อคิด/.test(p)) {
+      speaker = 'ahgong';
+    }
+  }
+
+  if (!speaker) return null;
+
+  // Determine expressive Manga/Comic bubble mood!
+  let mood: DialogueMood = 'warm';
+  if (/!|โอ้โห|ว้าว|สุดยอด|เจ๋ง/.test(p) && speaker !== 'ahgong') {
+    mood = 'shout';
+  } else if (/\?|ทำไม|ยังไง|ตรงไหน|เหรอครับ|ไหมครับ/.test(p)) {
+    mood = speaker === 'munich' ? 'dreamy' : 'question';
+  } else if (speaker === 'munich') {
+    mood = 'dreamy';
+  } else if (speaker === 'pheem') {
+    mood = 'shout';
+  }
+
+  return { speaker, mood };
 }
 
 export function parseGongshareMarkdown(markdown: string, articleTitle: string): ParsedArticle {
@@ -77,20 +92,20 @@ export function parseGongshareMarkdown(markdown: string, articleTitle: string): 
       continue;
     }
 
-    // Skip metadata summary line duplicated from Google Doc header
     if (/^\*\*หมวดหมู่:\*\*/.test(raw) && raw.includes('ผู้เขียน:')) {
       i++;
       continue;
     }
 
-    // Headings (# / ## / ###)
     const hMatch = raw.match(/^(#{1,3})\s+(.+)$/);
     if (hMatch) {
       const levelRaw = hMatch[1].length;
       const cleanTitle = stripOuterBold(hMatch[2].trim());
 
-      // Skip the very first H1 if it duplicates the article title shown in hero
-      if (!skippedFirstTitle && (levelRaw === 1 || cleanTitle.slice(0, 24) === articleTitle.slice(0, 24))) {
+      if (
+        !skippedFirstTitle &&
+        (levelRaw === 1 || cleanTitle.slice(0, 24) === articleTitle.slice(0, 24))
+      ) {
         skippedFirstTitle = true;
         i++;
         continue;
@@ -112,7 +127,6 @@ export function parseGongshareMarkdown(markdown: string, articleTitle: string): 
       continue;
     }
 
-    // Bullet or numbered list
     const isUl = /^[-*•]\s+/.test(raw);
     const isOl = /^\d+\.\s+/.test(raw);
     if (isUl || isOl) {
@@ -130,7 +144,10 @@ export function parseGongshareMarkdown(markdown: string, articleTitle: string): 
           } else {
             const bareUrl = itemText.match(/(https?:\/\/\S+)/);
             if (bareUrl) {
-              references.push({ label: itemText.replace(bareUrl[1], '').trim() || bareUrl[1], url: bareUrl[1] });
+              references.push({
+                label: itemText.replace(bareUrl[1], '').trim() || bareUrl[1],
+                url: bareUrl[1],
+              });
             }
           }
         } else {
@@ -144,7 +161,6 @@ export function parseGongshareMarkdown(markdown: string, articleTitle: string): 
       continue;
     }
 
-    // If inside references section and plain link paragraph
     if (inReferences) {
       const linkMatch = raw.match(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/);
       if (linkMatch) {
@@ -154,7 +170,6 @@ export function parseGongshareMarkdown(markdown: string, articleTitle: string): 
       continue;
     }
 
-    // Advisory / editorial note starting with *(หมายเหตุ:
     if (/^\*?\(หมายเหตุ/.test(raw)) {
       const cleanNote = raw.replace(/^\*|\*$/g, '').trim();
       blocks.push({ type: 'note', text: cleanNote });
@@ -162,10 +177,14 @@ export function parseGongshareMarkdown(markdown: string, articleTitle: string): 
       continue;
     }
 
-    // Regular paragraph — check if it's a Character Dialogue Callout!
-    const speaker = detectSpeaker(raw);
-    if (speaker) {
-      blocks.push({ type: 'dialogue', speaker, text: raw });
+    const dlg = detectDialogue(raw);
+    if (dlg) {
+      blocks.push({
+        type: 'dialogue',
+        speaker: dlg.speaker,
+        mood: dlg.mood,
+        text: raw,
+      });
     } else {
       blocks.push({ type: 'paragraph', text: raw });
     }
@@ -175,11 +194,6 @@ export function parseGongshareMarkdown(markdown: string, articleTitle: string): 
   return { headings, blocks, references };
 }
 
-/**
- * Fallback parser if live Google Docs /export?format=html is returned directly.
- * Converts clean Google Docs HTML into plain markdown-like lines so our rich
- * Character Dialogue Callout & TOC pipeline works identically in live mode too.
- */
 export function htmlToSimpleMarkdown(html: string): string {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
