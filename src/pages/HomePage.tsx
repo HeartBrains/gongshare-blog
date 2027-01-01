@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Images,
   LayoutGrid,
   List,
   RefreshCw,
@@ -174,11 +176,10 @@ export function HomePage({
 
   return (
     <main>
-      {/* 1. AUTHENTIC MANGA KOMA-WARI × COMIC HERO SPREAD */}
+      {/* 1. AUTHENTIC MANGA KOMA-WARI × COMIC HERO MASTHEAD */}
       <section className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-13">
-          {/* Left Editorial Masthead & Sharp Comic Filter Tabs */}
-          <div className="min-w-0 lg:col-span-6">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+          <div className="min-w-0 max-w-4xl">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="comic-caption px-3 py-1 font-mono-label text-[11px] uppercase">
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,7 +197,7 @@ export function HomePage({
               ให้หลานๆ ฟัง
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-[1.82] text-[var(--ink-secondary)] sm:text-[1.06rem]">
+            <p className="mt-4 max-w-2xl text-base leading-[1.82] text-[var(--ink-secondary)] sm:text-[1.06rem]">
               รวมเรื่องเล่าจากสารคดี YouTube วิทยาศาสตร์ สุขภาพ และเทคโนโลยีอนาคต
               ถ่ายทอดผ่านช่องการ์ตูนและบทสนทนาอบอุ่นระหว่าง <strong>อากงชัย</strong> กับ{' '}
               <strong>น้องภีม &amp; น้องมิวนิค</strong> — อ่านง่าย สนุก จบใน 5 นาที
@@ -239,29 +240,64 @@ export function HomePage({
               })}
             </div>
           </div>
-
-          {/* Right Live Gallery 5-Image Carousel inside Manga Page Sheet */}
-          <div className="min-w-0 lg:col-span-6">
-            <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
-          </div>
         </div>
       </section>
 
-      {/* 1.5 GONGSHARE PODCAST CAROUSEL (Overview + per-section filtered carousel) */}
-      {homePodcastCarousel && (
-        <PodcastCarousel
-          episodes={homePodcastCarousel.episodes}
-          title={homePodcastCarousel.title}
-          viewAllHref={homePodcastCarousel.viewAllHref}
-        />
-      )}
-
-      {/* 1.8 DAILY MANGA × COMIC SOCIAL FEED CAROUSEL */}
+      {/* 1.5 DAILY MANGA × COMIC SOCIAL FEED CAROUSEL (Above ภาพเหตุการณ์สำคัญ) */}
       {homeSocialFeed && (
         <SocialFeedCarousel
           posts={homeSocialFeed.items}
           title={homeSocialFeed.title}
           viewAllHref={homeSocialFeed.viewAllHref}
+        />
+      )}
+
+      {/* 1.7 MONTHLY MAJOR EVENTS GALLERY (Shown only on ทุกช่อง overview) */}
+      {!isFiltering && (
+        <section
+          aria-labelledby="events-gallery-heading"
+          className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]"
+        >
+          <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-10">
+            <div className="min-w-0 lg:col-span-5">
+              <span className="comic-caption mb-3 px-3 py-1 font-mono-label text-[11px]">
+                <Images className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>แกลเลอรีประจำเดือน</span>
+              </span>
+              <h2
+                id="events-gallery-heading"
+                className="headline-section text-[var(--ink-primary)]"
+              >
+                ภาพเหตุการณ์สำคัญบ้านอากง
+              </h2>
+              <p className="mt-2.5 text-sm leading-[1.78] text-[var(--ink-secondary)] sm:text-base">
+                บันทึกภาพเหตุการณ์เด่นประจำเดือนของอากงชัย น้องภีม และน้องมิวนิค
+                คัดเลือก 5 ภาพล่าสุดจากแกลเลอรี พร้อมดูย้อนหลังได้ทุกเดือน
+              </p>
+              <div className="mt-4">
+                <Link
+                  to="/gallery"
+                  className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 hover:text-stone-950"
+                >
+                  <span>เปิดดูแกลเลอรีทั้งหมด</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="min-w-0 lg:col-span-7">
+              <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 1.9 GONGSHARE PODCAST CAROUSEL (Overview + per-section filtered carousel) */}
+      {homePodcastCarousel && (
+        <PodcastCarousel
+          episodes={homePodcastCarousel.episodes}
+          title={homePodcastCarousel.title}
+          viewAllHref={homePodcastCarousel.viewAllHref}
         />
       )}
 
