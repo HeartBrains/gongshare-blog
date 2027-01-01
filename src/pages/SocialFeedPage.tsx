@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Check,
   Columns2,
+  GalleryHorizontalEnd,
   Headphones,
   Newspaper,
   Rows3,
@@ -15,6 +16,7 @@ import {
 import type { ChannelAccent, PodcastsDataset, SocialFeedDataset } from '../types';
 import { getAccentClasses, runViewTransition } from '../lib/format';
 import { MangaComicFeedCard } from '../components/MangaComicFeedCard';
+import { SocialFeedCarousel } from '../components/SocialFeedCarousel';
 
 interface SocialFeedPageProps {
   socialFeed: SocialFeedDataset;
@@ -41,7 +43,7 @@ export function SocialFeedPage({ socialFeed, podcasts }: SocialFeedPageProps) {
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [query, setQuery] = useState('');
-  const [layoutCols, setLayoutCols] = useState<'two' | 'single'>('two');
+  const [layoutCols, setLayoutCols] = useState<'carousel' | 'two' | 'single'>('two');
   const [pageLinkCopied, setPageLinkCopied] = useState(false);
 
   const highlightedId = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
@@ -282,14 +284,28 @@ export function SocialFeedPage({ socialFeed, podcasts }: SocialFeedPageProps) {
 
               <div
                 role="group"
-                aria-label="รูปแบบคอลัมน์บนหน้าจอใหญ่"
-                className="hidden rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-canvas)] p-0.5 lg:inline-flex"
+                aria-label="รูปแบบการแสดงผลการ์ด"
+                className="inline-flex shrink-0 rounded-lg border-2 border-[var(--panel-border)] bg-[var(--bg-canvas)] p-0.5"
               >
+                <button
+                  type="button"
+                  onClick={() => setLayoutCols('carousel')}
+                  aria-pressed={layoutCols === 'carousel'}
+                  aria-label="แสดงแบบ Carousel เลื่อนซ้ายขวา"
+                  title="แสดงแบบ Carousel เลื่อนซ้ายขวา"
+                  className={`cursor-pointer rounded-md p-1.5 ${
+                    layoutCols === 'carousel'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <GalleryHorizontalEnd className="h-4 w-4" aria-hidden="true" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setLayoutCols('two')}
                   aria-pressed={layoutCols === 'two'}
-                  aria-label="แสดง 2 คอลัมน์"
+                  aria-label="แสดงแบบตาราง 2 คอลัมน์"
                   title="แสดงแบบ 2 คอลัมน์"
                   className={`cursor-pointer rounded-md p-1.5 ${
                     layoutCols === 'two'
@@ -305,7 +321,7 @@ export function SocialFeedPage({ socialFeed, podcasts }: SocialFeedPageProps) {
                   aria-pressed={layoutCols === 'single'}
                   aria-label="แสดง 1 คอลัมน์ขนาดใหญ่"
                   title="แสดงแบบ 1 คอลัมน์อ่านเต็มตา"
-                  className={`cursor-pointer rounded-md p-1.5 ${
+                  className={`hidden cursor-pointer rounded-md p-1.5 lg:inline-flex ${
                     layoutCols === 'single'
                       ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -363,6 +379,18 @@ export function SocialFeedPage({ socialFeed, podcasts }: SocialFeedPageProps) {
               ดูการ์ตูนทั้งหมด ({socialFeed.data.length} แผ่น)
             </button>
           </div>
+        ) : layoutCols === 'carousel' ? (
+          <SocialFeedCarousel
+            posts={filteredPosts}
+            title={
+              selectedCategory === 'all'
+                ? 'เลื่อนชมการ์ตูนข่าวรายวันทั้งหมด'
+                : `หมวด: ${selectedCategory}`
+            }
+            headingId="social-feed-page-carousel-heading"
+            embedded
+            onSelectCategory={handleSelectCategory}
+          />
         ) : (
           <div
             className={

@@ -144,7 +144,7 @@ export function FamilyProfileModal({
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <span className="border-2 border-stone-950 bg-amber-400 px-2 py-0.5 font-mono-label text-[10px] font-black text-stone-950 shadow-[2px_2px_0_#15120f]">
-                    {ahgong.characterId} · {ahgong.age}
+                    {ahgong.characterId}
                   </span>
                   <span className="text-xs font-extrabold text-stone-900">
                     {ahgong.role}
@@ -247,7 +247,7 @@ export function FamilyProfileModal({
                             isPheem ? 'bg-sky-400 text-stone-950' : 'bg-rose-500 text-white'
                           }`}
                         >
-                          {kid.characterId} · {kid.age}
+                          {kid.characterId}
                         </span>
                         <h3 className="font-display mt-1 text-base leading-tight font-bold text-stone-950">
                           <span className="whitespace-nowrap">{kid.nameTh}</span>{' '}

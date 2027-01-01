@@ -268,7 +268,7 @@ export function MangaComicFeedCard({
 
       {/* 5. Companion Editorial Caption & Usability Action Bar */}
       {showStoryMeta && (
-        <div className="mt-3 flex flex-1 flex-col rounded-xl border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] p-3.5 shadow-[3px_3px_0_var(--ink-shadow-color)] sm:p-4">
+        <div className="relative mt-3 flex flex-1 flex-col rounded-xl border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] p-3.5 shadow-[3px_3px_0_var(--ink-shadow-color)] sm:p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               {onSelectCategory ? (

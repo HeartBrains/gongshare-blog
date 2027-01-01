@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
   List,
-  Newspaper,
   RefreshCw,
   Search,
   Sparkles,
@@ -26,7 +24,7 @@ import { formatThaiDate, getAccentClasses, getCoverImageUrl, runViewTransition }
 import { StoryCard } from '../components/StoryCard';
 import { PodcastCarousel } from '../components/PodcastCarousel';
 import { HeroGalleryCarousel } from '../components/HeroGalleryCarousel';
-import { MangaComicFeedCard } from '../components/MangaComicFeedCard';
+import { SocialFeedCarousel } from '../components/SocialFeedCarousel';
 
 interface HomePageProps {
   dataset: BlogsDataset;
@@ -161,16 +159,14 @@ export function HomePage({
       );
       if (!matching.length) return null;
       return {
-        items: matching.slice(0, 2),
-        totalCount: matching.length,
-        title: src ? `การ์ตูนข่าว 3 ช่อง · ${src.shortLabel}` : 'ฟีดการ์ตูนข่าวรายวัน',
+        items: matching,
+        title: src ? `ฟีดการ์ตูนข่าว · ${src.shortLabel}` : 'ฟีดการ์ตูนข่าวรายวันอากงแชร์',
         viewAllHref: `/feed?category=${encodeURIComponent(matching[0].category)}`,
       };
     }
 
     return {
-      items: all.slice(0, 2),
-      totalCount: all.length,
+      items: all,
       title: 'ฟีดการ์ตูนข่าวรายวันอากงแชร์',
       viewAllHref: '/feed',
     };
@@ -197,13 +193,13 @@ export function HomePage({
               อากงเล่าเรื่องโลกและ{' '}
               <span className="comic-marker-highlight">อนาคตไทย</span>
               <br />
-              ให้หลาน 5 ขวบฟัง
+              ให้หลานๆ ฟัง
             </h1>
 
             <p className="mt-4 max-w-xl text-base leading-[1.82] text-[var(--ink-secondary)] sm:text-[1.06rem]">
               รวมเรื่องเล่าจากสารคดี YouTube วิทยาศาสตร์ สุขภาพ และเทคโนโลยีอนาคต
-              ถ่ายทอดผ่านช่องการ์ตูนและบทสนทนาอบอุ่นระหว่าง <strong>อากงชัย (70 ปี)</strong> กับ{' '}
-              <strong>น้องภีม &amp; น้องมิวนิค (5 ขวบ)</strong> — อ่านง่าย สนุก จบใน 5 นาที
+              ถ่ายทอดผ่านช่องการ์ตูนและบทสนทนาอบอุ่นระหว่าง <strong>อากงชัย</strong> กับ{' '}
+              <strong>น้องภีม &amp; น้องมิวนิค</strong> — อ่านง่าย สนุก จบใน 5 นาที
             </p>
 
             {/* Sharp Inked Channel Filter Buttons */}
@@ -260,52 +256,13 @@ export function HomePage({
         />
       )}
 
-      {/* 1.8 DAILY MANGA × COMIC SOCIAL FEED HIGHLIGHT (Modeled after asoulo.com Daily Feed + JOB-002) */}
+      {/* 1.8 DAILY MANGA × COMIC SOCIAL FEED CAROUSEL */}
       {homeSocialFeed && (
-        <section
-          aria-labelledby="social-feed-featured-heading"
-          className="social-feed-backdrop border-b-[2.5px] border-[var(--panel-border)]"
-        >
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border-2 border-[var(--panel-border)] bg-rose-500 px-2.5 py-0.5 font-mono-label text-[11px] font-black text-white shadow-[2px_2px_0_var(--ink-shadow-color)]">
-                  <Newspaper className="h-3 w-3" aria-hidden="true" />
-                  <span>SOCIAL FEED</span>
-                </span>
-                <h2
-                  id="social-feed-featured-heading"
-                  className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)] sm:text-xl"
-                >
-                  {homeSocialFeed.title}
-                </h2>
-                <span className="font-mono-label text-xs font-semibold text-[var(--ink-muted)]">
-                  ({homeSocialFeed.totalCount})
-                </span>
-              </div>
-
-              <Link
-                to={homeSocialFeed.viewAllHref}
-                className="comic-badge-ink inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-bold text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 hover:text-stone-950"
-              >
-                <span>ดูทั้งหมด</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div
-              className={
-                homeSocialFeed.items.length > 1
-                  ? 'grid grid-cols-1 gap-7 lg:grid-cols-2'
-                  : 'mx-auto max-w-2xl'
-              }
-            >
-              {homeSocialFeed.items.map((item) => (
-                <MangaComicFeedCard key={item.id} post={item} />
-              ))}
-            </div>
-          </div>
-        </section>
+        <SocialFeedCarousel
+          posts={homeSocialFeed.items}
+          title={homeSocialFeed.title}
+          viewAllHref={homeSocialFeed.viewAllHref}
+        />
       )}
 
       {/* 2. FEATURED TANKOBON SPOTLIGHT STRIP */}
