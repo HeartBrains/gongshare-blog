@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Headphones, Sparkles, X } from 'lucide-react';
+import { BookOpen, ChevronRight, Headphones, Sparkles, X } from 'lucide-react';
 import type { GongshareCharacter, GongshareSource } from '../types';
 
 interface FamilyProfileModalProps {
@@ -10,6 +10,11 @@ interface FamilyProfileModalProps {
   sources: GongshareSource[];
   totalPublished: number;
   totalPodcasts: number;
+}
+
+function formatCatchphrase(text: string) {
+  // Prevent orphan syllable break on "อากง" at the end of Thai catchphrases
+  return text.replace(/ครับอากง/g, 'ครับ\u00A0อากง');
 }
 
 export function FamilyProfileModal({
@@ -96,23 +101,24 @@ export function FamilyProfileModal({
       className="gongshare-modal"
       {...({ closedby: 'any' } as Record<string, string>)}
     >
-      <div className="manga-page-sheet max-h-[90dvh] overflow-y-auto overscroll-contain p-5 sm:p-6">
+      <div className="manga-page-sheet max-h-[90dvh] overflow-y-auto overscroll-contain p-4 sm:p-6">
         {/* Modal Header */}
-        <div className="mb-5 flex items-start justify-between gap-3 border-b-2 border-[var(--panel-border)] pb-3.5">
-          <div>
-            <span className="comic-caption mb-1.5 px-2.5 py-0.5 font-mono-label text-[10px] uppercase">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              <span>GONGSHARE FAMILY DOSSIER · อากง &amp; หลานๆ</span>
+        <div className="mb-4 flex items-start justify-between gap-3 border-b-2 border-[var(--panel-border)] pb-3.5 sm:mb-5">
+          <div className="min-w-0">
+            <span className="comic-caption mb-1.5 px-2.5 py-0.5 text-[11px]">
+              <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>ครอบครัวอากงแชร์ · แนะนำตัวละคร</span>
             </span>
             <h1
               id="family-profile-title"
-              className="font-display text-xl font-bold text-[var(--ink-primary)] sm:text-2xl"
+              className="font-display text-lg leading-snug font-bold text-[var(--ink-primary)] sm:text-2xl"
             >
-              รู้จักบ้านอากงแชร์ — อากงชัย &amp; สองหลานชาย
+              รู้จักบ้านอากงแชร์ —{' '}
+              <span className="whitespace-nowrap">อากงชัย &amp; สองหลานชาย</span>
             </h1>
           </div>
 
-          <form method="dialog">
+          <form method="dialog" className="shrink-0">
             <button
               type="submit"
               autoFocus
@@ -127,13 +133,13 @@ export function FamilyProfileModal({
         {/* Ah-Gong Lead Card */}
         {ahgong && (
           <div className="manga-panel-sm mb-5 overflow-hidden">
-            <div className="manga-speedlines flex flex-col gap-4 border-b-2 border-[var(--panel-border)] bg-amber-300/80 p-4 sm:flex-row sm:items-center">
+            <div className="manga-speedlines flex items-center gap-3.5 border-b-2 border-[var(--panel-border)] bg-amber-300/85 p-3.5 sm:gap-4 sm:p-4">
               <img
                 src={ahgong.avatar}
                 alt={ahgong.nameTh}
-                width={88}
-                height={88}
-                className="h-22 w-22 shrink-0 rounded-xl border-[2.5px] border-stone-950 bg-white object-cover shadow-[3px_3px_0_#15120f]"
+                width={84}
+                height={84}
+                className="h-18 w-18 shrink-0 rounded-xl border-[2.5px] border-stone-950 bg-white object-cover shadow-[3px_3px_0_#15120f] sm:h-21 sm:w-21"
               />
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -144,8 +150,8 @@ export function FamilyProfileModal({
                     {ahgong.role}
                   </span>
                 </div>
-                <h2 className="font-display text-xl font-bold text-stone-950">
-                  {ahgong.nameTh}{' '}
+                <h2 className="font-display text-lg leading-tight font-bold text-stone-950 sm:text-xl">
+                  <span className="whitespace-nowrap">{ahgong.nameTh}</span>{' '}
                   <span className="font-mono-label text-xs font-semibold text-stone-800">
                     ({ahgong.nameEn})
                   </span>
@@ -157,14 +163,33 @@ export function FamilyProfileModal({
             </div>
 
             <div className="space-y-3 bg-[var(--bg-surface)] p-4">
-              <p className="fukidashi-oval px-4 py-2.5 text-sm font-bold text-[var(--ink-primary)]">
-                {ahgong.catchphrase}
-              </p>
+              {/* Speech Bubble with Crisp Upward Pointer to Ah-Gong */}
+              <div className="relative mt-1">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 16"
+                  className="pointer-events-none absolute -top-[13px] left-7 z-10 h-3.5 w-6 overflow-visible"
+                >
+                  <path
+                    d="M 3 15 Q 9 8 11 2 Q 14 9 21 15 Z"
+                    fill="var(--accent-amber-soft)"
+                    stroke="var(--panel-border)"
+                    strokeWidth="2.4"
+                    strokeLinejoin="round"
+                  />
+                  <path d="M 4.5 15 L 19.5 15" stroke="var(--accent-amber-soft)" strokeWidth="3.5" />
+                </svg>
+                <p className="fukidashi-oval px-4 py-2.5 text-sm leading-relaxed font-bold text-[var(--ink-primary)]">
+                  {formatCatchphrase(ahgong.catchphrase)}
+                </p>
+              </div>
+
               <p className="text-xs leading-[1.75] text-[var(--ink-secondary)] sm:text-sm">
                 {ahgong.personality}
               </p>
+
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="font-mono-label mr-1 text-[10px] font-bold text-[var(--ink-muted)] uppercase">
+                <span className="mr-1 text-[11px] font-bold text-[var(--ink-muted)]">
                   หมวดถนัด:
                 </span>
                 {ahgong.pillars.map((pid) => {
@@ -175,9 +200,10 @@ export function FamilyProfileModal({
                       key={pid}
                       to={`/channel/${pid}`}
                       onClick={handleNavigate}
-                      className="rounded-[3px] border border-[var(--panel-border)] bg-[var(--accent-amber-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-amber-ink)] hover:bg-amber-300 hover:text-stone-950"
+                      className="inline-flex items-center gap-0.5 rounded-[4px] border border-[var(--panel-border)] bg-[var(--accent-amber-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-amber-ink)] transition-colors hover:bg-amber-300 hover:text-stone-950"
                     >
-                      {src.shortLabel} →
+                      <span>{src.shortLabel}</span>
+                      <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                     </Link>
                   );
                 })}
@@ -190,8 +216,8 @@ export function FamilyProfileModal({
         {grandkids.length > 0 && (
           <div className="mb-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="font-mono-label rounded border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[var(--ink-primary)] uppercase">
-                GRANDCHILDREN · ข้อมูลหลานๆ ({grandkids.length} คน)
+              <span className="rounded border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ink-primary)]">
+                สองหลานชายคู่หูตั้งคำถาม ({grandkids.length} คน)
               </span>
             </div>
 
@@ -205,7 +231,7 @@ export function FamilyProfileModal({
                   >
                     <div
                       className={`manga-speedlines flex items-center gap-3 border-b-2 border-[var(--panel-border)] p-3.5 ${
-                        isPheem ? 'bg-sky-300/80' : 'bg-rose-300/80'
+                        isPheem ? 'bg-sky-300/85' : 'bg-rose-300/85'
                       }`}
                     >
                       <img
@@ -223,31 +249,79 @@ export function FamilyProfileModal({
                         >
                           {kid.characterId} · {kid.age}
                         </span>
-                        <h3 className="font-display mt-1 text-base font-bold text-stone-950">
-                          {kid.nameTh}{' '}
+                        <h3 className="font-display mt-1 text-base leading-tight font-bold text-stone-950">
+                          <span className="whitespace-nowrap">{kid.nameTh}</span>{' '}
                           <span className="font-mono-label text-[11px] font-semibold text-stone-800">
                             ({kid.nameEn})
                           </span>
                         </h3>
-                        <p className="text-[11px] font-bold text-stone-900">{kid.role}</p>
+                        <p className="mt-0.5 text-[11px] font-bold text-stone-900">{kid.role}</p>
                       </div>
                     </div>
 
                     <div className="flex flex-1 flex-col gap-2.5 bg-[var(--bg-surface)] p-3.5">
-                      <p
-                        className={`px-3 py-2 text-xs leading-relaxed font-bold text-[var(--ink-primary)] ${
-                          isPheem ? 'fukidashi-burst' : 'fukidashi-cloud'
-                        }`}
-                      >
-                        {kid.catchphrase}
-                      </p>
+                      {/* Speech Bubble with Crisp Upward Pointer */}
+                      <div className="relative mt-1">
+                        {isPheem ? (
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 16"
+                            className="pointer-events-none absolute -top-[13px] left-6 z-10 h-3.5 w-6 overflow-visible"
+                          >
+                            <path
+                              d="M 4 15 L 12 2 L 20 15 Z"
+                              fill="var(--accent-sky-soft)"
+                              stroke="var(--panel-border)"
+                              strokeWidth="2.4"
+                              strokeLinejoin="round"
+                            />
+                            <path
+                              d="M 5.5 15 L 18.5 15"
+                              stroke="var(--accent-sky-soft)"
+                              strokeWidth="3.5"
+                            />
+                          </svg>
+                        ) : (
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 18"
+                            className="pointer-events-none absolute -top-[15px] left-6 z-10 h-4 w-6 overflow-visible"
+                          >
+                            <circle
+                              cx="10"
+                              cy="3.5"
+                              r="2"
+                              fill="var(--accent-coral-soft)"
+                              stroke="var(--panel-border)"
+                              strokeWidth="2"
+                            />
+                            <circle
+                              cx="13"
+                              cy="10.5"
+                              r="3.4"
+                              fill="var(--accent-coral-soft)"
+                              stroke="var(--panel-border)"
+                              strokeWidth="2.2"
+                            />
+                          </svg>
+                        )}
+
+                        <p
+                          className={`flex min-h-[3.5rem] items-center px-3.5 py-2.5 text-xs leading-relaxed font-bold text-[var(--ink-primary)] ${
+                            isPheem ? 'fukidashi-burst' : 'fukidashi-cloud'
+                          }`}
+                        >
+                          <span>{formatCatchphrase(kid.catchphrase)}</span>
+                        </p>
+                      </div>
+
                       <p className="text-xs font-semibold text-[var(--ink-primary)]">
                         {kid.tagline}
                       </p>
                       <p className="flex-1 text-xs leading-[1.7] text-[var(--ink-secondary)]">
                         {kid.personality}
                       </p>
-                      <div className="flex flex-wrap gap-1.5 border-t border-dashed border-[var(--border-subtle)] pt-2">
+                      <div className="flex flex-wrap gap-1.5 border-t border-dashed border-[var(--border-subtle)] pt-2.5">
                         {kid.pillars.map((pid) => {
                           const src = sourceMap.get(pid);
                           if (!src) return null;
@@ -256,9 +330,10 @@ export function FamilyProfileModal({
                               key={pid}
                               to={`/channel/${pid}`}
                               onClick={handleNavigate}
-                              className="rounded-[3px] border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-primary)] hover:bg-[var(--accent-amber-soft)]"
+                              className="inline-flex items-center gap-0.5 rounded-[4px] border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2 py-1 text-[11px] font-bold text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-amber-soft)]"
                             >
-                              {src.shortLabel} →
+                              <span>{src.shortLabel}</span>
+                              <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                             </Link>
                           );
                         })}
@@ -292,7 +367,8 @@ export function FamilyProfileModal({
               className="comic-badge-ink inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300"
             >
               <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>ฟัง Podcast อากง &amp; หลานๆ ▸</span>
+              <span>ฟัง Podcast อากง &amp; หลานๆ</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
