@@ -28,6 +28,15 @@
       "head_sampling_rate": 1
     }
   },
+  "kv_namespaces": [
+    {
+      "binding": "PODCAST_NOTIFY_KV",
+      "id": "b76341976a5142c99da2d0ed03e975c9"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  },
   "vars": {
     "SITE_URL": "https://gongshare.asoulo.com",
     "SHEET_ID": "1KHEA6HLf3WC4vdy0oDhKF8ccght1OqNFi0c28JKDUjk",

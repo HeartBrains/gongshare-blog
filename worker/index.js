@@ -8,6 +8,16 @@ import {
   loadPostsDataset,
   loadSocialFeedDataset,
 } from './sources.js';
+import {
+  KV_KEY_GROUPS,
+  checkAndNotifyNewPodcasts,
+  isNotifyAuthorized,
+  notifySingleEpisode,
+  parseTargetGroupIds,
+  readNotifiedState,
+  recordDiscoveredGroup,
+  verifyLineSignature,
+} from './lineNotify.js';
 
 function escAttr(str) {
   return String(str || '')
@@ -527,6 +537,180 @@ async function handleDynamicSeoPage(request, env) {
   }
 }
 
+async function handleApiLineNotifyPodcast(request, env) {
+  if (request.method !== 'POST') {
+    return jsonResponse(
+      { success: false, error: 'Method not allowed; use POST' },
+      { status: 405, cacheControl: 'no-store' }
+    );
+  }
+  if (!isNotifyAuthorized(request, env)) {
+    return jsonResponse(
+      { success: false, error: 'Unauthorized webhook secret' },
+      { status: 403, cacheControl: 'no-store' }
+    );
+  }
+
+  let body = {};
+  try {
+    const text = await request.text();
+    if (text.trim()) {
+      body = JSON.parse(text);
+    }
+  } catch {
+    return jsonResponse(
+      { success: false, error: 'Invalid JSON request body' },
+      { status: 400, cacheControl: 'no-store' }
+    );
+  }
+
+  const dryRun = Boolean(body.dryRun);
+  const force = Boolean(body.force);
+  const seedOnly = Boolean(body.seedOnly);
+  const to = typeof body.to === 'string' ? body.to : '';
+
+  // Direct episode payload push (works even when Google Sheet is Private!)
+  if (body.episode && typeof body.episode === 'object') {
+    const result = await notifySingleEpisode(env, body.episode, { force, dryRun, to });
+    console.log(
+      JSON.stringify({
+        event: 'podcast_line_webhook_direct',
+        episodeId: result.episodeId || null,
+        action: result.action || null,
+        success: result.success,
+      })
+    );
+    return jsonResponse(result, { status: result.status || 200, cacheControl: 'no-store' });
+  }
+
+  // Diff check or send specific episodeId from loaded dataset
+  const forceEpisodeId = typeof body.episodeId === 'string' ? body.episodeId.trim() : '';
+  const result = await checkAndNotifyNewPodcasts(env, {
+    trigger: 'webhook',
+    dryRun,
+    seedOnly,
+    forceEpisodeId,
+    to,
+  });
+
+  console.log(
+    JSON.stringify({
+      event: 'podcast_line_webhook_sync',
+      action: result.action || null,
+      syncMode: result.syncMode || null,
+      success: result.success,
+    })
+  );
+
+  return jsonResponse(result, { status: result.status || 200, cacheControl: 'no-store' });
+}
+
+async function handleApiLineStatus(request, env) {
+  if (!isNotifyAuthorized(request, env)) {
+    return jsonResponse(
+      { success: false, error: 'Unauthorized webhook secret' },
+      { status: 403, cacheControl: 'no-store' }
+    );
+  }
+
+  const kv = env?.PODCAST_NOTIFY_KV || null;
+  const state = await readNotifiedState(kv);
+  const discoveredGroups = kv ? (await kv.get(KV_KEY_GROUPS, { type: 'json' })) || [] : [];
+  const targetGroups = parseTargetGroupIds(env);
+
+  return jsonResponse(
+    {
+      success: true,
+      service: 'Gongshare LINE Podcast Notifier',
+      cronSchedule: '*/30 * * * *',
+      config: {
+        hasKvBinding: Boolean(kv),
+        hasLineAccessToken: Boolean(env?.LINE_CHANNEL_ACCESS_TOKEN),
+        hasLineChannelSecret: Boolean(env?.LINE_CHANNEL_SECRET),
+        hasWebhookSecret: Boolean(env?.LINE_WEBHOOK_SECRET || env?.CACHE_PURGE_TOKEN),
+        configuredGroupCount: targetGroups.length,
+        configuredGroupIdsMasked: targetGroups.map((id) =>
+          id.length > 8 ? `${id.slice(0, 4)}…${id.slice(-4)}` : '***'
+        ),
+      },
+      state: {
+        initialized: state.initialized,
+        notifiedCount: state.ids.length,
+        notifiedEpisodeIds: state.ids,
+        lastCheckedAt: state.lastCheckedAt,
+        lastNotifiedAt: state.lastNotifiedAt,
+        lastSyncMode: state.lastSyncMode,
+      },
+      discoveredGroups,
+    },
+    { cacheControl: 'no-store' }
+  );
+}
+
+async function handleApiLineWebhook(request, env) {
+  if (request.method === 'GET') {
+    return jsonResponse(
+      { success: true, service: 'Gongshare LINE Webhook Ready' },
+      { cacheControl: 'no-store' }
+    );
+  }
+  if (request.method !== 'POST') {
+    return jsonResponse(
+      { success: false, error: 'Method not allowed' },
+      { status: 405, cacheControl: 'no-store' }
+    );
+  }
+
+  const rawBody = await request.text();
+  const channelSecret = env?.LINE_CHANNEL_SECRET || '';
+  if (channelSecret) {
+    const sig = request.headers.get('x-line-signature') || '';
+    const valid = await verifyLineSignature(rawBody, sig, channelSecret);
+    if (!valid) {
+      return jsonResponse(
+        { success: false, error: 'Invalid LINE signature' },
+        { status: 401, cacheControl: 'no-store' }
+      );
+    }
+  }
+
+  let payload = {};
+  try {
+    payload = rawBody ? JSON.parse(rawBody) : {};
+  } catch {
+    return jsonResponse(
+      { success: false, error: 'Invalid JSON payload' },
+      { status: 400, cacheControl: 'no-store' }
+    );
+  }
+
+  const events = Array.isArray(payload.events) ? payload.events : [];
+  const kv = env?.PODCAST_NOTIFY_KV || null;
+  const captured = [];
+
+  for (const ev of events) {
+    if (ev?.source && (ev.source.groupId || ev.source.roomId)) {
+      const saved = await recordDiscoveredGroup(kv, ev.source, ev.type);
+      if (saved) captured.push(saved);
+    }
+  }
+
+  if (captured.length > 0) {
+    console.log(
+      JSON.stringify({
+        event: 'line_webhook_groups_captured',
+        count: captured.length,
+        groupIds: captured.map((c) => c.groupId),
+      })
+    );
+  }
+
+  return jsonResponse(
+    { success: true, receivedEvents: events.length, capturedGroups: captured.length },
+    { status: 200, cacheControl: 'no-store' }
+  );
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -537,8 +721,8 @@ export default {
         status: 204,
         headers: {
           'access-control-allow-origin': '*',
-          'access-control-allow-methods': 'GET, HEAD, OPTIONS',
-          'access-control-allow-headers': 'Content-Type, X-Cache-Token',
+          'access-control-allow-methods': 'GET, POST, HEAD, OPTIONS',
+          'access-control-allow-headers': 'Content-Type, X-Cache-Token, X-Webhook-Secret, Authorization',
         },
       });
     }
@@ -558,6 +742,15 @@ export default {
     }
     if (pathname === '/api/social-feed') {
       return handleApiSocialFeed(request, env);
+    }
+    if (pathname === '/api/line/notify-podcast') {
+      return handleApiLineNotifyPodcast(request, env);
+    }
+    if (pathname === '/api/line/status') {
+      return handleApiLineStatus(request, env);
+    }
+    if (pathname === '/api/line/webhook') {
+      return handleApiLineWebhook(request, env);
     }
     if (pathname === '/api/health') {
       return handleApiHealth(request, env);
@@ -587,5 +780,31 @@ export default {
     }
 
     return env.ASSETS.fetch(request);
+  },
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(
+      checkAndNotifyNewPodcasts(env, { trigger: 'cron' })
+        .then((result) => {
+          console.log(
+            JSON.stringify({
+              event: 'podcast_line_cron',
+              cron: controller?.cron || '*/30 * * * *',
+              action: result.action,
+              syncMode: result.syncMode,
+              success: result.success,
+              notifiedCount: Array.isArray(result.notified) ? result.notified.length : 0,
+            })
+          );
+        })
+        .catch((err) => {
+          console.error(
+            JSON.stringify({
+              event: 'podcast_line_cron_error',
+              message: err instanceof Error ? err.message : String(err),
+            })
+          );
+        })
+    );
   },
 };
