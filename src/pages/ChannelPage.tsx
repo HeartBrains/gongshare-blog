@@ -12,12 +12,12 @@ interface ChannelPageProps {
 }
 
 const CHANNEL_SCENES: Record<string, string> = {
-  'world-trends': '/brand/gongshare-hero-sofa.webp',
-  'thailand-future': '/brand/gongshare-hero-bangkok.webp',
-  'everyday-science': '/brand/gongshare-scene-kitchen.webp',
-  'wisdom-life': '/brand/gongshare-scene-stargazing.webp',
-  'clean-energy': '/brand/gongshare-scene-train.webp',
-  'family-stories': '/brand/gongshare-cast-lineup.webp',
+  'world-trends': '/brand/headers/header-world-trends.webp',
+  'thailand-future': '/brand/headers/header-thailand-future.webp',
+  'everyday-science': '/brand/headers/header-everyday-science.webp',
+  'wisdom-life': '/brand/headers/header-wisdom-life.webp',
+  'clean-energy': '/brand/headers/header-clean-energy.webp',
+  'family-stories': '/brand/headers/header-family-stories.webp',
 };
 
 export function ChannelPage({ dataset, podcasts }: ChannelPageProps) {
@@ -61,7 +61,7 @@ export function ChannelPage({ dataset, podcasts }: ChannelPageProps) {
   return (
     <main>
       <section className="gongshare-hero-backdrop border-b-2 border-[var(--panel-border)]">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-10">
           <div className="lg:col-span-7">
             <Link
               to="/"
@@ -87,14 +87,16 @@ export function ChannelPage({ dataset, podcasts }: ChannelPageProps) {
             </p>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="manga-panel overflow-hidden rounded-2xl p-2.5">
-              <img
-                src={CHANNEL_SCENES[source.id] || '/brand/gongshare-hero-bangkok.webp'}
-                alt={source.labelTh}
-                className="aspect-video w-full rounded-lg border-2 border-[var(--panel-border)] object-cover"
-              />
-            </div>
+          <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
+            <img
+              src={CHANNEL_SCENES[source.id] || '/brand/headers/header-thailand-future.webp'}
+              alt={`ภาพการ์ตูนลายเส้นหมวด ${source.labelTh}`}
+              width={900}
+              height={700}
+              fetchPriority="high"
+              decoding="async"
+              className="manga-header-art max-h-[250px] w-auto max-w-full object-contain sm:max-h-[290px]"
+            />
           </div>
         </div>
       </section>

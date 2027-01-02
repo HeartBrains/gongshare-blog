@@ -133,8 +133,8 @@ export function SocialFeedPage({ socialFeed, podcasts }: SocialFeedPageProps) {
   return (
     <main className="social-feed-backdrop min-h-dvh pb-16">
       {/* 1. SOCIAL FEED HERO HEADER */}
-      <section className="border-b-[2.5px] border-[var(--panel-border)] bg-[var(--bg-page)]/85 backdrop-blur-xs">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <section className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -180,8 +180,8 @@ export function SocialFeedPage({ socialFeed, podcasts }: SocialFeedPageProps) {
             </div>
           </div>
 
-          <div className="grid items-end gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-8">
+          <div className="grid items-center gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <h1 className="headline-hero text-[var(--ink-primary)]">
                 <span className="whitespace-nowrap">ฟีดการ์ตูนข่าวรายวัน</span>{' '}
                 <span className="comic-marker-highlight whitespace-nowrap">อากงแชร์ 3 ช่อง</span>
@@ -191,17 +191,29 @@ export function SocialFeedPage({ socialFeed, podcasts }: SocialFeedPageProps) {
                 <strong>3 ช่องจบ (70% Manga × 30% Comic)</strong> อ่านไวใน 1 นาที
                 และกดปุ่ม <strong>“✦ เล่าอีกครับ!”</strong> เพื่อฟังพอดแคสต์ตอนเต็มจากอากงชัยและหลานๆ ได้ทันที
               </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="manga-panel-sm inline-flex items-center gap-1.5 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)]">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                  <span>{socialFeed.total || socialFeed.data.length} แผ่นการ์ตูน</span>
+                </span>
+                <span className="manga-panel-sm inline-flex items-center gap-1.5 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)]">
+                  <Headphones className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
+                  <span>เชื่อมครบ 6 หมวดพอดแคสต์</span>
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 lg:col-span-4 lg:justify-end">
-              <span className="manga-panel-sm inline-flex items-center gap-1.5 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)]">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-                <span>{socialFeed.total || socialFeed.data.length} แผ่นการ์ตูน</span>
-              </span>
-              <span className="manga-panel-sm inline-flex items-center gap-1.5 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)]">
-                <Headphones className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
-                <span>เชื่อมครบ 6 หมวดพอดแคสต์</span>
-              </span>
+            <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
+              <img
+                src="/brand/headers/header-social-feed.webp"
+                alt="ภาพการ์ตูนลายเส้นฟีดการ์ตูนข่าวรายวันอากงชัยกับน้องภีมและน้องมิวนิค"
+                width={876}
+                height={696}
+                fetchPriority="high"
+                decoding="async"
+                className="manga-header-art max-h-[245px] w-auto max-w-full object-contain sm:max-h-[285px]"
+              />
             </div>
           </div>
         </div>
