@@ -590,11 +590,11 @@ function ArchiveRow({ post, index }: { post: GongsharePost; index: number }) {
 
   return (
     <article
-      className="story-card group flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+      className="story-card group flex flex-col gap-4 p-4 md:flex-row md:items-center md:gap-5 md:p-5"
       style={{ viewTransitionName: `row-${post.Post_ID.toLowerCase()}` }}
     >
       {/* Manga Spine Number Box */}
-      <div className="hidden w-12 shrink-0 flex-col items-center justify-center border-2 border-[var(--panel-border)] bg-[var(--accent-amber-soft)] py-2 text-center sm:flex">
+      <div className="hidden w-12 shrink-0 flex-col items-center justify-center border-2 border-[var(--panel-border)] bg-[var(--accent-amber-soft)] py-2 text-center lg:flex">
         <span className="text-[10px] font-black tracking-wider text-[var(--accent-amber-ink)]">
           ตอนที่
         </span>
@@ -603,11 +603,13 @@ function ArchiveRow({ post, index }: { post: GongsharePost; index: number }) {
         </span>
       </div>
 
-      {/* Sharp Ink-Bordered 16:9 Koma Thumbnail */}
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden border-2 border-[var(--panel-border)] bg-[var(--bg-surface-soft)] sm:w-44">
+      {/* Sharp Ink-Bordered 16:9 Koma Cover — matched to Featured (ตอนเด่นอากงแนะนำ) 360px size */}
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden border-2 border-[var(--panel-border)] bg-[var(--bg-surface-soft)] md:w-[300px] lg:w-[360px]">
         <img
-          src={getCoverImageUrl(post.Cover_Image_Url, 520)}
+          src={getCoverImageUrl(post.Cover_Image_Url, 760)}
           alt={post.Title_TH}
+          width={760}
+          height={428}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
@@ -624,7 +626,7 @@ function ArchiveRow({ post, index }: { post: GongsharePost; index: number }) {
 
       {/* Editorial Text */}
       <div className="min-w-0 flex-1">
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="font-mono-label border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--ink-primary)]">
             {post.Post_ID}
           </span>
@@ -655,18 +657,18 @@ function ArchiveRow({ post, index }: { post: GongsharePost; index: number }) {
           )}
         </div>
 
-        <h3 className="font-display text-base leading-[1.46] font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-amber-ink)] sm:text-lg">
+        <h3 className="font-display text-base leading-[1.46] font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-amber-ink)] sm:text-lg lg:text-[1.18rem]">
           <Link to={href} className="card-link">
             {post.Title_TH}
           </Link>
         </h3>
 
-        <p className="mt-1.5 line-clamp-2 text-sm leading-[1.72] text-[var(--ink-secondary)]">
+        <p className="mt-2 line-clamp-3 text-sm leading-[1.72] text-[var(--ink-secondary)]">
           {post.Excerpt}
         </p>
 
         {post.Tags.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {post.Tags.slice(0, 5).map((tag) => (
               <Link
                 key={tag}
