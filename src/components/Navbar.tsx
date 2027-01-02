@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Database, Headphones, HeartPulse, Images, Newspaper, Rss } from 'lucide-react';
+import { Headphones, HeartPulse, Images, Newspaper } from 'lucide-react';
 import type { GongshareSource } from '../types';
 import { getAccentClasses } from '../lib/format';
 import { ThemeToggle } from './ThemeToggle';
@@ -158,31 +158,6 @@ export function Navbar({
 
         {/* Right Comic Stamp Utilities */}
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            to="/sources"
-            className={`comic-badge-ink inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
-              location.pathname === '/sources'
-                ? 'bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
-                : 'bg-[var(--bg-surface)] text-[var(--ink-primary)]'
-            }`}
-            title="ดูฐานข้อมูล Google Sheets และสถานะระบบ"
-          >
-            <Database className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Sheets</span>
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-          </Link>
-
-          <a
-            href="/api/rss.xml"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="RSS Feed ของอากงแชร์"
-            title="RSS Feed"
-            className="comic-badge-ink inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]"
-          >
-            <Rss className="h-4 w-4" aria-hidden="true" />
-          </a>
-
           <ThemeToggle />
 
           <a
