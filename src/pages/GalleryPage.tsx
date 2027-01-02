@@ -22,6 +22,59 @@ interface GalleryPageProps {
 
 type OrientationFilter = 'all' | 'landscape' | 'portrait';
 
+function useMasonryColumns(orientation: OrientationFilter): number {
+  const getCount = useCallback(() => {
+    if (typeof window === 'undefined') return 3;
+    if (orientation === 'portrait' && window.matchMedia('(min-width: 1280px)').matches) return 4;
+    if (window.matchMedia('(min-width: 1024px)').matches) return 3;
+    if (window.matchMedia('(min-width: 640px)').matches) return 2;
+    return 1;
+  }, [orientation]);
+
+  const [cols, setCols] = useState<number>(getCount);
+
+  useEffect(() => {
+    setCols(getCount());
+    const queries = [
+      window.matchMedia('(min-width: 640px)'),
+      window.matchMedia('(min-width: 1024px)'),
+      window.matchMedia('(min-width: 1280px)'),
+    ];
+    const onChange = () => setCols(getCount());
+    for (const mq of queries) mq.addEventListener('change', onChange);
+    return () => {
+      for (const mq of queries) mq.removeEventListener('change', onChange);
+    };
+  }, [getCount]);
+
+  return cols;
+}
+
+function distributeMasonryColumns(
+  items: GalleryImage[],
+  columnCount: number
+): Array<Array<{ item: GalleryImage; originalIdx: number }>> {
+  const safeCols = Math.max(1, columnCount);
+  const columns: Array<Array<{ item: GalleryImage; originalIdx: number }>> = Array.from(
+    { length: safeCols },
+    () => []
+  );
+  const heights = new Array<number>(safeCols).fill(0);
+
+  items.forEach((item, originalIdx) => {
+    // Shortest-column placement keeps top items left-to-right and balances mixed portrait/landscape cards
+    let targetCol = 0;
+    for (let c = 1; c < safeCols; c += 1) {
+      if (heights[c] < heights[targetCol]) targetCol = c;
+    }
+    columns[targetCol].push({ item, originalIdx });
+    // Estimated relative card height (image ratio + text footer)
+    heights[targetCol] += item.orientation === 'portrait' ? 2.1 : 1.15;
+  });
+
+  return columns;
+}
+
 function deriveMonths(items: GalleryImage[], provided?: GalleryMonthSummary[]): GalleryMonthSummary[] {
   if (provided && provided.length > 0) return provided;
   const map = new Map<string, { monthKey: string; count: number; latestDate: string; dates: Set<string> }>();
@@ -59,6 +112,7 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const masonryCols = useMasonryColumns(orientation);
   const allItems = useMemo(() => gallery.data || [], [gallery.data]);
   const months = useMemo(() => deriveMonths(allItems, gallery.months), [allItems, gallery.months]);
 
@@ -504,124 +558,117 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                 </span>
               </div>
 
-              {/* Event Photo Grid */}
+              {/* Balanced Masonry Layout — displays both portrait & landscape photos uncropped */}
               <div
-                className={`grid gap-5 ${
-                  orientation === 'portrait'
-                    ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                    : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                }`}
+                className="grid items-start gap-5"
+                style={{ gridTemplateColumns: `repeat(${masonryCols}, minmax(0, 1fr))` }}
               >
-                {group.items.map((item, idx) => {
-                  const isPortrait = item.orientation === 'portrait';
-                  const dateLabel = formatThaiDate(item.eventDate || item.dateFolder);
-                  const aspectClass =
-                    orientation === 'portrait'
-                      ? 'aspect-[4/5]'
-                      : orientation === 'landscape'
-                        ? 'aspect-video'
-                        : 'aspect-[4/3]';
+                {distributeMasonryColumns(group.items, masonryCols).map((colItems, colIdx) => (
+                  <div key={`${group.monthKey}-col-${colIdx}`} className="flex min-w-0 flex-col gap-5">
+                    {colItems.map(({ item, originalIdx }) => {
+                      const isPortrait = item.orientation === 'portrait';
+                      const dateLabel = formatThaiDate(item.eventDate || item.dateFolder);
 
-                  return (
-                    <article
-                      key={item.id}
-                      id={`event-${item.id}`}
-                      className="manga-panel-sm group flex flex-col overflow-hidden rounded-2xl bg-[var(--bg-surface)] transition-transform duration-200 hover:-translate-y-1"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setActiveId(item.id)}
-                        aria-label={`เปิดดูภาพเต็ม: ${item.caption}${dateLabel ? ` วันที่ ${dateLabel}` : ''}`}
-                        className="relative block w-full cursor-pointer overflow-hidden border-b-2 border-[var(--panel-border)] bg-stone-950 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
-                      >
-                        <div className={`relative w-full overflow-hidden ${aspectClass}`}>
-                          <img
-                            src={getCoverImageUrl(item.url, 1080)}
-                            alt={item.caption}
-                            width={960}
-                            height={720}
-                            loading={idx < 3 ? undefined : 'lazy'}
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              const img = e.currentTarget;
-                              if (!img.dataset.fallback) {
-                                img.dataset.fallback = '1';
-                                img.src = '/brand/gongshare-hero-bangkok.webp';
-                              }
-                            }}
-                            className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] ${
-                              isPortrait ? 'object-top' : 'object-center'
-                            }`}
-                          />
-
-                          {/* Subtle top & bottom readability gradient */}
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-stone-950/65 to-transparent"
-                          />
-
-                          {/* Top-Left Prominent Thai Event Date Badge */}
-                          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 border-2 border-stone-950 bg-amber-300 px-2.5 py-0.5 text-[11px] font-black text-stone-950 shadow-[2px_2px_0_#15120f]">
-                            <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            <span>{dateLabel || 'ไม่ระบุวันที่'}</span>
-                          </span>
-
-                          {/* Top-Right Orientation Pill */}
-                          <span
-                            className={`absolute top-2.5 right-2.5 rounded border border-stone-950/80 px-2 py-0.5 font-mono-label text-[10px] font-black shadow-xs ${
-                              isPortrait
-                                ? 'bg-rose-400 text-stone-950'
-                                : 'bg-sky-300 text-stone-950'
-                            }`}
-                          >
-                            {isPortrait ? 'แนวตั้ง' : '16:9'}
-                          </span>
-
-                          {/* Bottom-Right Expand Cue */}
-                          <span className="absolute right-2.5 bottom-2 inline-flex items-center gap-1 rounded bg-stone-950/80 px-2 py-0.5 text-[10px] font-bold text-white opacity-90 transition-opacity group-hover:opacity-100">
-                            <Maximize2 className="h-3 w-3" aria-hidden="true" />
-                            <span>ดูเต็มจอ</span>
-                          </span>
-                        </div>
-                      </button>
-
-                      {/* Card Text Content */}
-                      <div className="flex flex-1 flex-col p-4">
-                        <h3 className="font-display text-base leading-snug font-bold text-[var(--ink-primary)]">
+                      return (
+                        <article
+                          key={item.id}
+                          id={`event-${item.id}`}
+                          className="manga-panel-sm group flex flex-col overflow-hidden rounded-2xl bg-[var(--bg-surface)] transition-transform duration-200 hover:-translate-y-1"
+                        >
                           <button
                             type="button"
                             onClick={() => setActiveId(item.id)}
-                            className="cursor-pointer text-left transition-colors hover:text-[var(--accent-amber-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+                            aria-label={`เปิดดูภาพเต็ม: ${item.caption}${dateLabel ? ` วันที่ ${dateLabel}` : ''}`}
+                            className="relative block w-full cursor-pointer overflow-hidden border-b-2 border-[var(--panel-border)] bg-stone-950 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
                           >
-                            {item.caption}
-                          </button>
-                        </h3>
+                            <div className="relative w-full overflow-hidden">
+                              <img
+                                src={getCoverImageUrl(item.url, 1080)}
+                                alt={item.caption}
+                                width={isPortrait ? 720 : 1080}
+                                height={isPortrait ? 1280 : 608}
+                                loading={originalIdx < 3 ? undefined : 'lazy'}
+                                decoding="async"
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  const img = e.currentTarget;
+                                  if (!img.dataset.fallback) {
+                                    img.dataset.fallback = '1';
+                                    img.src = '/brand/gongshare-hero-bangkok.webp';
+                                  }
+                                }}
+                                className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                              />
 
-                        {item.summary && (
-                          <p className="mt-2 line-clamp-2 flex-1 text-xs leading-[1.7] text-[var(--ink-secondary)]">
-                            {item.summary}
-                          </p>
-                        )}
+                              {/* Subtle bottom readability gradient */}
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-stone-950/65 to-transparent"
+                              />
 
-                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-[var(--border-subtle)] pt-2.5 text-[11px] font-bold">
-                          <span className="inline-flex items-center gap-1 text-[var(--ink-muted)]">
-                            <Calendar className="h-3 w-3 text-amber-600" aria-hidden="true" />
-                            <span>{dateLabel}</span>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setActiveId(item.id)}
-                            className="inline-flex cursor-pointer items-center gap-0.5 text-[var(--accent-amber-ink)] hover:underline"
-                          >
-                            <span>เปิดภาพ</span>
-                            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              {/* Top-Left Prominent Thai Event Date Badge */}
+                              <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 border-2 border-stone-950 bg-amber-300 px-2.5 py-0.5 text-[11px] font-black text-stone-950 shadow-[2px_2px_0_#15120f]">
+                                <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                <span>{dateLabel || 'ไม่ระบุวันที่'}</span>
+                              </span>
+
+                              {/* Top-Right Orientation Pill */}
+                              <span
+                                className={`absolute top-2.5 right-2.5 rounded border border-stone-950/80 px-2 py-0.5 font-mono-label text-[10px] font-black shadow-xs ${
+                                  isPortrait
+                                    ? 'bg-rose-400 text-stone-950'
+                                    : 'bg-sky-300 text-stone-950'
+                                }`}
+                              >
+                                {isPortrait ? 'แนวตั้ง' : '16:9'}
+                              </span>
+
+                              {/* Bottom-Right Expand Cue */}
+                              <span className="absolute right-2.5 bottom-2 inline-flex items-center gap-1 rounded bg-stone-950/80 px-2 py-0.5 text-[10px] font-bold text-white opacity-90 transition-opacity group-hover:opacity-100">
+                                <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                                <span>ดูเต็มจอ</span>
+                              </span>
+                            </div>
                           </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+
+                          {/* Card Text Content */}
+                          <div className="flex flex-1 flex-col p-4">
+                            <h3 className="font-display text-base leading-snug font-bold text-[var(--ink-primary)]">
+                              <button
+                                type="button"
+                                onClick={() => setActiveId(item.id)}
+                                className="cursor-pointer text-left transition-colors hover:text-[var(--accent-amber-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+                              >
+                                {item.caption}
+                              </button>
+                            </h3>
+
+                            {item.summary && (
+                              <p className="mt-2 line-clamp-2 flex-1 text-xs leading-[1.7] text-[var(--ink-secondary)]">
+                                {item.summary}
+                              </p>
+                            )}
+
+                            <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-[var(--border-subtle)] pt-2.5 text-[11px] font-bold">
+                              <span className="inline-flex items-center gap-1 text-[var(--ink-muted)]">
+                                <Calendar className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                                <span>{dateLabel}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setActiveId(item.id)}
+                                className="inline-flex cursor-pointer items-center gap-0.5 text-[var(--accent-amber-ink)] hover:underline"
+                              >
+                                <span>เปิดภาพ</span>
+                                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </section>
           ))}

@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Database, Headphones, Images, Newspaper, Rss } from 'lucide-react';
+import { Database, Headphones, HeartPulse, Images, Newspaper, Rss } from 'lucide-react';
 import type { GongshareSource } from '../types';
 import { getAccentClasses } from '../lib/format';
 import { ThemeToggle } from './ThemeToggle';
+
+const HEALTH_TAG_HREF = `/tag/${encodeURIComponent('สุขภาพดี')}`;
 
 interface NavbarProps {
   sources: GongshareSource[];
@@ -10,6 +12,7 @@ interface NavbarProps {
   totalPodcasts?: number;
   totalFeeds?: number;
   totalGallery?: number;
+  totalHealthPosts?: number;
   onOpenProfile?: () => void;
 }
 
@@ -19,13 +22,22 @@ export function Navbar({
   totalPodcasts = 0,
   totalFeeds = 0,
   totalGallery = 0,
+  totalHealthPosts = 0,
   onOpenProfile,
 }: NavbarProps) {
   const location = useLocation();
+  const decodedPath = (() => {
+    try {
+      return decodeURIComponent(location.pathname);
+    } catch {
+      return location.pathname;
+    }
+  })();
   const isHome = location.pathname === '/';
   const isPodcast = location.pathname === '/podcast' || location.pathname.startsWith('/podcast/');
   const isFeed = location.pathname === '/feed' || location.pathname.startsWith('/feed/');
   const isGallery = location.pathname === '/gallery' || location.pathname.startsWith('/gallery/');
+  const isHealthTag = decodedPath === '/tag/สุขภาพดี';
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[var(--panel-border)] bg-[var(--bg-header)] backdrop-blur-md">
@@ -127,6 +139,21 @@ export function Navbar({
               <span className="font-mono-label text-xs opacity-85">({totalGallery})</span>
             )}
           </Link>
+
+          <Link
+            to={HEALTH_TAG_HREF}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-[13px] font-bold transition-all ${
+              isHealthTag
+                ? 'border-[var(--panel-border)] bg-emerald-500 text-white shadow-[2px_2px_0_var(--ink-shadow-color)]'
+                : 'border-[var(--panel-border)] bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald-ink)] hover:bg-emerald-400 hover:text-stone-950'
+            }`}
+          >
+            <HeartPulse className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>สุขภาพดี</span>
+            {totalHealthPosts > 0 && (
+              <span className="font-mono-label text-xs opacity-85">({totalHealthPosts})</span>
+            )}
+          </Link>
         </nav>
 
         {/* Right Comic Stamp Utilities */}
@@ -215,6 +242,17 @@ export function Navbar({
         >
           <Images className="h-3.5 w-3.5" aria-hidden="true" />
           <span>แกลเลอรี{totalGallery > 0 ? ` (${totalGallery})` : ''}</span>
+        </Link>
+        <Link
+          to={HEALTH_TAG_HREF}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-xs font-bold ${
+            isHealthTag
+              ? 'border-[var(--panel-border)] bg-emerald-500 text-white'
+              : 'border-[var(--panel-border)] bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald-ink)]'
+          }`}
+        >
+          <HeartPulse className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>สุขภาพดี{totalHealthPosts > 0 ? ` (${totalHealthPosts})` : ''}</span>
         </Link>
         {sources.map((src) => {
           const active =
