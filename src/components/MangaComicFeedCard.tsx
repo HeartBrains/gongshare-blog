@@ -33,24 +33,19 @@ export function MangaComicFeedCard({
     >
       {/* Authentic 70% Manga × 30% Comic 3-Panel Page Sheet (Matches REF_JOB-002) */}
       <div className="relative rounded-2xl border-[3px] border-[#111111] bg-white p-3.5 text-[#111111] shadow-[6px_6px_0px_#111111] sm:p-5">
-        {/* 1. Card Header Bar */}
-        <header className="mb-3.5 flex items-start justify-between gap-3 border-b-[2.5px] border-[#111111] pb-2.5 sm:mb-4 sm:items-center">
-          <div className="min-w-0">
-            <p className="font-mono-label text-[11.5px] leading-snug font-extrabold tracking-wide text-[#2B2B2B] sm:text-[13.5px]">
-              <span>หน้า {post.page_no} // </span>
-              <span className="font-bold whitespace-nowrap">อากงแชร์</span>
-              <span> MANGA EDITION</span>
-            </p>
-          </div>
-
-          <div className="shrink-0 text-right leading-tight">
-            <p className="font-mono-label text-[10.5px] font-extrabold tracking-wider text-[#111111] sm:text-xs">
-              READ LEFT ▸ RIGHT
-            </p>
-            <p className="font-mono-label text-[10px] font-semibold text-[#57534E]">
-              {formatThaiDate(post.date, true)}
-            </p>
-          </div>
+        {/* 1. Card Header Bar: Date (top-left) + Headline (replaces edition text) */}
+        <header className="mb-3 flex items-start gap-2.5 border-b-[2.5px] border-[#111111] pb-2.5 sm:mb-3.5 sm:min-h-[3.25rem] sm:items-center">
+          <span className="font-mono-label shrink-0 rounded border-2 border-[#111111] bg-[#FFF8E1] px-2 py-0.5 text-[10.5px] font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] sm:text-xs">
+            {formatThaiDate(post.date, true)}
+          </span>
+          <h3 className="font-display min-w-0 flex-1 line-clamp-2 text-[14px] leading-snug font-bold text-[#111111] sm:text-[16px]">
+            <Link
+              to={post.cta_url}
+              className="transition-colors hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+            >
+              {post.news_title}
+            </Link>
+          </h3>
         </header>
 
         {/* 2. Panel 1: Top Full-Width 16:9 Hero + HTML/CSS/SVG Comic Overlays */}
@@ -208,36 +203,25 @@ export function MangaComicFeedCard({
         </div>
       </div>
 
-      {/* 5. Companion Editorial Caption & Usability Action Bar */}
+      {/* 5. Compact CTA Button Only (Headline moved to top header to save space) */}
       {showStoryMeta && (
-        <div className="relative mt-3 flex flex-1 flex-col rounded-xl border-2 border-[var(--panel-border)] bg-[var(--bg-surface)] p-3.5 shadow-[3px_3px_0_var(--ink-shadow-color)] sm:p-4">
-          <h3 className="font-display flex-1 text-base leading-snug font-bold text-[var(--ink-primary)] sm:text-lg">
-            <Link
-              to={post.cta_url}
-              className="transition-colors hover:text-[var(--accent-amber-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
-            >
-              {post.news_title}
-            </Link>
-          </h3>
-
-          <div className="mt-3 flex flex-wrap items-center justify-start gap-2.5">
-            <Link
-              to={post.cta_url}
-              className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
-            >
-              {isPodcastLink ? (
-                <>
-                  <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>ฟังพอดแคสต์ตอนนี้ ▸</span>
-                </>
-              ) : (
-                <>
-                  <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>อ่านบทความเต็ม ▸</span>
-                </>
-              )}
-            </Link>
-          </div>
+        <div className="mt-2.5 flex items-center justify-start">
+          <Link
+            to={post.cta_url}
+            className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+          >
+            {isPodcastLink ? (
+              <>
+                <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>ฟังพอดแคสต์ตอนนี้ ▸</span>
+              </>
+            ) : (
+              <>
+                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>อ่านบทความเต็ม ▸</span>
+              </>
+            )}
+          </Link>
         </div>
       )}
     </article>
