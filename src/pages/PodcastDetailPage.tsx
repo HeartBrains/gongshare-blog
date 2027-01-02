@@ -18,6 +18,7 @@ import {
 import type { BlogsDataset, GongsharePost, PodcastsDataset } from '../types';
 import { formatThaiDate, getAccentClasses, getCoverImageUrl } from '../lib/format';
 import { getHostAvatars } from '../components/PodcastCard';
+import { SourceArticleModal } from '../components/SourceArticleModal';
 
 interface PodcastDetailPageProps {
   podcasts: PodcastsDataset;
@@ -32,6 +33,7 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
   const { slug } = useParams();
   const decodedSlug = decodeURIComponent(slug || '');
   const [copied, setCopied] = useState(false);
+  const [activeArticleIndex, setActiveArticleIndex] = useState<number | null>(null);
 
   const sortedEpisodes = useMemo(
     () =>
@@ -69,6 +71,14 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
     }));
   }, [episode, blogs.data]);
 
+  const resolvedSourcePosts = useMemo(
+    () =>
+      sourcePosts
+        .map((item) => item.post)
+        .filter((p): p is GongsharePost => Boolean(p)),
+    [sourcePosts]
+  );
+
   const sameCategoryEpisodes = useMemo(() => {
     if (!episode) return [];
     return sortedEpisodes.filter(
@@ -77,6 +87,7 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
   }, [episode, sortedEpisodes]);
 
   useEffect(() => {
+    setActiveArticleIndex(null);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     if (episode) {
       document.title = episode.SEO_Title || `${episode.Title_TH} — อากงแชร์ (Gongshare)`;
@@ -404,7 +415,7 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
             </section>
           )}
 
-          {/* Cross-Linked Source Articles (Gongshare_Blog_Master) */}
+          {/* Cross-Linked Source Articles (Opens in inline popup so podcast audio keeps playing!) */}
           <section
             aria-labelledby="source-articles-heading"
             className="manga-panel rounded-2xl p-5 sm:p-7"
@@ -417,6 +428,9 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
                 <h2 id="source-articles-heading" className="font-display text-lg font-bold text-[var(--ink-primary)] sm:text-xl">
                   บทความต้นทางทั้งหมดในตอนนี้ ({sourcePosts.length} เรื่อง)
                 </h2>
+                <p className="mt-1 text-xs font-medium text-[var(--ink-muted)]">
+                  คลิกอ่านบทความต้นทางแบบป๊อปอัปบนหน้านี้ได้เลย เสียงพอดแคสต์จะเล่นต่อเนื่องไม่สะดุด
+                </p>
               </div>
               <Link
                 to={`/channel/${episode.Source_ID}`}
@@ -427,12 +441,17 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
             </div>
 
             <div className="space-y-3">
-              {sourcePosts.map(({ id, post }) =>
-                post ? (
-                  <Link
+              {sourcePosts.map(({ id, post }) => {
+                const resolvedIdx = post
+                  ? resolvedSourcePosts.findIndex((p) => p.Post_ID === post.Post_ID)
+                  : -1;
+                return post ? (
+                  <button
                     key={id}
-                    to={`/blog/${post.Source_ID}/${post.Slug}`}
-                    className="group flex flex-col gap-3 rounded-xl border-2 border-[var(--panel-border)] bg-[var(--bg-canvas)] p-3.5 shadow-[2px_2px_0_var(--ink-shadow-color)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]/50 sm:flex-row sm:items-center"
+                    type="button"
+                    onClick={() => setActiveArticleIndex(resolvedIdx >= 0 ? resolvedIdx : 0)}
+                    aria-label={`เปิดอ่านบทความต้นทาง ${post.Title_TH} ในหน้าต่างป๊อปอัป`}
+                    className="group flex w-full cursor-pointer flex-col gap-3 rounded-xl border-2 border-[var(--panel-border)] bg-[var(--bg-canvas)] p-3.5 text-left shadow-[2px_2px_0_var(--ink-shadow-color)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)] sm:flex-row sm:items-center"
                   >
                     <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded border-2 border-[var(--panel-border)] bg-[var(--bg-surface-soft)] sm:w-32">
                       <img
@@ -474,9 +493,9 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
                       </p>
                     </div>
                     <span className="shrink-0 font-mono-label text-xs font-extrabold text-[var(--accent-amber-ink)]">
-                      อ่านต่อ ▸
+                      อ่านในหน้านี้ ▸
                     </span>
-                  </Link>
+                  </button>
                 ) : (
                   <div
                     key={id}
@@ -485,8 +504,8 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
                     <span className="font-mono-label font-bold">{id}</span>
                     <span>รออัปเดตลิงก์บทความ</span>
                   </div>
-                )
-              )}
+                );
+              })}
             </div>
           </section>
 
@@ -634,6 +653,13 @@ export function PodcastDetailPage({ podcasts, blogs }: PodcastDetailPageProps) {
           </div>
         </aside>
       </div>
+      {/* Inline Source Article Reader Popup (keeps podcast iframe mounted & playing!) */}
+      <SourceArticleModal
+        posts={resolvedSourcePosts}
+        activeIndex={activeArticleIndex}
+        episodeLabel={epNum}
+        onSelectIndex={setActiveArticleIndex}
+      />
     </main>
   );
 }

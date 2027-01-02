@@ -28,11 +28,15 @@ export function MangaComicFeedCard({
       id={post.id}
       aria-label={`${post.scene_label} — ${post.news_title}`}
       className={`flex flex-col scroll-mt-24 transition-transform ${
-        highlighted ? 'ring-4 ring-amber-400 rounded-2xl' : ''
-      }`}
+        showStoryMeta ? 'pb-6' : ''
+      } ${highlighted ? 'ring-4 ring-amber-400 rounded-2xl' : ''}`}
     >
       {/* Authentic 70% Manga × 30% Comic 3-Panel Page Sheet (Matches REF_JOB-002) */}
-      <div className="relative rounded-2xl border-[3px] border-[#111111] bg-white p-3.5 text-[#111111] shadow-[6px_6px_0px_#111111] sm:p-5">
+      <div
+        className={`relative rounded-2xl border-[3px] border-[#111111] bg-white px-3.5 pt-3.5 text-[#111111] shadow-[6px_6px_0px_#111111] sm:px-5 sm:pt-5 ${
+          showStoryMeta ? 'pb-7 sm:pb-8' : 'pb-3.5 sm:pb-5'
+        }`}
+      >
         {/* 1. Card Header Bar: Date (top-left) + Headline (replaces edition text) */}
         <header className="mb-3 flex items-start gap-2.5 border-b-[2.5px] border-[#111111] pb-2.5 sm:mb-3.5 sm:min-h-[3.25rem] sm:items-center">
           <span className="font-mono-label shrink-0 rounded border-2 border-[#111111] bg-[#FFF8E1] px-2 py-0.5 text-[10.5px] font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] sm:text-xs">
@@ -201,29 +205,28 @@ export function MangaComicFeedCard({
             </Link>
           </div>
         </div>
+        {/* 4. Centered CTA Button Straddling Card Bottom Border */}
+        {showStoryMeta && (
+          <div className="absolute -bottom-5 left-1/2 z-20 -translate-x-1/2">
+            <Link
+              to={post.cta_url}
+              className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+            >
+              {isPodcastLink ? (
+                <>
+                  <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>ฟังพอดแคสต์ตอนนี้ ▸</span>
+                </>
+              ) : (
+                <>
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>อ่านบทความเต็ม ▸</span>
+                </>
+              )}
+            </Link>
+          </div>
+        )}
       </div>
-
-      {/* 5. Compact CTA Button Only (Headline moved to top header to save space) */}
-      {showStoryMeta && (
-        <div className="mt-2.5 flex items-center justify-start">
-          <Link
-            to={post.cta_url}
-            className="comic-badge-ink inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-stone-950 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
-          >
-            {isPodcastLink ? (
-              <>
-                <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>ฟังพอดแคสต์ตอนนี้ ▸</span>
-              </>
-            ) : (
-              <>
-                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>อ่านบทความเต็ม ▸</span>
-              </>
-            )}
-          </Link>
-        </div>
-      )}
     </article>
   );
 }
