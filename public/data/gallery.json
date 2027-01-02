@@ -3,20 +3,84 @@
   "service": "Gongshare Monthly Events Gallery",
   "folderId": "1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
   "folderUrl": "https://drive.google.com/drive/folders/1ZithLBaicSzNBFatjb3iOhaFKvDk0lVv",
-  "dateFolder": "2027-01-01",
-  "dateFolderId": "1XykioWwkE6btHYqOB7TwvcJ8IYZp-a4H",
-  "syncedAt": "2027-01-01T15:00:00.000Z",
-  "count": 10,
-  "total": 10,
+  "dateFolder": "2027-01-02",
+  "dateFolderId": "12Ss4ueQxIZ0AGIeh9UJoXmDIh1K0QZck",
+  "syncMode": "snapshot-fallback",
+  "syncedAt": "2027-01-02T02:06:00.000Z",
+  "count": 15,
+  "total": 15,
   "months": [
     {
       "monthKey": "2027-01",
-      "count": 10,
-      "latestDate": "2027-01-01",
-      "dates": ["2027-01-01"]
+      "count": 15,
+      "latestDate": "2027-01-02",
+      "dates": [
+        "2027-01-02",
+        "2027-01-01"
+      ]
     }
   ],
   "data": [
+    {
+      "id": "1owVDoJC4AfXQxW9Z3D3afqaGA5Oyslnb",
+      "name": "2027-01-02_01_H_Bangkok_EMV_Rail_17_45.jpg",
+      "caption": "รถไฟฟ้ากรุงเทพฯ แตะจ่าย EMV อัตราใหม่ 17–45 บาท",
+      "summary": "อัปเดตระบบตั๋วร่วมและแตะบัตร EMV เดินทางรถไฟฟ้าในกรุงเทพฯ อัตราค่าโดยสารใหม่ 17–45 บาท สะดวกไร้รอยต่อ",
+      "dateFolder": "2027-01-02",
+      "eventDate": "2027-01-02",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
+      "url": "https://lh3.googleusercontent.com/d/1owVDoJC4AfXQxW9Z3D3afqaGA5Oyslnb",
+      "driveUrl": "https://drive.google.com/file/d/1owVDoJC4AfXQxW9Z3D3afqaGA5Oyslnb/view"
+    },
+    {
+      "id": "1g43Q_sJRUv9ovs-0ksmpnxyH4uab4L3Q",
+      "name": "2027-01-02_02_H_EGAT_SmartGrid_FloatingSolar.jpg",
+      "caption": "โครงข่ายไฟฟ้าอัจฉริยะ กฟผ. & โซลาร์ลอยน้ำ",
+      "summary": "กฟผ. ยกระดับโครงข่ายไฟฟ้าอัจฉริยะ (Smart Grid) เชื่อมต่อพลังงานสะอาดจากโซลาร์เซลล์ลอยน้ำเสริมความมั่นคงไฟฟ้าไทย",
+      "dateFolder": "2027-01-02",
+      "eventDate": "2027-01-02",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
+      "url": "https://lh3.googleusercontent.com/d/1g43Q_sJRUv9ovs-0ksmpnxyH4uab4L3Q",
+      "driveUrl": "https://drive.google.com/file/d/1g43Q_sJRUv9ovs-0ksmpnxyH4uab4L3Q/view"
+    },
+    {
+      "id": "1Glhe3qt-LXklxIf9Yqgycv2e6la0ryOi",
+      "name": "2027-01-02_03_H_Thailand_AI_Agent_Team.jpg",
+      "caption": "ทีม AI Agent อัจฉริยะขับเคลื่อนงานไทยยุคใหม่",
+      "summary": "ก้าวใหม่ของการทำงานร่วมกับทีม AI Agent อัจฉริยะในประเทศไทย ช่วยวิเคราะห์ข้อมูล ประสานงาน และยกระดับผลิตภาพ",
+      "dateFolder": "2027-01-02",
+      "eventDate": "2027-01-02",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
+      "url": "https://lh3.googleusercontent.com/d/1Glhe3qt-LXklxIf9Yqgycv2e6la0ryOi",
+      "driveUrl": "https://drive.google.com/file/d/1Glhe3qt-LXklxIf9Yqgycv2e6la0ryOi/view"
+    },
+    {
+      "id": "1loejHBnWCsg7Lq2QXGv2mrKt1aJ5xWlr",
+      "name": "2027-01-02_04_H_Green_Ammonia_CleanWater_Science.jpg",
+      "caption": "นวัตกรรมแอมโมเนียสีเขียวและน้ำสะอาดจากวิทยาศาสตร์ยุคใหม่",
+      "summary": "ความก้าวหน้าทางวิทยาศาสตร์ในการผลิตแอมโมเนียสีเขียวและเทคโนโลยีน้ำสะอาด ช่วยลดคาร์บอนและสร้างความยั่งยืนให้โลก",
+      "dateFolder": "2027-01-02",
+      "eventDate": "2027-01-02",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
+      "url": "https://lh3.googleusercontent.com/d/1loejHBnWCsg7Lq2QXGv2mrKt1aJ5xWlr",
+      "driveUrl": "https://drive.google.com/file/d/1loejHBnWCsg7Lq2QXGv2mrKt1aJ5xWlr/view"
+    },
+    {
+      "id": "1dSBxb67jzMFnoudAoIKnwtAV3soTh_E1",
+      "name": "2027-01-02_05_H_Thailand_DataCenter_Electronics_Boom.jpg",
+      "caption": "ไทยบูม Data Center และอุตสาหกรรมอิเล็กทรอนิกส์ยุคใหม่",
+      "summary": "กระแสการลงทุนศูนย์ข้อมูล Data Center และฐานการผลิตอิเล็กทรอนิกส์ขั้นสูงในประเทศไทยเติบโตแรงรับปี 2027",
+      "dateFolder": "2027-01-02",
+      "eventDate": "2027-01-02",
+      "monthKey": "2027-01",
+      "orientation": "landscape",
+      "url": "https://lh3.googleusercontent.com/d/1dSBxb67jzMFnoudAoIKnwtAV3soTh_E1",
+      "driveUrl": "https://drive.google.com/file/d/1dSBxb67jzMFnoudAoIKnwtAV3soTh_E1/view"
+    },
     {
       "id": "1LXcNqRLDBPZffqi48ncZHZ167D0WHm9I",
       "name": "01_H_WatArun_Drone_LightShow_2027.jpg",

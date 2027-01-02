@@ -447,6 +447,26 @@ export function parseDriveEmbeddedFolder(html) {
 }
 
 const KNOWN_GALLERY_META = {
+  '2027-01-02_01_H_Bangkok_EMV_Rail_17_45.jpg': {
+    caption: 'รถไฟฟ้ากรุงเทพฯ แตะจ่าย EMV อัตราใหม่ 17–45 บาท',
+    summary: 'อัปเดตระบบตั๋วร่วมและแตะบัตร EMV เดินทางรถไฟฟ้าในกรุงเทพฯ อัตราค่าโดยสารใหม่ 17–45 บาท สะดวกไร้รอยต่อ',
+  },
+  '2027-01-02_02_H_EGAT_SmartGrid_FloatingSolar.jpg': {
+    caption: 'โครงข่ายไฟฟ้าอัจฉริยะ กฟผ. & โซลาร์ลอยน้ำ',
+    summary: 'กฟผ. ยกระดับโครงข่ายไฟฟ้าอัจฉริยะ (Smart Grid) เชื่อมต่อพลังงานสะอาดจากโซลาร์เซลล์ลอยน้ำเสริมความมั่นคงไฟฟ้าไทย',
+  },
+  '2027-01-02_03_H_Thailand_AI_Agent_Team.jpg': {
+    caption: 'ทีม AI Agent อัจฉริยะขับเคลื่อนงานไทยยุคใหม่',
+    summary: 'ก้าวใหม่ของการทำงานร่วมกับทีม AI Agent อัจฉริยะในประเทศไทย ช่วยวิเคราะห์ข้อมูล ประสานงาน และยกระดับผลิตภาพ',
+  },
+  '2027-01-02_04_H_Green_Ammonia_CleanWater_Science.jpg': {
+    caption: 'นวัตกรรมแอมโมเนียสีเขียวและน้ำสะอาดจากวิทยาศาสตร์ยุคใหม่',
+    summary: 'ความก้าวหน้าทางวิทยาศาสตร์ในการผลิตแอมโมเนียสีเขียวและเทคโนโลยีน้ำสะอาด ช่วยลดคาร์บอนและสร้างความยั่งยืนให้โลก',
+  },
+  '2027-01-02_05_H_Thailand_DataCenter_Electronics_Boom.jpg': {
+    caption: 'ไทยบูม Data Center และอุตสาหกรรมอิเล็กทรอนิกส์ยุคใหม่',
+    summary: 'กระแสการลงทุนศูนย์ข้อมูล Data Center และฐานการผลิตอิเล็กทรอนิกส์ขั้นสูงในประเทศไทยเติบโตแรงรับปี 2027',
+  },
   '01_H_WatArun_Drone_LightShow_2027.jpg': {
     caption: 'โดรนแปรอักษรและแสงสีวัดอรุณ ต้อนรับปีใหม่ 2027',
     summary: 'การแสดงโดรนแปรอักษรและแสงสีริมแม่น้ำเจ้าพระยาหน้าวัดอรุณฯ ต้อนรับศักราชใหม่ปี 2027',
@@ -489,11 +509,58 @@ const KNOWN_GALLERY_META = {
   },
 };
 
+const GALLERY_TERM_MAP = [
+  [/\bFloating\s*Solar\b/gi, 'โซลาร์ลอยน้ำ'],
+  [/\bSmart\s*Grid\b/gi, 'โครงข่ายไฟฟ้าอัจฉริยะ'],
+  [/\bSmart\s*Farm\b/gi, 'สมาร์ตฟาร์ม'],
+  [/\bClean\s*Energy\b/gi, 'พลังงานสะอาด'],
+  [/\bClean\s*Water\b/gi, 'น้ำสะอาด'],
+  [/\bGreen\s*Ammonia\b/gi, 'แอมโมเนียสีเขียว'],
+  [/\bGreen\s*Grid\b/gi, 'โครงข่ายไฟฟ้าสีเขียว'],
+  [/\bData\s*Center\b/gi, 'ศูนย์ข้อมูล Data Center'],
+  [/\bAI\s*Agent\b/gi, 'ผู้ช่วย AI Agent'],
+  [/\bNew\s*Year\b/gi, 'ปีใหม่'],
+  [/\bLight\s*Show\b/gi, 'การแสดงแสงสี'],
+  [/\bMeteor\s*Shower\b/gi, 'ฝนดาวตก'],
+  [/\bWaste\s*To\s*Energy\b/gi, 'พลังงานจากขยะ'],
+  [/\bCircular\s*Economy\b/gi, 'เศรษฐกิจหมุนเวียน'],
+  [/\bThailand\b/gi, 'ไทย'],
+  [/\bBangkok\b/gi, 'กรุงเทพฯ'],
+  [/\bEGAT\b/gi, 'กฟผ.'],
+  [/\bRail\b/gi, 'รถไฟฟ้า'],
+  [/\bDrone\b/gi, 'โดรน'],
+  [/\bSolar\b/gi, 'พลังงานแสงอาทิตย์'],
+  [/\bElectronics\b/gi, 'อิเล็กทรอนิกส์'],
+  [/\bScience\b/gi, 'วิทยาศาสตร์'],
+  [/\bEconomy\b/gi, 'เศรษฐกิจ'],
+  [/\bTraffic\b/gi, 'จราจร'],
+  [/\bSpace\b/gi, 'อวกาศ'],
+  [/\bLunar\b/gi, 'ดวงจันทร์'],
+  [/\bHealth\b/gi, 'สุขภาพ'],
+  [/\bRobot\b/gi, 'หุ่นยนต์'],
+  [/\bChip\b/gi, 'ชิป'],
+  [/\bSemiconductor\b/gi, 'เซมิคอนดักเตอร์'],
+  [/\bEnergy\b/gi, 'พลังงาน'],
+  [/\bGreen\b/gi, 'สีเขียว'],
+  [/\bWater\b/gi, 'น้ำ'],
+  [/\bTeam\b/gi, 'ทีม'],
+  [/\bBoom\b/gi, 'เติบโตแรง'],
+  [/\bEV\b/g, 'รถยนต์ไฟฟ้า EV'],
+];
+
+const HAS_THAI_RE = /[\u0E00-\u0E7F]/;
+
 export function formatGalleryCaption(filename) {
-  if (KNOWN_GALLERY_META[filename]?.caption) {
-    return KNOWN_GALLERY_META[filename].caption;
+  const key = String(filename || '').trim();
+  if (KNOWN_GALLERY_META[key]?.caption) {
+    return KNOWN_GALLERY_META[key].caption;
   }
-  return String(filename || '')
+  const withoutDate = key.replace(/^\d{4}-\d{2}-\d{2}_/, '');
+  if (KNOWN_GALLERY_META[withoutDate]?.caption) {
+    return KNOWN_GALLERY_META[withoutDate].caption;
+  }
+
+  let cleaned = withoutDate
     .replace(/\.[a-z0-9]+$/i, '')
     .replace(/^\d+_[HV]_/i, '')
     .replace(/^GNG-\d+_(?:Cover_)?/i, '')
@@ -501,10 +568,30 @@ export function formatGalleryCaption(filename) {
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/\s+/g, ' ')
     .trim();
+
+  for (const [pattern, replacement] of GALLERY_TERM_MAP) {
+    cleaned = cleaned.replace(pattern, replacement);
+  }
+  cleaned = cleaned.replace(/\s+/g, ' ').trim();
+
+  if (!cleaned) return 'ภาพเหตุการณ์สำคัญประจำเดือน';
+  if (!HAS_THAI_RE.test(cleaned)) {
+    return `ภาพเหตุการณ์สำคัญ: ${cleaned}`;
+  }
+  return cleaned;
 }
 
 export function formatGallerySummary(filename) {
-  return KNOWN_GALLERY_META[filename]?.summary || '';
+  const key = String(filename || '').trim();
+  if (KNOWN_GALLERY_META[key]?.summary) {
+    return KNOWN_GALLERY_META[key].summary;
+  }
+  const withoutDate = key.replace(/^\d{4}-\d{2}-\d{2}_/, '');
+  if (KNOWN_GALLERY_META[withoutDate]?.summary) {
+    return KNOWN_GALLERY_META[withoutDate].summary;
+  }
+  const caption = formatGalleryCaption(key);
+  return `ภาพบันทึกเหตุการณ์สำคัญประจำเดือนจากแกลเลอรีอากงแชร์ — ${caption}`;
 }
 
 export function detectGalleryOrientation(filename) {

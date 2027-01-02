@@ -612,17 +612,6 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                                 <span>{dateLabel || 'ไม่ระบุวันที่'}</span>
                               </span>
 
-                              {/* Top-Right Orientation Pill */}
-                              <span
-                                className={`absolute top-2.5 right-2.5 rounded border border-stone-950/80 px-2 py-0.5 font-mono-label text-[10px] font-black shadow-xs ${
-                                  isPortrait
-                                    ? 'bg-rose-400 text-stone-950'
-                                    : 'bg-sky-300 text-stone-950'
-                                }`}
-                              >
-                                {isPortrait ? 'แนวตั้ง' : '16:9'}
-                              </span>
-
                               {/* Bottom-Right Expand Cue */}
                               <span className="absolute right-2.5 bottom-2 inline-flex items-center gap-1 rounded bg-stone-950/80 px-2 py-0.5 text-[10px] font-bold text-white opacity-90 transition-opacity group-hover:opacity-100">
                                 <Maximize2 className="h-3 w-3" aria-hidden="true" />
@@ -694,9 +683,6 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
                   </span>
                   <span className="font-mono-label rounded border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink-secondary)]">
                     ภาพ {activeIndex + 1} / {lightboxPool.length}
-                  </span>
-                  <span className="rounded border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-muted)]">
-                    {activeItem.orientation === 'portrait' ? 'แนวตั้ง' : 'แนวนอน 16:9'}
                   </span>
                 </div>
                 <h2
