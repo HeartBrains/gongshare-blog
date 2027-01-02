@@ -173,11 +173,35 @@ export function HomePage({
 
   return (
     <main>
-      {/* 1. CHANNEL FILTER STRIP */}
-      <section className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5">
-          <h1 className="sr-only">อากงแชร์ — คลังเรื่องเล่าโลกและอนาคตไทย</h1>
+      <h1 className="sr-only">อากงแชร์ — คลังเรื่องเล่าโลกและอนาคตไทย</h1>
 
+      {/* 1. DAILY MANGA × COMIC SOCIAL FEED CAROUSEL */}
+      {homeSocialFeed && (
+        <SocialFeedCarousel
+          posts={homeSocialFeed.items}
+          title={homeSocialFeed.title}
+          viewAllHref={homeSocialFeed.viewAllHref}
+        />
+      )}
+
+      {/* 1.5 MONTHLY MAJOR EVENTS GALLERY (Shown only on ทุกช่อง overview) */}
+      {!isFiltering && (
+        <section
+          aria-label="ภาพเหตุการณ์สำคัญประจำเดือน"
+          className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]"
+        >
+          <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+            <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
+          </div>
+        </section>
+      )}
+
+      {/* 1.7 CHANNEL FILTER STRIP (Directly below ภาพเหตุการณ์สำคัญ) */}
+      <section
+        aria-label="ตัวกรองหมวดหมู่เรื่องเล่า"
+        className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5">
           {/* Sharp Inked Channel Filter Buttons */}
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -216,27 +240,6 @@ export function HomePage({
           </div>
         </div>
       </section>
-
-      {/* 1.5 DAILY MANGA × COMIC SOCIAL FEED CAROUSEL (Above ภาพเหตุการณ์สำคัญ) */}
-      {homeSocialFeed && (
-        <SocialFeedCarousel
-          posts={homeSocialFeed.items}
-          title={homeSocialFeed.title}
-          viewAllHref={homeSocialFeed.viewAllHref}
-        />
-      )}
-
-      {/* 1.7 MONTHLY MAJOR EVENTS GALLERY (Shown only on ทุกช่อง overview) */}
-      {!isFiltering && (
-        <section
-          aria-label="ภาพเหตุการณ์สำคัญประจำเดือน"
-          className="gongshare-hero-backdrop border-b-[2.5px] border-[var(--panel-border)]"
-        >
-          <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-            <HeroGalleryCarousel gallery={gallery} totalPublished={dataset.totalPublished} />
-          </div>
-        </section>
-      )}
 
       {/* 1.9 GONGSHARE PODCAST CAROUSEL (Overview + per-section filtered carousel) */}
       {homePodcastCarousel && (
