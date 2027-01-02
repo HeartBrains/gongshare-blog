@@ -116,6 +116,9 @@ export function App() {
   }
 
   const totalGallery = gallery?.total ?? gallery?.count ?? 0;
+  const totalHealthPosts = dataset.data.filter((post) =>
+    post.Tags.some((t) => t.toLowerCase() === 'สุขภาพดี')
+  ).length;
 
   return (
     <BrowserRouter>
@@ -126,6 +129,7 @@ export function App() {
           totalPodcasts={podcasts?.count ?? 0}
           totalFeeds={socialFeed?.count ?? 0}
           totalGallery={totalGallery}
+          totalHealthPosts={totalHealthPosts}
           onOpenProfile={() => setProfileOpen(true)}
         />
         <div className="flex-1">
