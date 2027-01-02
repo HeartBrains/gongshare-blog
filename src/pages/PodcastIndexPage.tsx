@@ -151,86 +151,96 @@ export function PodcastIndexPage({ podcasts, blogs, socialFeed }: PodcastIndexPa
             </div>
           </div>
 
-          {/* Right Spotlight Featured Episode Card (LCP candidate) */}
-          {spotlightEpisode && (
-            <div className="lg:col-span-5">
-              <div className="manga-page-sheet p-3 sm:p-4">
-                <div className="mb-2 flex items-center justify-between border-b-2 border-[var(--panel-border)] pb-1.5 font-mono-label text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
-                  <span>ON AIR // {spotlightEpisode.Episode_ID}</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                    READY TO LISTEN
-                  </span>
-                </div>
-
-                <Link
-                  to={`/podcast/${spotlightEpisode.Slug}`}
-                  className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
-                >
-                  <div className="relative aspect-video overflow-hidden border-[2.5px] border-stone-950 bg-amber-50">
-                    <img
-                      src={getCoverImageUrl(spotlightEpisode.Cover_Image_Url, 960)}
-                      alt={spotlightEpisode.Title_TH}
-                      width={960}
-                      height={540}
-                      fetchPriority="high"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        if (!img.dataset.fallback) {
-                          img.dataset.fallback = '1';
-                          img.src = '/brand/gongshare-hero-bangkok.webp';
-                        }
-                      }}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute top-2.5 left-2.5 flex items-center gap-2">
-                      <span className="manga-slash-badge bg-amber-300 px-2.5 py-0.5 font-mono-label text-[11px] font-black text-stone-950">
-                        <span>{spotlightEpisode.Episode_ID}</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1 border-2 border-stone-950 bg-white px-2 py-0.5 font-mono-label text-[10px] font-extrabold text-stone-950">
-                        <Clock className="h-3 w-3" aria-hidden="true" />
-                        {spotlightEpisode.Duration_Est}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-2.5 border-t-2 border-[var(--panel-border)] pt-2.5">
-                    <p className="font-display line-clamp-2 text-sm leading-snug font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-amber-ink)] sm:text-base">
-                      {spotlightEpisode.Title_TH}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <div className="flex -space-x-1.5">
-                          {getHostAvatars(spotlightEpisode.Hosts).map((av) => (
-                            <img
-                              key={av.name}
-                              src={av.src}
-                              alt={av.name}
-                              width={22}
-                              height={22}
-                              className="h-5.5 w-5.5 rounded-full border border-[var(--panel-border)] object-cover"
-                            />
-                          ))}
-                        </div>
-                        <span className="text-[11px] font-semibold text-[var(--ink-secondary)]">
-                          {spotlightEpisode.Hosts}
-                        </span>
-                      </div>
-                      <span className="rounded border-2 border-stone-950 bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-stone-950 shadow-[2px_2px_0_#15120f]">
-                        เปิดฟังทันที ▸
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            </div>
-          )}
+          {/* Right Transparent Manga Cartoon Header Illustration */}
+          <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
+            <img
+              src="/brand/headers/header-podcast.webp"
+              alt="ภาพการ์ตูนลายเส้น Blog เสียงอากงชัยกับน้องภีมและน้องมิวนิค"
+              width={916}
+              height={643}
+              fetchPriority="high"
+              decoding="async"
+              className="manga-header-art max-h-[250px] w-auto max-w-full object-contain sm:max-h-[290px]"
+            />
+          </div>
         </div>
       </section>
 
-      {/* 2. CATEGORY FILTER BAR (6 CATEGORIES + SEARCH) */}
+      {/* 2. SPOTLIGHT EPISODE + CATEGORY FILTER BAR (6 CATEGORIES + SEARCH) */}
       <section aria-labelledby="podcast-list-heading" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+        {spotlightEpisode && (
+          <div className="manga-page-sheet mb-7 p-3.5 sm:p-4">
+            <div className="mb-2.5 flex items-center justify-between border-b-2 border-[var(--panel-border)] pb-1.5 font-mono-label text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+              <span>ON AIR // {spotlightEpisode.Episode_ID} · ตอนแนะนำพร้อมฟัง</span>
+              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                READY TO LISTEN
+              </span>
+            </div>
+
+            <Link
+              to={`/podcast/${spotlightEpisode.Slug}`}
+              className="group grid items-center gap-4 md:grid-cols-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)]"
+            >
+              <div className="relative aspect-video overflow-hidden border-[2.5px] border-stone-950 bg-amber-50 md:col-span-4 lg:col-span-3">
+                <img
+                  src={getCoverImageUrl(spotlightEpisode.Cover_Image_Url, 960)}
+                  alt={spotlightEpisode.Title_TH}
+                  width={960}
+                  height={540}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallback) {
+                      img.dataset.fallback = '1';
+                      img.src = '/brand/gongshare-hero-bangkok.webp';
+                    }
+                  }}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute top-2 left-2 flex items-center gap-1.5">
+                  <span className="manga-slash-badge bg-amber-300 px-2 py-0.5 font-mono-label text-[10px] font-black text-stone-950">
+                    <span>{spotlightEpisode.Episode_ID}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 border-2 border-stone-950 bg-white px-2 py-0.5 font-mono-label text-[10px] font-extrabold text-stone-950">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {spotlightEpisode.Duration_Est}
+                  </span>
+                </div>
+              </div>
+
+              <div className="md:col-span-8 lg:col-span-9">
+                <p className="font-display text-base leading-snug font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-amber-ink)] sm:text-lg">
+                  {spotlightEpisode.Title_TH}
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex -space-x-1.5">
+                      {getHostAvatars(spotlightEpisode.Hosts).map((av) => (
+                        <img
+                          key={av.name}
+                          src={av.src}
+                          alt={av.name}
+                          width={22}
+                          height={22}
+                          className="h-5.5 w-5.5 rounded-full border border-[var(--panel-border)] object-cover"
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold text-[var(--ink-secondary)]">
+                      {spotlightEpisode.Hosts}
+                    </span>
+                  </div>
+                  <span className="rounded border-2 border-stone-950 bg-amber-400 px-3 py-1 text-xs font-black text-stone-950 shadow-[2px_2px_0_#15120f] transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
+                    เปิดฟังทันที ▸
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </div>
+        )}
+
         <div className="manga-panel mb-7 p-4 sm:p-5">
           {/* Horizontally scrollable on mobile, wraps cleanly on desktop so all 6 categories are visible */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

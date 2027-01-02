@@ -354,8 +354,8 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
 
       {/* Hero Masthead Banner */}
       <section className="manga-panel manga-screentone mb-8 overflow-hidden rounded-2xl p-6 sm:p-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
+        <div className="grid items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
             <span className="comic-caption mb-3 px-3 py-1 text-xs">
               <Images className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>แกลเลอรีเหตุการณ์สำคัญประจำเดือน · ซิงก์สดจาก Google Drive</span>
@@ -367,32 +367,44 @@ export function GalleryPage({ gallery }: GalleryPageProps) {
               บันทึกภาพความเคลื่อนไหวสำคัญของไทยและโลก ทั้งเทคโนโลยี พลังงานสะอาด อวกาศ
               และสังคมเศรษฐกิจ เรียงลำดับตามเดือนพร้อมระบุวันที่เกิดเหตุการณ์ชัดเจน คลิกที่ภาพเพื่อขยายดูรายละเอียดเต็มจอได้ทันที
             </p>
-          </div>
 
-          {/* Summary Stat Chips */}
-          <div className="flex flex-wrap gap-2.5">
-            <div className="comic-badge-ink rounded-xl bg-amber-300 px-3.5 py-2 text-stone-950">
-              <p className="font-mono-label text-[10px] font-bold uppercase opacity-80">ภาพทั้งหมด</p>
-              <p className="font-display text-lg leading-tight font-bold">
-                {allItems.length} เหตุการณ์
-              </p>
-            </div>
-            <div className="comic-badge-ink rounded-xl bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--ink-primary)]">
-              <p className="font-mono-label text-[10px] font-bold text-[var(--ink-muted)] uppercase">
-                รวมบันทึก
-              </p>
-              <p className="font-display text-lg leading-tight font-bold">{months.length} เดือน</p>
-            </div>
-            {latestDate && (
-              <div className="comic-badge-ink rounded-xl bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--ink-primary)]">
-                <p className="font-mono-label text-[10px] font-bold text-[var(--ink-muted)] uppercase">
-                  อัปเดตล่าสุด
-                </p>
+            {/* Summary Stat Chips */}
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <div className="comic-badge-ink rounded-xl bg-amber-300 px-3.5 py-2 text-stone-950">
+                <p className="font-mono-label text-[10px] font-bold uppercase opacity-80">ภาพทั้งหมด</p>
                 <p className="font-display text-lg leading-tight font-bold">
-                  {formatThaiDate(latestDate)}
+                  {allItems.length} เหตุการณ์
                 </p>
               </div>
-            )}
+              <div className="comic-badge-ink rounded-xl bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--ink-primary)]">
+                <p className="font-mono-label text-[10px] font-bold text-[var(--ink-muted)] uppercase">
+                  รวมบันทึก
+                </p>
+                <p className="font-display text-lg leading-tight font-bold">{months.length} เดือน</p>
+              </div>
+              {latestDate && (
+                <div className="comic-badge-ink rounded-xl bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--ink-primary)]">
+                  <p className="font-mono-label text-[10px] font-bold text-[var(--ink-muted)] uppercase">
+                    อัปเดตล่าสุด
+                  </p>
+                  <p className="font-display text-lg leading-tight font-bold">
+                    {formatThaiDate(latestDate)}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
+            <img
+              src="/brand/headers/header-gallery.webp"
+              alt="ภาพการ์ตูนลายเส้นแกลเลอรีภาพเหตุการณ์อากงชัยกับน้องภีมและน้องมิวนิค"
+              width={661}
+              height={700}
+              fetchPriority="high"
+              decoding="async"
+              className="manga-header-art max-h-[240px] w-auto max-w-full object-contain sm:max-h-[275px]"
+            />
           </div>
         </div>
       </section>
