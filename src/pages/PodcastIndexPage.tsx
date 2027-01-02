@@ -55,9 +55,11 @@ export function PodcastIndexPage({ podcasts, blogs, socialFeed }: PodcastIndexPa
 
   const sortedEpisodes = useMemo(
     () =>
-      [...podcasts.data].sort((a, b) =>
-        a.Episode_ID.localeCompare(b.Episode_ID, undefined, { numeric: true })
-      ),
+      [...podcasts.data].sort((a, b) => {
+        const dateDiff = (b.Published_Date || '').localeCompare(a.Published_Date || '');
+        if (dateDiff !== 0) return dateDiff;
+        return b.Episode_ID.localeCompare(a.Episode_ID, undefined, { numeric: true });
+      }),
     [podcasts.data]
   );
 
@@ -332,7 +334,7 @@ export function PodcastIndexPage({ podcasts, blogs, socialFeed }: PodcastIndexPa
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="font-mono-label text-xs font-bold text-[var(--accent-amber-ink)] uppercase">
-              // PODCAST EPISODE INDEX · เรียงตาม Episode_ID
+              // PODCAST EPISODE INDEX · เรียงจากตอนล่าสุด
             </p>
             <h2 id="podcast-list-heading" className="headline-section text-[var(--ink-primary)]">
               {selectedCategory === 'all'
