@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { Database, Rss } from 'lucide-react';
 import type { GongshareSource } from '../types';
 
 interface FooterProps {
@@ -18,6 +19,8 @@ export function Footer({
   totalGallery = 0,
   onOpenProfile,
 }: FooterProps) {
+  const location = useLocation();
+
   return (
     <footer className="manga-screentone mt-16 border-t-2 border-[var(--panel-border)] bg-[var(--bg-surface)]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -78,7 +81,7 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Ecosystem & API */}
+          {/* Ecosystem & Tools */}
           <div className="md:col-span-3">
             <h3 className="font-mono-label mb-3 inline-block rounded border border-[var(--panel-border)] bg-[var(--bg-surface-soft)] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--ink-primary)] uppercase">
               Asoulo Network &amp; API
@@ -99,57 +102,35 @@ export function Footer({
                   แกลเลอรีเหตุการณ์สำคัญ ({totalGallery || 10} ภาพ)
                 </Link>
               </li>
-              <li>
-                <Link to="/sources" className="hover:text-[var(--accent-amber-ink)]">
-                  สถานะ Google Sheets &amp; ระบบซิงก์
-                </Link>
-              </li>
-              <li>
-                <a href="/api/blogs" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
-                  JSON Feed API (/api/blogs)
-                </a>
-              </li>
-              <li>
-                <a href="/api/podcasts" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
-                  Podcast JSON API (/api/podcasts)
-                </a>
-              </li>
-              <li>
-                <a href="/api/social-feed" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
-                  Social Feed API (/api/social-feed)
-                </a>
-              </li>
-              <li>
-                <a href="/api/gallery" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
-                  Gallery Events API (/api/gallery)
-                </a>
-              </li>
-              <li>
-                <a href="/api/rss.xml" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-amber-ink)]">
-                  RSS 2.0 Feed (/api/rss.xml)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://blog.asoulo.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--accent-amber-ink)]"
-                >
-                  Asoulo Daily Knowledge Hub ↗
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://play.appronin.com/demo/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--accent-amber-ink)]"
-                >
-                  PlayRonin Demo Hub ↗
-                </a>
-              </li>
             </ul>
+
+            {/* Moved Sheets & RSS Stamp Buttons from Navbar */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Link
+                to="/sources"
+                className={`comic-badge-ink inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
+                  location.pathname === '/sources'
+                    ? 'bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--accent-amber-soft)]'
+                }`}
+                title="ดูฐานข้อมูล Google Sheets และสถานะระบบ"
+              >
+                <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sheets</span>
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              </Link>
+
+              <a
+                href="/api/rss.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="RSS Feed ของอากงแชร์"
+                title="RSS Feed"
+                className="comic-badge-ink inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[var(--accent-amber-soft)]"
+              >
+                <Rss className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
 
