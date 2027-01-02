@@ -155,13 +155,21 @@ test('parseDriveEmbeddedFolder extracts folders and files from Drive embeddedfol
     formatGalleryCaption('01_H_WatArun_Drone_LightShow_2027.jpg'),
     'โดรนแปรอักษรและแสงสีวัดอรุณ ต้อนรับปีใหม่ 2027'
   );
+  assert.equal(
+    formatGalleryCaption('2027-01-02_01_H_Bangkok_EMV_Rail_17_45.jpg'),
+    'รถไฟฟ้ากรุงเทพฯ แตะจ่าย EMV อัตราใหม่ 17–45 บาท'
+  );
   assert.ok(
     formatGallerySummary('01_H_WatArun_Drone_LightShow_2027.jpg').includes('วัดอรุณ'),
     'Expected Thai summary for Wat Arun event'
   );
   assert.equal(
     formatGalleryCaption('06_H_SmartFarm_Solar_2027.jpg'),
-    'Smart Farm Solar 2027'
+    'สมาร์ตฟาร์ม พลังงานแสงอาทิตย์ 2027'
+  );
+  assert.ok(
+    /[\u0E00-\u0E7F]/.test(formatGallerySummary('06_H_SmartFarm_Solar_2027.jpg')),
+    'Expected automatic Thai summary for unknown filename'
   );
   assert.equal(detectGalleryOrientation('01_H_WatArun_Drone_LightShow_2027.jpg'), 'landscape');
   assert.equal(detectGalleryOrientation('06_V_HighwayPolice_TrafficDrone_NewYear2027.jpg'), 'portrait');
@@ -182,31 +190,32 @@ test('buildGalleryMonths groups event images by YYYY-MM descending with dates an
   assert.deepEqual(months[1].dates, ['2027-01-15', '2027-01-01']);
 });
 
-test('gallery.json snapshot has 10 valid monthly event Drive gallery images (5 landscape + 5 portrait)', () => {
-  assert.equal(gallerySnap.count, 10);
-  assert.equal(gallerySnap.total, 10);
-  assert.equal(gallerySnap.data.length, 10);
+test('gallery.json snapshot has 15 valid Thai monthly event Drive gallery images (10 landscape + 5 portrait)', () => {
+  assert.equal(gallerySnap.count, 15);
+  assert.equal(gallerySnap.total, 15);
+  assert.equal(gallerySnap.data.length, 15);
   assert.ok(Array.isArray(gallerySnap.months) && gallerySnap.months.length >= 1);
   assert.equal(gallerySnap.months[0].monthKey, '2027-01');
-  assert.equal(gallerySnap.months[0].count, 10);
+  assert.equal(gallerySnap.months[0].count, 15);
 
   let landscapeCount = 0;
   let portraitCount = 0;
   const cjkRegex = /[\u4E00-\u9FFF\u3040-\u30FF]/;
+  const thaiRegex = /[\u0E00-\u0E7F]/;
 
   for (const item of gallerySnap.data) {
     assert.match(item.url, /^https:\/\/lh3\.googleusercontent\.com\/d\/[a-zA-Z0-9_-]+$/);
     assert.match(item.driveUrl, /^https:\/\/drive\.google\.com\/file\/d\/[a-zA-Z0-9_-]+\/view$/);
     assert.match(item.eventDate, /^\d{4}-\d{2}-\d{2}$/);
     assert.match(item.monthKey, /^\d{4}-\d{2}$/);
-    assert.ok(item.caption.length > 0, `Missing caption for ${item.name}`);
-    assert.ok(item.summary && item.summary.length > 10, `Missing summary for ${item.name}`);
+    assert.ok(thaiRegex.test(item.caption), `Expected Thai caption for ${item.name}: ${item.caption}`);
+    assert.ok(item.summary && thaiRegex.test(item.summary), `Expected Thai summary for ${item.name}`);
     assert.equal(cjkRegex.test(item.caption), false, `Unexpected CJK in caption: ${item.caption}`);
     assert.equal(cjkRegex.test(item.summary), false, `Unexpected CJK in summary: ${item.summary}`);
     if (item.orientation === 'portrait') portraitCount += 1;
     else landscapeCount += 1;
   }
 
-  assert.equal(landscapeCount, 5);
+  assert.equal(landscapeCount, 10);
   assert.equal(portraitCount, 5);
 });

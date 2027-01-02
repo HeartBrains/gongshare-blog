@@ -102,10 +102,10 @@ export function MangaComicFeedCard({
               />
             </Link>
 
-            {/* Top-Left Yellow Scene Label */}
+            {/* Top-Left Yellow Scene Label (strip 'ฉากที่ XX · ' prefix for clean look) */}
             <div className="pointer-events-none absolute top-2 left-2 z-10 max-w-[58%] border-[2.5px] border-[#111111] bg-[#FFD426] px-2.5 py-0.5 shadow-[3px_3px_0px_#111111] sm:top-3 sm:left-3 sm:px-3.5 sm:py-1">
               <span className="block truncate text-[10.5px] font-black text-[#111111] sm:text-[13px]">
-                {post.scene_label}
+                {post.scene_label.replace(/^ฉากที่\s*\d+\s*[·•:\-|]\s*/i, '').trim() || post.scene_label}
               </span>
             </div>
 
